@@ -1,0 +1,1441 @@
+{
+	"generated": "2026-12-03T08:07:41.915Z",
+	"source": "v86-legacy",
+	"ktx2": true,
+	"assets": [
+		{
+			"src": "audio/CREDITS.md",
+			"out": "audio/credits.md",
+			"zone": "audio",
+			"kind": "copy",
+			"bytesIn": 10394,
+			"bytesOut": 10394
+		},
+		{
+			"src": "audio/bail_click.ogg",
+			"out": "audio/bail-click.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 13369,
+			"bytesOut": 10367
+		},
+		{
+			"src": "audio/big_splash.ogg",
+			"out": "audio/big-splash.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 31718,
+			"bytesOut": 23615
+		},
+		{
+			"src": "audio/bird_dove.ogg",
+			"out": "audio/bird-dove.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 128894,
+			"bytesOut": 99865
+		},
+		{
+			"src": "audio/bird_forest.ogg",
+			"out": "audio/bird-forest.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 159596,
+			"bytesOut": 157462
+		},
+		{
+			"src": "audio/birds_dawn.ogg",
+			"out": "audio/birds-dawn.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 378131,
+			"bytesOut": 337113
+		},
+		{
+			"src": "audio/boat_engine.ogg",
+			"out": "audio/boat-engine.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 411828,
+			"bytesOut": 334876
+		},
+		{
+			"src": "audio/boat_lap.ogg",
+			"out": "audio/boat-lap.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 293262,
+			"bytesOut": 240956
+		},
+		{
+			"src": "audio/boat_rush.ogg",
+			"out": "audio/boat-rush.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 318170,
+			"bytesOut": 256884
+		},
+		{
+			"src": "audio/coins.ogg",
+			"out": "audio/coins.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 15872,
+			"bytesOut": 12602
+		},
+		{
+			"src": "audio/crickets.ogg",
+			"out": "audio/crickets.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 341489,
+			"bytesOut": 341967
+		},
+		{
+			"src": "audio/emerge.ogg",
+			"out": "audio/emerge.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 9254,
+			"bytesOut": 7327
+		},
+		{
+			"src": "audio/fish_flop.ogg",
+			"out": "audio/fish-flop.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 25121,
+			"bytesOut": 19005
+		},
+		{
+			"src": "audio/fish_splash.ogg",
+			"out": "audio/fish-splash.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 38203,
+			"bytesOut": 27877
+		},
+		{
+			"src": "audio/gull.ogg",
+			"out": "audio/gull.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 55921,
+			"bytesOut": 42015
+		},
+		{
+			"src": "audio/hull_slap.ogg",
+			"out": "audio/hull-slap.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 27436,
+			"bytesOut": 21415
+		},
+		{
+			"src": "audio/line_out.ogg",
+			"out": "audio/line-out.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 5795,
+			"bytesOut": 5215
+		},
+		{
+			"src": "audio/line_snap.ogg",
+			"out": "audio/line-snap.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 20929,
+			"bytesOut": 17077
+		},
+		{
+			"src": "audio/line_strain.ogg",
+			"out": "audio/line-strain.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 9264,
+			"bytesOut": 5918
+		},
+		{
+			"src": "audio/palms.ogg",
+			"out": "audio/palms.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 357078,
+			"bytesOut": 359248
+		},
+		{
+			"src": "audio/pier_lap.ogg",
+			"out": "audio/pier-lap.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 287231,
+			"bytesOut": 242520
+		},
+		{
+			"src": "audio/plop.ogg",
+			"out": "audio/plop.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 11220,
+			"bytesOut": 7498
+		},
+		{
+			"src": "audio/reel_drag.ogg",
+			"out": "audio/reel-drag.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 38165,
+			"bytesOut": 27843
+		},
+		{
+			"src": "audio/reel_wind.ogg",
+			"out": "audio/reel-wind.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 70632,
+			"bytesOut": 51040
+		},
+		{
+			"src": "audio/rod_swish.ogg",
+			"out": "audio/rod-swish.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 24086,
+			"bytesOut": 19462
+		},
+		{
+			"src": "audio/splash.ogg",
+			"out": "audio/splash.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 63034,
+			"bytesOut": 47323
+		},
+		{
+			"src": "audio/step_grass.ogg",
+			"out": "audio/step-grass.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 19268,
+			"bytesOut": 14422
+		},
+		{
+			"src": "audio/step_rock.ogg",
+			"out": "audio/step-rock.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 21541,
+			"bytesOut": 18058
+		},
+		{
+			"src": "audio/step_sand.ogg",
+			"out": "audio/step-sand.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 22902,
+			"bytesOut": 16643
+		},
+		{
+			"src": "audio/step_water.ogg",
+			"out": "audio/step-water.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 37998,
+			"bytesOut": 30051
+		},
+		{
+			"src": "audio/step_wetsand.ogg",
+			"out": "audio/step-wetsand.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 17584,
+			"bytesOut": 13246
+		},
+		{
+			"src": "audio/step_wood.ogg",
+			"out": "audio/step-wood.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 22476,
+			"bytesOut": 15791
+		},
+		{
+			"src": "audio/submerge.ogg",
+			"out": "audio/submerge.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 15989,
+			"bytesOut": 11183
+		},
+		{
+			"src": "audio/surf_backwash.ogg",
+			"out": "audio/surf-backwash.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 108825,
+			"bytesOut": 86028
+		},
+		{
+			"src": "audio/surf_crash.ogg",
+			"out": "audio/surf-crash.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 132426,
+			"bytesOut": 98055
+		},
+		{
+			"src": "audio/surf_far.ogg",
+			"out": "audio/surf-far.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 365150,
+			"bytesOut": 294979
+		},
+		{
+			"src": "audio/surf_wash.ogg",
+			"out": "audio/surf-wash.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 75291,
+			"bytesOut": 57898
+		},
+		{
+			"src": "audio/swim.ogg",
+			"out": "audio/swim.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 29543,
+			"bytesOut": 21684
+		},
+		{
+			"src": "audio/tern.ogg",
+			"out": "audio/tern.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 108719,
+			"bytesOut": 81184
+		},
+		{
+			"src": "audio/under_reef.ogg",
+			"out": "audio/under-reef.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 412371,
+			"bytesOut": 404341
+		},
+		{
+			"src": "audio/uw_swim.ogg",
+			"out": "audio/uw-swim.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 37646,
+			"bytesOut": 25533
+		},
+		{
+			"src": "audio/whale_blow.ogg",
+			"out": "audio/whale-blow.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 37617,
+			"bytesOut": 29278
+		},
+		{
+			"src": "audio/whale_song.ogg",
+			"out": "audio/whale-song.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 373991,
+			"bytesOut": 325429
+		},
+		{
+			"src": "audio/wind.ogg",
+			"out": "audio/wind.ogg",
+			"zone": "audio",
+			"kind": "audio",
+			"bytesIn": 415921,
+			"bytesOut": 416378
+		},
+		{
+			"src": "clouds/LICENSING.md",
+			"out": "clouds/licensing.md",
+			"zone": "sky",
+			"kind": "copy",
+			"bytesIn": 1123,
+			"bytesOut": 1123
+		},
+		{
+			"src": "clouds/baseShape64.bin",
+			"out": "clouds/baseshape64.bin",
+			"zone": "sky",
+			"kind": "copy",
+			"bytesIn": 908287,
+			"bytesOut": 908287
+		},
+		{
+			"src": "clouds/blueNoise.bin",
+			"out": "clouds/bluenoise.bin",
+			"zone": "sky",
+			"kind": "copy",
+			"bytesIn": 4096,
+			"bytesOut": 4096
+		},
+		{
+			"src": "models/abyss/deepsea-demon-whale.glb",
+			"out": "abyss/deepsea-demon-whale.glb",
+			"zone": "abyss",
+			"kind": "model",
+			"bytesIn": 1259636,
+			"bytesOut": 389348,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/characters/LICENSE-Rocketbox.md",
+			"out": "characters/LICENSE-rocketbox.md",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 1066,
+			"bytesOut": 1066
+		},
+		{
+			"src": "models/debris/CREDITS.md",
+			"out": "debris/credits.md",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 1390,
+			"bytesOut": 1390
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_01.glb",
+			"out": "debris/dead-quiver-branch-01.glb",
+			"zone": "harbour",
+			"kind": "model",
+			"bytesIn": 107568,
+			"bytesOut": 48064,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_01_albedo.jpg",
+			"out": "debris/dead-quiver-branch-01-albedo.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 720703,
+			"bytesOut": 134894
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_01_arm.jpg",
+			"out": "debris/dead-quiver-branch-01-arm.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 595028,
+			"bytesOut": 92390
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_01_normal.jpg",
+			"out": "debris/dead-quiver-branch-01-normal.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 1023490,
+			"bytesOut": 209539
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_02.glb",
+			"out": "debris/dead-quiver-branch-02.glb",
+			"zone": "harbour",
+			"kind": "model",
+			"bytesIn": 106644,
+			"bytesOut": 47752,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_02_albedo.jpg",
+			"out": "debris/dead-quiver-branch-02-albedo.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 617273,
+			"bytesOut": 105793
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_02_arm.jpg",
+			"out": "debris/dead-quiver-branch-02-arm.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 501350,
+			"bytesOut": 76999
+		},
+		{
+			"src": "models/debris/dead_quiver_branch_02_normal.jpg",
+			"out": "debris/dead-quiver-branch-02-normal.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 737343,
+			"bytesOut": 143885
+		},
+		{
+			"src": "models/debris/dead_quiver_trunk.glb",
+			"out": "debris/dead-quiver-trunk.glb",
+			"zone": "harbour",
+			"kind": "model",
+			"bytesIn": 128644,
+			"bytesOut": 53152,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/debris/dead_quiver_trunk_albedo.jpg",
+			"out": "debris/dead-quiver-trunk-albedo.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 768713,
+			"bytesOut": 158786
+		},
+		{
+			"src": "models/debris/dead_quiver_trunk_arm.jpg",
+			"out": "debris/dead-quiver-trunk-arm.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 514214,
+			"bytesOut": 71439
+		},
+		{
+			"src": "models/debris/dead_quiver_trunk_normal.jpg",
+			"out": "debris/dead-quiver-trunk-normal.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 573241,
+			"bytesOut": 94085
+		},
+		{
+			"src": "models/debris/lambis_shell.glb",
+			"out": "debris/lambis-shell.glb",
+			"zone": "harbour",
+			"kind": "model",
+			"bytesIn": 64276,
+			"bytesOut": 31824,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/debris/lambis_shell_albedo.jpg",
+			"out": "debris/lambis-shell-albedo.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 785669,
+			"bytesOut": 173611
+		},
+		{
+			"src": "models/debris/lambis_shell_arm.jpg",
+			"out": "debris/lambis-shell-arm.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 567463,
+			"bytesOut": 105652
+		},
+		{
+			"src": "models/debris/lambis_shell_normal.jpg",
+			"out": "debris/lambis-shell-normal.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 582208,
+			"bytesOut": 115895
+		},
+		{
+			"src": "models/expedition/v74/manifest.json",
+			"out": "expedition/wildlife.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 6580,
+			"bytesOut": 6580
+		},
+		{
+			"src": "models/expedition/v75/captain-motion.json",
+			"out": "expedition/captain-motion.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 113232,
+			"bytesOut": 113232
+		},
+		{
+			"src": "models/expedition/v75/manifest.json",
+			"out": "expedition/rocks.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 1274,
+			"bytesOut": 1274
+		},
+		{
+			"src": "models/expedition/v76/manifest.json",
+			"out": "expedition/scenery.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 635,
+			"bytesOut": 635
+		},
+		{
+			"src": "models/land/corsair_pirate.glb",
+			"out": "land/corsair-pirate.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645324,
+			"bytesOut": 389652,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/crab.glb",
+			"out": "land/crab.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 623600,
+			"bytesOut": 175540,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/deer.glb",
+			"out": "land/deer.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 1007564,
+			"bytesOut": 383352,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/fox.glb",
+			"out": "land/fox.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 960228,
+			"bytesOut": 423264,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/hound.glb",
+			"out": "land/hound.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 986712,
+			"bytesOut": 421484,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/manifest.json",
+			"out": "land/manifest.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 16120,
+			"bytesOut": 16120
+		},
+		{
+			"src": "models/land/pirate_admiral.glb",
+			"out": "land/pirate-admiral.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645180,
+			"bytesOut": 389128,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_captain.glb",
+			"out": "land/pirate-captain.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645184,
+			"bytesOut": 389128,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_corsair.glb",
+			"out": "land/pirate-corsair.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645176,
+			"bytesOut": 389124,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_corsair_boss.glb",
+			"out": "land/pirate-corsair-boss.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645184,
+			"bytesOut": 389128,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_explorer.glb",
+			"out": "land/pirate-explorer.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645184,
+			"bytesOut": 389128,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_herbalist.glb",
+			"out": "land/pirate-herbalist.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 480296,
+			"bytesOut": 189556,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_innkeeper.glb",
+			"out": "land/pirate-innkeeper.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 480296,
+			"bytesOut": 189556,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_messenger.glb",
+			"out": "land/pirate-messenger.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645176,
+			"bytesOut": 389124,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_nightwatch.glb",
+			"out": "land/pirate-nightwatch.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 480276,
+			"bytesOut": 189544,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_sailor.glb",
+			"out": "land/pirate-sailor.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 480296,
+			"bytesOut": 189556,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_scholar.glb",
+			"out": "land/pirate-scholar.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 480296,
+			"bytesOut": 189556,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/pirate_shipwright.glb",
+			"out": "land/pirate-shipwright.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645184,
+			"bytesOut": 389128,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/resident_apprentice.glb",
+			"out": "land/resident-apprentice.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 485952,
+			"bytesOut": 195268,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/resident_courier.glb",
+			"out": "land/resident-courier.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 485952,
+			"bytesOut": 195268,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/resident_pirate.glb",
+			"out": "land/resident-pirate.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 645324,
+			"bytesOut": 389652,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/resident_sailor.glb",
+			"out": "land/resident-sailor.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 493196,
+			"bytesOut": 189892,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/resident_scout.glb",
+			"out": "land/resident-scout.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 485952,
+			"bytesOut": 195268,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/resident_watchman.glb",
+			"out": "land/resident-watchman.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 485952,
+			"bytesOut": 195268,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/trex-v71.json",
+			"out": "land/trex.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 969,
+			"bytesOut": 969
+		},
+		{
+			"src": "models/land/v38_pirate_cast_manifest.json",
+			"out": "land/pirate-cast.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 5903,
+			"bytesOut": 5903
+		},
+		{
+			"src": "models/land/v73/manifest.json",
+			"out": "land/expedition-assets.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 15514,
+			"bytesOut": 15514
+		},
+		{
+			"src": "models/props/CREDITS.md",
+			"out": "props/credits.md",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 3608,
+			"bytesOut": 3608
+		},
+		{
+			"src": "models/props/p_WoodenTable_03_0_a.jpg",
+			"out": "props/p-woodentable-03-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 48049,
+			"bytesOut": 28216
+		},
+		{
+			"src": "models/props/p_WoodenTable_03_0_n.jpg",
+			"out": "props/p-woodentable-03-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 50552,
+			"bytesOut": 28561
+		},
+		{
+			"src": "models/props/p_WoodenTable_03_0_r.jpg",
+			"out": "props/p-woodentable-03-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 76840,
+			"bytesOut": 44046
+		},
+		{
+			"src": "models/props/p_fish_knife_0_a.jpg",
+			"out": "props/p-fish-knife-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 62747,
+			"bytesOut": 36544
+		},
+		{
+			"src": "models/props/p_fish_knife_0_n.jpg",
+			"out": "props/p-fish-knife-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 71662,
+			"bytesOut": 36070
+		},
+		{
+			"src": "models/props/p_fish_knife_0_r.jpg",
+			"out": "props/p-fish-knife-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 98754,
+			"bytesOut": 53688
+		},
+		{
+			"src": "models/props/p_fishermans_hat_0_a.jpg",
+			"out": "props/p-fishermans-hat-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 36296,
+			"bytesOut": 20217
+		},
+		{
+			"src": "models/props/p_fishermans_hat_0_n.jpg",
+			"out": "props/p-fishermans-hat-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 71097,
+			"bytesOut": 33947
+		},
+		{
+			"src": "models/props/p_fishermans_hat_0_r.jpg",
+			"out": "props/p-fishermans-hat-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 66174,
+			"bytesOut": 34903
+		},
+		{
+			"src": "models/props/p_life_jacket_0_a.jpg",
+			"out": "props/p-life-jacket-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 51197,
+			"bytesOut": 32251
+		},
+		{
+			"src": "models/props/p_life_jacket_0_n.jpg",
+			"out": "props/p-life-jacket-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 62218,
+			"bytesOut": 32818
+		},
+		{
+			"src": "models/props/p_life_jacket_0_r.jpg",
+			"out": "props/p-life-jacket-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 69860,
+			"bytesOut": 39687
+		},
+		{
+			"src": "models/props/p_lifebuoy_0_a.jpg",
+			"out": "props/p-lifebuoy-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 77135,
+			"bytesOut": 46328
+		},
+		{
+			"src": "models/props/p_lifebuoy_0_n.jpg",
+			"out": "props/p-lifebuoy-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 90349,
+			"bytesOut": 44988
+		},
+		{
+			"src": "models/props/p_lifebuoy_0_r.jpg",
+			"out": "props/p-lifebuoy-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 59734,
+			"bytesOut": 32915
+		},
+		{
+			"src": "models/props/p_metal_jerrycan_green_0_a.jpg",
+			"out": "props/p-metal-jerrycan-green-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 44244,
+			"bytesOut": 24470
+		},
+		{
+			"src": "models/props/p_metal_jerrycan_green_0_n.jpg",
+			"out": "props/p-metal-jerrycan-green-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 73176,
+			"bytesOut": 35840
+		},
+		{
+			"src": "models/props/p_metal_jerrycan_green_0_r.jpg",
+			"out": "props/p-metal-jerrycan-green-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 116307,
+			"bytesOut": 66361
+		},
+		{
+			"src": "models/props/p_metal_toolbox_0_a.jpg",
+			"out": "props/p-metal-toolbox-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 44712,
+			"bytesOut": 23250
+		},
+		{
+			"src": "models/props/p_metal_toolbox_0_n.jpg",
+			"out": "props/p-metal-toolbox-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 50139,
+			"bytesOut": 25541
+		},
+		{
+			"src": "models/props/p_metal_toolbox_0_r.jpg",
+			"out": "props/p-metal-toolbox-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 96223,
+			"bytesOut": 52373
+		},
+		{
+			"src": "models/props/p_plastic_jerrycan_0_a.jpg",
+			"out": "props/p-plastic-jerrycan-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 55495,
+			"bytesOut": 32979
+		},
+		{
+			"src": "models/props/p_plastic_jerrycan_0_n.jpg",
+			"out": "props/p-plastic-jerrycan-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 51105,
+			"bytesOut": 24114
+		},
+		{
+			"src": "models/props/p_plastic_jerrycan_0_r.jpg",
+			"out": "props/p-plastic-jerrycan-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 108159,
+			"bytesOut": 60647
+		},
+		{
+			"src": "models/props/p_wooden_bucket_01_0_a.jpg",
+			"out": "props/p-wooden-bucket-01-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 59261,
+			"bytesOut": 35323
+		},
+		{
+			"src": "models/props/p_wooden_bucket_01_0_n.jpg",
+			"out": "props/p-wooden-bucket-01-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 58439,
+			"bytesOut": 30066
+		},
+		{
+			"src": "models/props/p_wooden_bucket_01_0_r.jpg",
+			"out": "props/p-wooden-bucket-01-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 81071,
+			"bytesOut": 47984
+		},
+		{
+			"src": "models/props/p_wooden_crate_01_0_a.jpg",
+			"out": "props/p-wooden-crate-01-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 59591,
+			"bytesOut": 35204
+		},
+		{
+			"src": "models/props/p_wooden_crate_01_0_n.jpg",
+			"out": "props/p-wooden-crate-01-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 50512,
+			"bytesOut": 26414
+		},
+		{
+			"src": "models/props/p_wooden_crate_01_0_r.jpg",
+			"out": "props/p-wooden-crate-01-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 75542,
+			"bytesOut": 42872
+		},
+		{
+			"src": "models/props/p_wooden_crate_02_0_a.jpg",
+			"out": "props/p-wooden-crate-02-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 63008,
+			"bytesOut": 37703
+		},
+		{
+			"src": "models/props/p_wooden_crate_02_0_n.jpg",
+			"out": "props/p-wooden-crate-02-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 49803,
+			"bytesOut": 25361
+		},
+		{
+			"src": "models/props/p_wooden_crate_02_0_r.jpg",
+			"out": "props/p-wooden-crate-02-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 82037,
+			"bytesOut": 46915
+		},
+		{
+			"src": "models/props/p_wooden_cutting_board_0_a.jpg",
+			"out": "props/p-wooden-cutting-board-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 67101,
+			"bytesOut": 39727
+		},
+		{
+			"src": "models/props/p_wooden_cutting_board_0_n.jpg",
+			"out": "props/p-wooden-cutting-board-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 48647,
+			"bytesOut": 20620
+		},
+		{
+			"src": "models/props/p_wooden_cutting_board_0_r.jpg",
+			"out": "props/p-wooden-cutting-board-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 27151,
+			"bytesOut": 12361
+		},
+		{
+			"src": "models/props/p_wooden_display_shelves_01_0_a.jpg",
+			"out": "props/p-wooden-display-shelves-01-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 47132,
+			"bytesOut": 29452
+		},
+		{
+			"src": "models/props/p_wooden_display_shelves_01_0_n.jpg",
+			"out": "props/p-wooden-display-shelves-01-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 19738,
+			"bytesOut": 6638
+		},
+		{
+			"src": "models/props/p_wooden_display_shelves_01_0_r.jpg",
+			"out": "props/p-wooden-display-shelves-01-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 58584,
+			"bytesOut": 32680
+		},
+		{
+			"src": "models/props/p_wooden_lantern_01_0_a.jpg",
+			"out": "props/p-wooden-lantern-01-0-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 60530,
+			"bytesOut": 35976
+		},
+		{
+			"src": "models/props/p_wooden_lantern_01_0_n.jpg",
+			"out": "props/p-wooden-lantern-01-0-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 70640,
+			"bytesOut": 35292
+		},
+		{
+			"src": "models/props/p_wooden_lantern_01_0_r.jpg",
+			"out": "props/p-wooden-lantern-01-0-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 84421,
+			"bytesOut": 49079
+		},
+		{
+			"src": "models/props/p_wooden_lantern_01_1_a.jpg",
+			"out": "props/p-wooden-lantern-01-1-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 27242,
+			"bytesOut": 13426
+		},
+		{
+			"src": "models/props/p_wooden_lantern_01_1_n.jpg",
+			"out": "props/p-wooden-lantern-01-1-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 10665,
+			"bytesOut": 3077
+		},
+		{
+			"src": "models/props/p_wooden_lantern_01_1_r.jpg",
+			"out": "props/p-wooden-lantern-01-1-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 40594,
+			"bytesOut": 21234
+		},
+		{
+			"src": "models/props/props.bin",
+			"out": "props/props.bin",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 1988532,
+			"bytesOut": 1988532
+		},
+		{
+			"src": "models/props/props.json",
+			"out": "props/props.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 3386,
+			"bytesOut": 3386
+		},
+		{
+			"src": "models/props/s_weathered_brown_planks_a.jpg",
+			"out": "props/s-weathered-brown-planks-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 235038,
+			"bytesOut": 134374
+		},
+		{
+			"src": "models/props/s_weathered_brown_planks_n.jpg",
+			"out": "props/s-weathered-brown-planks-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 246956,
+			"bytesOut": 148709
+		},
+		{
+			"src": "models/props/s_weathered_brown_planks_r.jpg",
+			"out": "props/s-weathered-brown-planks-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 224089,
+			"bytesOut": 123061
+		},
+		{
+			"src": "models/props/s_weathered_peeling_timber_a.jpg",
+			"out": "props/s-weathered-peeling-timber-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 322180,
+			"bytesOut": 195208
+		},
+		{
+			"src": "models/props/s_weathered_peeling_timber_n.jpg",
+			"out": "props/s-weathered-peeling-timber-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 220254,
+			"bytesOut": 83688
+		},
+		{
+			"src": "models/props/s_weathered_peeling_timber_r.jpg",
+			"out": "props/s-weathered-peeling-timber-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 217262,
+			"bytesOut": 114373
+		},
+		{
+			"src": "models/props/s_weathered_planks_a.jpg",
+			"out": "props/s-weathered-planks-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 166512,
+			"bytesOut": 88923
+		},
+		{
+			"src": "models/props/s_weathered_planks_n.jpg",
+			"out": "props/s-weathered-planks-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 206585,
+			"bytesOut": 70561
+		},
+		{
+			"src": "models/props/s_weathered_planks_r.jpg",
+			"out": "props/s-weathered-planks-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 125165,
+			"bytesOut": 57755
+		},
+		{
+			"src": "models/props/s_worn_corrugated_iron_a.jpg",
+			"out": "props/s-worn-corrugated-iron-a.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 277831,
+			"bytesOut": 160056
+		},
+		{
+			"src": "models/props/s_worn_corrugated_iron_n.jpg",
+			"out": "props/s-worn-corrugated-iron-n.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 413288,
+			"bytesOut": 186362
+		},
+		{
+			"src": "models/props/s_worn_corrugated_iron_r.jpg",
+			"out": "props/s-worn-corrugated-iron-r.jpg",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 195035,
+			"bytesOut": 91237
+		},
+		{
+			"src": "models/props/signs.png",
+			"out": "props/signs.png",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 222251,
+			"bytesOut": 160445
+		},
+		{
+			"src": "models/stormwake_v47/LICENSE_KENNEY.txt",
+			"out": "ship/license-kenney.txt",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 699,
+			"bytesOut": 699
+		},
+		{
+			"src": "models/stormwake_v50/CREDITS_V50.md",
+			"out": "ship/CREDITS-captains-quarters.md",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 1164,
+			"bytesOut": 1164
+		},
+		{
+			"src": "models/stormwake_v62/LICENSE_KENNEY.txt",
+			"out": "ship/LICENSE-kenney.txt",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 699,
+			"bytesOut": 699
+		},
+		{
+			"src": "models/titans/ASSET_LICENSES.txt",
+			"out": "titans/LICENSES.txt",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 1592,
+			"bytesOut": 1592
+		},
+		{
+			"src": "models/titans/rigged/sea-god-skeleton.glb",
+			"out": "titans/sea-god.glb",
+			"zone": "titans",
+			"kind": "model",
+			"bytesIn": 2522584,
+			"bytesOut": 624408,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/whale/humpback.bin",
+			"out": "whale/humpback.bin",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 3469416,
+			"bytesOut": 3469416
+		},
+		{
+			"src": "models/whale/humpback.json",
+			"out": "whale/humpback.json",
+			"zone": "data",
+			"kind": "copy",
+			"bytesIn": 4106,
+			"bytesOut": 4106
+		},
+		{
+			"src": "models/whale/humpback_albedo.png",
+			"out": "whale/humpback-albedo.png",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 4289686,
+			"bytesOut": 699605
+		},
+		{
+			"src": "models/whale/humpback_height.png",
+			"out": "whale/humpback-height.png",
+			"zone": "harbour",
+			"kind": "image",
+			"bytesIn": 12896017,
+			"bytesOut": 1152468
+		},
+		{
+			"src": "ui/keyart-720.jpg",
+			"out": "ui/keyart-720.jpg",
+			"zone": "ui",
+			"kind": "copy",
+			"bytesIn": 161268,
+			"bytesOut": 161268
+		},
+		{
+			"src": "ui/keyart.jpg",
+			"out": "ui/keyart.jpg",
+			"zone": "ui",
+			"kind": "image",
+			"bytesIn": 630621,
+			"bytesOut": 139455
+		},
+		{
+			"src": "xiaoxi-guide.png",
+			"out": "ui/guide.png",
+			"zone": "ui",
+			"kind": "image",
+			"bytesIn": 1865660,
+			"bytesOut": 973058
+		}
+	],
+	"totals": {
+		"files": 170,
+		"skipped": 30,
+		"inMB": 61.07,
+		"outMB": 25.75
+	},
+	"zonesMB": {
+		"audio": 4.5,
+		"sky": 0.87,
+		"abyss": 0.37,
+		"data": 5.37,
+		"harbour": 6.32,
+		"land": 6.51,
+		"titans": 0.6,
+		"ui": 1.21
+	}
+}
