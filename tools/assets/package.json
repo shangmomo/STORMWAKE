@@ -1,0 +1,14 @@
+{
+  "name": "stormwake-asset-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Runs only in CI (.github/workflows/assets.yml). Not part of the game bundle.",
+  "dependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.2.0",
+    "sharp": "^0.35.3"
+  }
+}

@@ -1,0 +1,79 @@
+﻿name: Build assets
+
+# Compresses the raw V86 assets (tag v86-legacy) into public/assets and commits
+# the result. Runs in the cloud so nothing large is ever stored on a dev machine.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'tools/assets/**'
+      - '.github/workflows/assets.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: true
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            tools
+            .github
+            public/assets
+          sparse-checkout-cone-mode: true
+
+      - name: Checkout legacy assets (v86-legacy)
+        uses: actions/checkout@v5
+        with:
+          ref: v86-legacy
+          path: legacy
+          sparse-checkout: public
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg and KTX-Software
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          wget -q https://github.com/KhronosGroup/KTX-Software/releases/download/v4.3.2/KTX-Software-4.3.2-Linux-x86_64.deb
+          sudo apt-get install -y -qq ./KTX-Software-4.3.2-Linux-x86_64.deb
+          ktx --version
+
+      - name: Install pipeline dependencies
+        working-directory: tools/assets
+        run: npm install --no-audit --no-fund
+
+      - name: Build compressed assets
+        run: |
+          rm -rf public/assets
+          node tools/assets/build-assets.mjs legacy/public public/assets || echo "ASSET_OVER=1" >> "$GITHUB_ENV"
+          du -sh public/assets
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asset-manifest
+          path: public/assets/manifest.json
+
+      - name: Commit compressed assets
+        run: |
+          git config user.name "stormwake-assets[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add --sparse public/assets
+          if git diff --cached --quiet; then echo "no asset changes"; exit 0; fi
+          git commit -q -m "P1: regenerate compressed assets (public/assets)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+
+      - name: Fail if any model is over the size limit
+        if: env.ASSET_OVER == '1'
+        run: exit 1
