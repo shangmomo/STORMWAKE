@@ -64,7 +64,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.45em; border: 1
 .sw-tip b { color: var(--sw-brass); margin-right: 8px; font-weight: 600; }
 
 /* ---------- main menu ---------- */
-.sw-menu { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 7vh 6vw; z-index: 30; background: linear-gradient(90deg, rgba(2,7,12,0.82) 0%, rgba(2,7,12,0.35) 50%, rgba(2,7,12,0) 75%); }
+.sw-menu { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 7vh 6vw; z-index: 30; background: radial-gradient(70% 85% at 0% 100%, rgba(2,7,12,0.78) 0%, rgba(2,7,12,0.45) 45%, rgba(2,7,12,0) 75%); }
 .sw-menu-col { display: flex; flex-direction: column; gap: 12px; width: min(340px, 80vw); }
 .sw-menu-col .sw-brand-name { font-size: clamp(40px, 6vw, 72px); }
 .sw-menu-col .sw-brand-sub { margin-bottom: 26px; }

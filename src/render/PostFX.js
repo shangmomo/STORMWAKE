@@ -63,7 +63,8 @@ export class PostFX {
 		let color = scenePass.getTextureNode( 'output' );
 		const ctx = { scenePass, camera, scene, quality: q };
 		for ( const s of this.stages ) color = s.fn( color, ctx ) ?? color;
-		if ( q.bloom ) color = color.add( bloom( color, 1, 0.35, 0.92 ).mul( this.bloomStrength ) );
+		// threshold is in linear HDR units: only the sun disc, glints and lights bloom
+		if ( q.bloom ) color = color.add( bloom( color, 1, 0.3, 6 ).mul( this.bloomStrength ) );
 
 		if ( temporal ) {
 

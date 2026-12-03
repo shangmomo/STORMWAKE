@@ -10,6 +10,14 @@ const BASE = import.meta.env?.BASE_URL ?? './';
 /** Minimal element helper: h( 'div.cls#id', { attrs }, ...children ). */
 export function h( spec, attrs = {}, ...children ) {
 
+	// allow h( 'div', child, child… ) without an attrs object
+	if ( attrs && ( attrs.nodeType || typeof attrs === 'string' || Array.isArray( attrs ) ) ) {
+
+		children.unshift( attrs );
+		attrs = {};
+
+	}
+
 	const [ , tag = 'div', rest = '' ] = spec.match( /^([a-z0-9]+)?(.*)$/i );
 	const el = document.createElement( tag );
 	for ( const part of rest.match( /[.#][^.#]+/g ) || [] ) {

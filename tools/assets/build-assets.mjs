@@ -94,7 +94,7 @@ async function buildModel( src, dst, rule ) {
 		{ tex: Math.max( 256, rule.texture / 4 ), ratio: Math.min( base, 0.25 ) },
 		{ tex: 256, ratio: 0.12 },
 	];
-	let bytes = 0, used = null;
+	let bytes = 0, used = null, formats = [];
 	for ( const a of attempts ) {
 
 		const doc = await io.read( src );
@@ -105,14 +105,14 @@ async function buildModel( src, dst, rule ) {
 			steps.push( toktx( { encoder: sharp, mode: 'etc1s', quality: 255, compression: 2, resize: [ a.tex, a.tex ], slots: /^(?!normalTexture).*$/ } ) );
 			steps.push( toktx( { encoder: sharp, mode: 'uastc', level: 2, rdo: true, rdoLambda: 2, zstd: 18, resize: [ a.tex, a.tex ], slots: /^normalTexture$/ } ) );
 
-		} else {
-
-			steps.push( textureCompress( { encoder: sharp, targetFormat: 'webp', resize: [ a.tex, a.tex ], quality: 82 } ) );
-
 		}
+
+		// anything KTX2 did not convert (or every texture when KTX-Software is missing) -> WebP
+		steps.push( textureCompress( { encoder: sharp, targetFormat: 'webp', resize: [ a.tex, a.tex ], quality: 80, formats: /^(png|jpe?g)$/i } ) );
 
 		steps.push( meshopt( { encoder: MeshoptEncoder, level: 'medium' } ) );
 		await doc.transform( ...steps );
+		formats = [ ...new Set( doc.getRoot().listTextures().map( ( t ) => t.getMimeType().replace( 'image/', '' ) ) ) ];
 		mkdirSync( dirname( dst ), { recursive: true } );
 		await io.write( dst, doc );
 		bytes = statSync( dst ).size;
@@ -121,7 +121,7 @@ async function buildModel( src, dst, rule ) {
 
 	}
 
-	return { bytes, texture: used.tex, simplify: used.ratio };
+	return { bytes, texture: used.tex, simplify: used.ratio, formats };
 
 }
 
@@ -203,7 +203,7 @@ for ( const src of files ) {
 	inTotal += bytesIn;
 	outTotal += res.bytes;
 	const out = relative( outRoot, dst ).replaceAll( '\\', '/' );
-	manifest.assets.push( { src, out, zone: rule.zone, kind: rule.kind, bytesIn, bytesOut: res.bytes, ...( res.texture ? { texture: res.texture, simplify: res.simplify } : {} ) } );
+	manifest.assets.push( { src, out, zone: rule.zone, kind: rule.kind, bytesIn, bytesOut: res.bytes, ...( res.texture ? { texture: res.texture, simplify: res.simplify, formats: res.formats } : {} ) } );
 	const flag = rule.kind === 'model' && res.bytes > MODEL_LIMIT ? ' OVER LIMIT' : '';
 	console.log( `${( bytesIn / MB ).toFixed( 2 ).padStart( 7 )} -> ${( res.bytes / MB ).toFixed( 2 ).padStart( 6 )} MB  ${src} -> ${out}${flag}` );
 
@@ -219,4 +219,6 @@ const summary = `## Asset pipeline\n\n${manifest.totals.files} files, ${manifest
 console.log( summary );
 console.log( `::notice title=assets::${manifest.totals.inMB} MB -> ${manifest.totals.outMB} MB, ${manifest.totals.files} files` );
 if ( process.env.GITHUB_STEP_SUMMARY ) writeFileSync( process.env.GITHUB_STEP_SUMMARY, summary, { flag: 'a' } );
-if ( errors || manifest.assets.some( ( a ) => a.kind === 'model' && a.bytesOut > MODEL_LIMIT ) ) process.exitCode = 1;
+const TOTAL_LIMIT_MB = config.totalLimitMB ?? 80;
+if ( manifest.totals.outMB > TOTAL_LIMIT_MB ) console.log( `::error title=assets::total ${manifest.totals.outMB} MB exceeds ${TOTAL_LIMIT_MB} MB` );
+if ( errors || manifest.totals.outMB > TOTAL_LIMIT_MB || manifest.assets.some( ( a ) => a.kind === 'model' && a.bytesOut > MODEL_LIMIT ) ) process.exitCode = 1;

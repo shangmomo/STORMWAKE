@@ -50,7 +50,8 @@ export class RenderContext {
 		await renderer.init();
 
 		renderer.toneMapping = THREE.ACESFilmicToneMapping;
-		renderer.toneMappingExposure = 1;
+		// the physically based sky outputs HDR radiance; 0.5 matches three's sky references
+		renderer.toneMappingExposure = 0.5;
 		renderer.outputColorSpace = THREE.SRGBColorSpace;
 		renderer.shadowMap.enabled = true;
 		renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -98,8 +99,9 @@ export class RenderContext {
 	resize() {
 
 		if ( ! this.renderer ) return;
-		const w = this.container.clientWidth || innerWidth;
-		const h = this.container.clientHeight || innerHeight;
+		const w = this.container.clientWidth || innerWidth || 1;
+		const h = this.container.clientHeight || innerHeight || 1;
+		if ( w < 2 || h < 2 ) return; // hidden / zero-size container: keep the last valid size
 		const ratio = Math.min( devicePixelRatio || 1, this.quality.maxPixelRatio ) * this.quality.renderScale;
 		this.renderer.setPixelRatio( ratio );
 		this.renderer.setSize( w, h, false );
