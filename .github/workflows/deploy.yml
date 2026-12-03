@@ -1,4 +1,4 @@
-﻿name: Build and deploy
+name: Build and deploy
 
 on:
   push:
@@ -16,9 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # P0/P1: the legacy V86 assets (~500 MB) are still in the tree, so the budget is
-  # reported but not enforced. P2 switches this to "1" once the compressed set lands.
-  SIZE_BUDGET_ENFORCE: "0"
+  # P2+: the budgets in README are enforced on every build
+  SIZE_BUDGET_ENFORCE: "1"
 
 jobs:
   build:
@@ -33,7 +32,7 @@ jobs:
       - name: Size budget
         run: npm run check:size
       - name: Logic tests
-        run: if [ -d test ]; then npm test; else echo "no tests yet"; fi
+        run: npm test
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

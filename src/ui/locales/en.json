@@ -1,0 +1,107 @@
+{
+	"brand": {
+		"name": "STORMWAKE",
+		"subtitle": "Pirates of the Open Sea",
+		"tagline": "Raise the anchor. Read the wind. Make your own voyage across a living ocean."
+	},
+	"loader": {
+		"starting": "Starting…",
+		"renderer": "Initialising renderer…",
+		"assets": "Loading assets…",
+		"world": "Building the world…",
+		"shaders": "Compiling shaders…",
+		"ready": "Ready",
+		"note": "The first launch compiles shaders and can take a moment. Later visits load much faster.",
+		"tip": "Tip"
+	},
+	"tips": [
+		"Press R for the rod. Hold the left mouse button to wind up and release to cast: the longer you hold, the farther it goes.",
+		"When the bobber is pulled under, click to set the hook, then keep the line tension in the green.",
+		"What bites depends on where and when you fish: shallows, reef and deep water all differ.",
+		"Joe at the pier buys your catch. Heavier fish are worth more.",
+		"Marta at the boathouse sells upgrades: stronger line, a faster reel, a bigger hold.",
+		"Press E to talk, take the helm, man a cannon or climb a ladder.",
+		"Watch the sky: the wind picks up and the swell grows before a storm.",
+		"Press M for the sea chart and J for the logbook."
+	],
+	"menu": {
+		"start": "Set Sail",
+		"continue": "Continue",
+		"newGame": "New Voyage",
+		"settings": "Settings",
+		"credits": "Credits",
+		"resume": "Resume",
+		"quit": "Main Menu",
+		"back": "Back",
+		"confirmNew": "Starting a new voyage erases your progress (settings are kept). Continue?",
+		"yes": "Yes",
+		"no": "Cancel",
+		"clickToPlay": "Click to play",
+		"paused": "Paused",
+		"migrated": "Legacy save imported"
+	},
+	"settings": {
+		"title": "Settings",
+		"graphics": "Graphics",
+		"audio": "Audio",
+		"controls": "Controls",
+		"interface": "Interface",
+		"language": "Language",
+		"quality": "Quality",
+		"q_auto": "Auto",
+		"q_low": "Low",
+		"q_medium": "Medium",
+		"q_high": "High",
+		"q_ultra": "Ultra",
+		"masterVolume": "Master volume",
+		"musicVolume": "Music",
+		"sfxVolume": "Effects",
+		"ambienceVolume": "Ambience",
+		"sensitivity": "Mouse sensitivity",
+		"invertY": "Invert Y axis",
+		"fov": "Field of view",
+		"showFps": "Show FPS",
+		"hud": "HUD",
+		"hud_full": "Full",
+		"hud_minimal": "Minimal",
+		"hud_hidden": "Hidden",
+		"subtitles": "Subtitles",
+		"reset": "Reset to defaults",
+		"backend": "Renderer"
+	},
+	"keys": {
+		"title": "Controls",
+		"move": "Move / steer",
+		"look": "Look",
+		"sprint": "Sprint / reef sails",
+		"jump": "Jump / weigh anchor",
+		"interact": "Interact",
+		"primary": "Cast / fire",
+		"secondary": "Aim",
+		"rod": "Rod",
+		"inventory": "Inventory & catch",
+		"map": "Sea chart",
+		"journal": "Logbook",
+		"camera": "Camera",
+		"menu": "Menu"
+	},
+	"hud": {
+		"fps": "{n} fps",
+		"money": "Gold {n}",
+		"interact": "Press {key} to {action}"
+	},
+	"credits": {
+		"title": "Credits",
+		"body": "STORMWAKE is built on Tidewater by Dan Greenheck (MIT) and rendered with three.js (MIT). Art and audio by Poly Haven, Quaternius, Kenney (CC0), Microsoft Rocketbox (MIT), Freesound (CC0) creators and others; see CREDITS.md in the repository."
+	},
+	"errors": {
+		"title": "Something went wrong",
+		"noGpu": "Your browser could not create a 3D context. Please use an up-to-date Chrome or Edge with hardware acceleration enabled.",
+		"generic": "The game hit a problem: {msg}",
+		"reload": "Reload"
+	},
+	"dev": {
+		"scene": "Engine test scene",
+		"hint": "Drag to orbit, scroll to zoom. Later phases restore the full game on top of this."
+	}
+}

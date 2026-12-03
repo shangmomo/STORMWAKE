@@ -1,4 +1,4 @@
-﻿name: Build assets
+name: Build assets
 
 # Compresses the raw V86 assets (tag v86-legacy) into public/assets and commits
 # the result. Runs in the cloud so nothing large is ever stored on a dev machine.

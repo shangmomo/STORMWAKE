@@ -102,8 +102,8 @@ async function buildModel( src, dst, rule ) {
 		if ( a.ratio < 1 ) steps.push( simplify( { simplifier: MeshoptSimplifier, ratio: a.ratio, error: rule.simplifyError ?? 0.002, lockBorder: false } ) );
 		if ( toktx && rule.ktx2 !== false ) {
 
-			steps.push( toktx( { mode: 'etc1s', quality: 255, compression: 2, resize: [ a.tex, a.tex ], slots: /^(?!normalTexture).*$/ } ) );
-			steps.push( toktx( { mode: 'uastc', level: 2, rdo: true, rdoLambda: 2, zstd: 18, resize: [ a.tex, a.tex ], slots: /^normalTexture$/ } ) );
+			steps.push( toktx( { encoder: sharp, mode: 'etc1s', quality: 255, compression: 2, resize: [ a.tex, a.tex ], slots: /^(?!normalTexture).*$/ } ) );
+			steps.push( toktx( { encoder: sharp, mode: 'uastc', level: 2, rdo: true, rdoLambda: 2, zstd: 18, resize: [ a.tex, a.tex ], slots: /^normalTexture$/ } ) );
 
 		} else {
 
@@ -154,7 +154,7 @@ function buildAudio( src, dst, rule ) {
 
 const files = walk( srcRoot ).sort();
 const manifest = { generated: new Date().toISOString(), source: 'v86-legacy', ktx2: !! toktx, assets: [] };
-let inTotal = 0, outTotal = 0, skipped = 0;
+let inTotal = 0, outTotal = 0, skipped = 0, errors = 0;
 
 for ( const src of files ) {
 
@@ -195,6 +195,7 @@ for ( const src of files ) {
 	} catch ( e ) {
 
 		console.log( `::error::${src}: ${e.message}` );
+		errors ++;
 		continue;
 
 	}
@@ -218,4 +219,4 @@ const summary = `## Asset pipeline\n\n${manifest.totals.files} files, ${manifest
 console.log( summary );
 console.log( `::notice title=assets::${manifest.totals.inMB} MB -> ${manifest.totals.outMB} MB, ${manifest.totals.files} files` );
 if ( process.env.GITHUB_STEP_SUMMARY ) writeFileSync( process.env.GITHUB_STEP_SUMMARY, summary, { flag: 'a' } );
-if ( existsSync( outRoot ) && manifest.assets.some( ( a ) => a.kind === 'model' && a.bytesOut > MODEL_LIMIT ) ) process.exitCode = 1;
+if ( errors || manifest.assets.some( ( a ) => a.kind === 'model' && a.bytesOut > MODEL_LIMIT ) ) process.exitCode = 1;

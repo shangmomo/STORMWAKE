@@ -1,0 +1,107 @@
+{
+	"brand": {
+		"name": "STORMWAKE",
+		"subtitle": "风暴航迹",
+		"tagline": "起锚，读风，在活着的海洋上开辟你自己的航程。"
+	},
+	"loader": {
+		"starting": "正在启动…",
+		"renderer": "正在初始化渲染器…",
+		"assets": "正在加载资源…",
+		"world": "正在构建世界…",
+		"shaders": "正在编译着色器…",
+		"ready": "准备就绪",
+		"note": "首次启动需要编译着色器，可能需要一点时间，之后会快很多。",
+		"tip": "提示"
+	},
+	"tips": [
+		"按 R 拿出钓竿，按住左键蓄力，松开抛竿：按得越久抛得越远。",
+		"浮漂被拉下水的瞬间点击左键提竿，然后保持鱼线张力在绿色区间。",
+		"不同水域、不同时间咬钩的鱼不一样：浅滩、珊瑚礁、深水区各有惊喜。",
+		"码头的 Joe 收购渔获，鱼越重越值钱。",
+		"船坞的 Marta 出售升级：更结实的鱼线、更快的绕线轮、更大的鱼舱。",
+		"按 E 与人物、船舵、炮位、绳梯互动。",
+		"留意天色：风暴来临前风会变强，浪会变高。",
+		"按 M 打开海图，按 J 查看航海日志。"
+	],
+	"menu": {
+		"start": "开始航行",
+		"continue": "继续航行",
+		"newGame": "新的航程",
+		"settings": "设置",
+		"credits": "致谢",
+		"resume": "继续游戏",
+		"quit": "返回主菜单",
+		"back": "返回",
+		"confirmNew": "开始新的航程会清除当前进度（设置保留）。确定吗？",
+		"yes": "确定",
+		"no": "取消",
+		"clickToPlay": "点击画面开始",
+		"paused": "已暂停",
+		"migrated": "已导入旧版存档"
+	},
+	"settings": {
+		"title": "设置",
+		"graphics": "画面",
+		"audio": "声音",
+		"controls": "操作",
+		"interface": "界面",
+		"language": "语言",
+		"quality": "画质",
+		"q_auto": "自动",
+		"q_low": "低",
+		"q_medium": "中",
+		"q_high": "高",
+		"q_ultra": "极高",
+		"masterVolume": "总音量",
+		"musicVolume": "音乐",
+		"sfxVolume": "音效",
+		"ambienceVolume": "环境声",
+		"sensitivity": "鼠标灵敏度",
+		"invertY": "反转 Y 轴",
+		"fov": "视野",
+		"showFps": "显示帧率",
+		"hud": "界面显示",
+		"hud_full": "完整",
+		"hud_minimal": "精简",
+		"hud_hidden": "隐藏",
+		"subtitles": "对话字幕",
+		"reset": "恢复默认",
+		"backend": "渲染后端"
+	},
+	"keys": {
+		"title": "操作说明",
+		"move": "移动 / 掌舵",
+		"look": "视角",
+		"sprint": "奔跑 / 收帆",
+		"jump": "跳跃 / 起锚",
+		"interact": "交互",
+		"primary": "抛竿 / 开火",
+		"secondary": "瞄准",
+		"rod": "钓竿",
+		"inventory": "背包与渔获",
+		"map": "海图",
+		"journal": "航海日志",
+		"camera": "切换视角",
+		"menu": "菜单"
+	},
+	"hud": {
+		"fps": "{n} 帧",
+		"money": "金币 {n}",
+		"interact": "按 {key} {action}"
+	},
+	"credits": {
+		"title": "致谢",
+		"body": "STORMWAKE 基于 Dan Greenheck 的开源项目 Tidewater（MIT）。渲染使用 three.js（MIT）。美术与音效来自 Poly Haven、Quaternius、Kenney（CC0）、Microsoft Rocketbox（MIT）与 Freesound（CC0）等创作者，完整名单见仓库 CREDITS.md。"
+	},
+	"errors": {
+		"title": "出错了",
+		"noGpu": "你的浏览器无法创建 3D 画面。请使用最新版 Chrome 或 Edge，并确认已开启硬件加速。",
+		"generic": "游戏遇到问题：{msg}",
+		"reload": "重新加载"
+	},
+	"dev": {
+		"scene": "引擎测试场景",
+		"hint": "拖动鼠标旋转视角，滚轮缩放。后续阶段将在此基础上恢复全部玩法。"
+	}
+}
