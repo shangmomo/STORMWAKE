@@ -1,5 +1,5 @@
 {
-	"generated": "2026-12-03T08:07:41.915Z",
+	"generated": "2026-12-03T08:21:44.288Z",
 	"source": "v86-legacy",
 	"ktx2": true,
 	"assets": [
@@ -390,12 +390,42 @@
 			"simplify": 1
 		},
 		{
+			"src": "models/abyss/external/nautilus-sdc.glb",
+			"out": "abyss/nautilus.glb",
+			"zone": "abyss",
+			"kind": "model",
+			"bytesIn": 15545532,
+			"bytesOut": 5716596,
+			"texture": 1024,
+			"simplify": 0.5
+		},
+		{
 			"src": "models/characters/LICENSE-Rocketbox.md",
 			"out": "characters/LICENSE-rocketbox.md",
 			"zone": "data",
 			"kind": "copy",
 			"bytesIn": 1066,
 			"bytesOut": 1066
+		},
+		{
+			"src": "models/characters/joe.glb",
+			"out": "characters/joe.glb",
+			"zone": "harbour",
+			"kind": "model",
+			"bytesIn": 5188884,
+			"bytesOut": 3310640,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/characters/marta.glb",
+			"out": "characters/marta.glb",
+			"zone": "harbour",
+			"kind": "model",
+			"bytesIn": 5952756,
+			"bytesOut": 4080536,
+			"texture": 1024,
+			"simplify": 1
 		},
 		{
 			"src": "models/debris/CREDITS.md",
@@ -542,12 +572,52 @@
 			"bytesOut": 115895
 		},
 		{
+			"src": "models/expedition/v74/grotto.glb",
+			"out": "expedition/grotto.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 12384880,
+			"bytesOut": 12060076,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
 			"src": "models/expedition/v74/manifest.json",
 			"out": "expedition/wildlife.json",
 			"zone": "data",
 			"kind": "copy",
 			"bytesIn": 6580,
 			"bytesOut": 6580
+		},
+		{
+			"src": "models/expedition/v74/ptero.glb",
+			"out": "expedition/ptero.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 19495924,
+			"bytesOut": 10366284,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/expedition/v74/ray.glb",
+			"out": "expedition/ray.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 19489704,
+			"bytesOut": 10605540,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/expedition/v74/wolf.glb",
+			"out": "expedition/wolf.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 3752276,
+			"bytesOut": 2528292,
+			"texture": 1024,
+			"simplify": 1
 		},
 		{
 			"src": "models/expedition/v75/captain-motion.json",
@@ -566,12 +636,82 @@
 			"bytesOut": 1274
 		},
 		{
+			"src": "models/expedition/v75/rock.glb",
+			"out": "expedition/rock.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 13733840,
+			"bytesOut": 11633348,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/expedition/v76/fern.glb",
+			"out": "expedition/fern.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 5149508,
+			"bytesOut": 5048336,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/expedition/v76/forge.glb",
+			"out": "expedition/forge.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 17867420,
+			"bytesOut": 13280260,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
 			"src": "models/expedition/v76/manifest.json",
 			"out": "expedition/scenery.json",
 			"zone": "data",
 			"kind": "copy",
 			"bytesIn": 635,
 			"bytesOut": 635
+		},
+		{
+			"src": "models/expedition/v76/mountain.glb",
+			"out": "expedition/mountain.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 15366260,
+			"bytesOut": 11128236,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/expedition/v76/rock02.glb",
+			"out": "expedition/rock02.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 11100900,
+			"bytesOut": 10529496,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/expedition/v76/tavern.glb",
+			"out": "expedition/tavern.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 28246976,
+			"bytesOut": 12435624,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/land/boar.glb",
+			"out": "land/boar.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 229872,
+			"bytesOut": 159068,
+			"texture": 1024,
+			"simplify": 1
 		},
 		{
 			"src": "models/land/corsair_pirate.glb",
@@ -812,6 +952,16 @@
 			"simplify": 1
 		},
 		{
+			"src": "models/land/trex-v71.glb",
+			"out": "land/trex.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 10320144,
+			"bytesOut": 8593116,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
 			"src": "models/land/trex-v71.json",
 			"out": "land/trex.json",
 			"zone": "data",
@@ -828,12 +978,72 @@
 			"bytesOut": 5903
 		},
 		{
+			"src": "models/land/v73/bear.glb",
+			"out": "land/bear.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 11745400,
+			"bytesOut": 4290868,
+			"texture": 1024,
+			"simplify": 0.5
+		},
+		{
+			"src": "models/land/v73/captain.glb",
+			"out": "land/captain.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 10284912,
+			"bytesOut": 7955224,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/land/v73/house.glb",
+			"out": "land/house.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 45100548,
+			"bytesOut": 19994056,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
+			"src": "models/land/v73/interior.glb",
+			"out": "land/interior.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 8310796,
+			"bytesOut": 7598496,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
 			"src": "models/land/v73/manifest.json",
 			"out": "land/expedition-assets.json",
 			"zone": "data",
 			"kind": "copy",
 			"bytesIn": 15514,
 			"bytesOut": 15514
+		},
+		{
+			"src": "models/land/warden.glb",
+			"out": "land/warden.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 554308,
+			"bytesOut": 362356,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/land/wraith.glb",
+			"out": "land/wraith.glb",
+			"zone": "land",
+			"kind": "model",
+			"bytesIn": 288500,
+			"bytesOut": 182584,
+			"texture": 1024,
+			"simplify": 1
 		},
 		{
 			"src": "models/props/CREDITS.md",
@@ -1332,12 +1542,152 @@
 			"bytesOut": 699
 		},
 		{
+			"src": "models/stormwake_v47/quaternius_characters_anne.glb",
+			"out": "ship/quaternius-characters-anne.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 865264,
+			"bytesOut": 421196,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_characters_captain_barbarossa.glb",
+			"out": "ship/quaternius-characters-captain-barbarossa.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 772244,
+			"bytesOut": 363952,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_characters_skeleton.glb",
+			"out": "ship/quaternius-characters-skeleton.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 979060,
+			"bytesOut": 456892,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_prop_anchor.glb",
+			"out": "ship/quaternius-prop-anchor.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 31248,
+			"bytesOut": 12572,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_prop_barrel.glb",
+			"out": "ship/quaternius-prop-barrel.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 32936,
+			"bytesOut": 13256,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_prop_bucket.glb",
+			"out": "ship/quaternius-prop-bucket.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 30240,
+			"bytesOut": 12296,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_prop_cannon.glb",
+			"out": "ship/quaternius-prop-cannon.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 91556,
+			"bytesOut": 28292,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_prop_cannonball.glb",
+			"out": "ship/quaternius-prop-cannonball.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 20532,
+			"bytesOut": 11028,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_prop_chest_closed.glb",
+			"out": "ship/quaternius-prop-chest-closed.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 107472,
+			"bytesOut": 30924,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_ship_large.glb",
+			"out": "ship/quaternius-ship-large.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 927676,
+			"bytesOut": 240284,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_ship_small.glb",
+			"out": "ship/quaternius-ship-small.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 236876,
+			"bytesOut": 69248,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v47/quaternius_weapon_cutlass.glb",
+			"out": "ship/quaternius-weapon-cutlass.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 25740,
+			"bytesOut": 11996,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
 			"src": "models/stormwake_v50/CREDITS_V50.md",
 			"out": "ship/CREDITS-captains-quarters.md",
 			"zone": "data",
 			"kind": "copy",
 			"bytesIn": 1164,
 			"bytesOut": 1164
+		},
+		{
+			"src": "models/stormwake_v50/captain_sea_chart.glb",
+			"out": "ship/sea-chart.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 23988,
+			"bytesOut": 25008,
+			"texture": 2048,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v50/captains_quarters_access.glb",
+			"out": "ship/captains-quarters.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 28021904,
+			"bytesOut": 26389944,
+			"texture": 256,
+			"simplify": 0.12
 		},
 		{
 			"src": "models/stormwake_v62/LICENSE_KENNEY.txt",
@@ -1348,12 +1698,152 @@
 			"bytesOut": 699
 		},
 		{
+			"src": "models/stormwake_v62/kenney_barrel.glb",
+			"out": "ship/kenney-barrel.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 24208,
+			"bytesOut": 16396,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_cannon-ball.glb",
+			"out": "ship/kenney-cannon-ball.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 17308,
+			"bytesOut": 14752,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_cannon-mobile.glb",
+			"out": "ship/kenney-cannon-mobile.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 53932,
+			"bytesOut": 26472,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_cannon.glb",
+			"out": "ship/kenney-cannon.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 34132,
+			"bytesOut": 22048,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_chest.glb",
+			"out": "ship/kenney-chest.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 35352,
+			"bytesOut": 21132,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_crate.glb",
+			"out": "ship/kenney-crate.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 19348,
+			"bytesOut": 14584,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_flag-pirate.glb",
+			"out": "ship/kenney-flag-pirate.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 25316,
+			"bytesOut": 16504,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v62/kenney_mast-ropes.glb",
+			"out": "ship/kenney-mast-ropes.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 46252,
+			"bytesOut": 25348,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v63/cannon_articulated.glb",
+			"out": "ship/cannon-articulated.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 36172,
+			"bytesOut": 24260,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v63/ghost_ship_separated.glb",
+			"out": "ship/ghost-ship.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 1176004,
+			"bytesOut": 242076,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/stormwake_v64/dutch_ship_lower_hold.glb",
+			"out": "ship/dutch-ship.glb",
+			"zone": "ship",
+			"kind": "model",
+			"bytesIn": 31478784,
+			"bytesOut": 16172912,
+			"texture": 256,
+			"simplify": 0.12
+		},
+		{
 			"src": "models/titans/ASSET_LICENSES.txt",
 			"out": "titans/LICENSES.txt",
 			"zone": "data",
 			"kind": "copy",
 			"bytesIn": 1592,
 			"bytesOut": 1592
+		},
+		{
+			"src": "models/titans/external/leviathan-monster.glb",
+			"out": "titans/leviathan.glb",
+			"zone": "titans",
+			"kind": "model",
+			"bytesIn": 4442724,
+			"bytesOut": 3622768,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/titans/rigged/downloaded-hydra-skeleton.glb",
+			"out": "titans/hydra.glb",
+			"zone": "titans",
+			"kind": "model",
+			"bytesIn": 19076780,
+			"bytesOut": 3122456,
+			"texture": 1024,
+			"simplify": 0.5
+		},
+		{
+			"src": "models/titans/rigged/kraken-skeleton.glb",
+			"out": "titans/kraken.glb",
+			"zone": "titans",
+			"kind": "model",
+			"bytesIn": 14851448,
+			"bytesOut": 7005124,
+			"texture": 256,
+			"simplify": 0.12
 		},
 		{
 			"src": "models/titans/rigged/sea-god-skeleton.glb",
@@ -1364,6 +1854,26 @@
 			"bytesOut": 624408,
 			"texture": 1024,
 			"simplify": 1
+		},
+		{
+			"src": "models/titans/rigged/shark-skeleton.glb",
+			"out": "titans/shark.glb",
+			"zone": "titans",
+			"kind": "model",
+			"bytesIn": 7130552,
+			"bytesOut": 5194396,
+			"texture": 1024,
+			"simplify": 1
+		},
+		{
+			"src": "models/titans/rigged/turtle-skeleton.glb",
+			"out": "titans/turtle.glb",
+			"zone": "titans",
+			"kind": "model",
+			"bytesIn": 10171608,
+			"bytesOut": 6856644,
+			"texture": 256,
+			"simplify": 0.12
 		},
 		{
 			"src": "models/whale/humpback.bin",
@@ -1423,19 +1933,20 @@
 		}
 	],
 	"totals": {
-		"files": 170,
+		"files": 221,
 		"skipped": 30,
-		"inMB": 61.07,
-		"outMB": 25.75
+		"inMB": 424.32,
+		"outMB": 247.33
 	},
 	"zonesMB": {
 		"audio": 4.5,
 		"sky": 0.87,
-		"abyss": 0.37,
+		"abyss": 5.82,
 		"data": 5.37,
-		"harbour": 6.32,
-		"land": 6.51,
-		"titans": 0.6,
+		"harbour": 13.37,
+		"land": 148.37,
+		"ship": 42.61,
+		"titans": 25.2,
 		"ui": 1.21
 	}
 }
