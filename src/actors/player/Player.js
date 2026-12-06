@@ -169,6 +169,14 @@ export class Player {
 
 			game.abyss.togglePilot();
 
+		} else if ( sp === 'cavern' && game.underground ) {
+
+			game.underground.enterCavern();
+
+		} else if ( sp === 'deep' && game.underground ) {
+
+			game.underground.enterDeepRealm();
+
 		}
 
 		// register cottage door interactions from Village
@@ -262,10 +270,17 @@ export class Player {
 
 	}
 
+	_isUnderground() {
+
+		return !! ( this.game.underground?.inCavern || this.game.underground?.inDeepRealm );
+
+	}
+
 	_groundAt( x, z, maxY ) {
 
-		const ty = this.game.terrain ? this.game.terrain.heightAt( x, z ) : 0;
 		const cy = this.game.colliders ? this.game.colliders.groundHeightAt( x, z, maxY, 0.15 ) : - Infinity;
+		if ( this._isUnderground() ) return Number.isFinite( cy ) ? cy : this.position.y - 10;
+		const ty = this.game.terrain ? this.game.terrain.heightAt( x, z ) : 0;
 		return Math.max( ty, cy );
 
 	}
@@ -363,9 +378,13 @@ export class Player {
 
 		}
 
-		// transition to swim if wading deep into the ocean
-		const wy = game.water ? game.water.heightAt( this.position.x, this.position.z ) : 0;
-		if ( this.position.y < wy - 1.15 ) this.mode.set( 'swim' );
+		// transition to swim if wading deep into the ocean (skip when inside subterranean cavern)
+		if ( ! this._isUnderground() ) {
+
+			const wy = game.water ? game.water.heightAt( this.position.x, this.position.z ) : 0;
+			if ( this.position.y < wy - 1.15 ) this.mode.set( 'swim' );
+
+		}
 
 		return mv.moving ? spd : 0;
 
@@ -529,8 +548,8 @@ export class Player {
 		}
 
 		this._camPos.set( this._camTarget.x - fx * dist, this._camTarget.y - fy * dist + 0.6, this._camTarget.z - fz * dist );
-		// keep camera out of the ground
-		if ( game.terrain ) {
+		// keep camera out of the ground (skip surface clamp while underground)
+		if ( game.terrain && ! this._isUnderground() ) {
 
 			const g = game.terrain.heightAt( this._camPos.x, this._camPos.z ) + 0.5;
 			if ( this._camPos.y < g ) this._camPos.y = g;

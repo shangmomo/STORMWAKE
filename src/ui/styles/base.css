@@ -155,6 +155,21 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.45em; border: 1
 .sw-boss-track { height: 8px; border-radius: 5px; background: rgba(255,255,255,0.12); overflow: hidden; }
 .sw-boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #b8332a, #ff7a63); transition: width .18s ease; }
 
+/* ---------- tutorial & companion ---------- */
+.sw-tut-card { position: absolute; top: 58px; right: 16px; max-width: 260px; padding: 10px 13px; pointer-events: auto; }
+.sw-tut-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.sw-tut-title { font-size: 12px; font-weight: 700; color: var(--sw-brass); letter-spacing: 0.04em; }
+.sw-tut-count { font: 600 11px var(--sw-mono); color: var(--sw-good); margin-left: auto; }
+.sw-tut-close { appearance: none; border: none; background: transparent; color: var(--sw-ink-faint); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.sw-tut-close:hover { color: #fff; }
+.sw-tut-text { font-size: 12px; color: var(--sw-ink); line-height: 1.5; }
+.sw-chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow: auto; margin-bottom: 12px; padding-right: 4px; }
+.sw-chat-msg { padding: 10px 13px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; line-height: 1.6; color: var(--sw-ink); }
+.sw-chat-msg.user { align-self: flex-end; background: rgba(224,184,103,0.16); border-color: var(--sw-line); color: #fff6df; }
+.sw-chat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.sw-chat-bar { display: flex; gap: 8px; }
+.sw-chat-input { flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--sw-line); border-radius: 8px; color: var(--sw-ink); padding: 8px 12px; font: 13px var(--sw-font); }
+
 /* ---------- fatal ---------- */
 .sw-fatal { position: absolute; inset: 0; display: grid; place-items: center; z-index: 100; background: #05090e; }
 .sw-fatal .sw-panel { padding: 28px; width: min(520px, 90vw); }

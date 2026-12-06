@@ -1,5 +1,13 @@
 # Credits
 
+## STORMWAKE 2.0 Engine & Open-Source Libraries (MIT)
+
+- **[three.js](https://github.com/mrdoob/three.js)** (r187, MIT) — `WebGPURenderer`, Three.js Shading Language (TSL), `RenderPipeline`, `SkyMesh`, `KTX2Loader`, and WebGL2 fallback.
+- **[three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh)** (MIT) — BVH spatial acceleration support.
+- **[iodiot/webgpu-ocean](https://github.com/iodiot/webgpu-ocean)** (MIT) — Stockham radix-2 TSL compute IFFT ocean spectrum solver adapted in `src/world/ocean/fft.js`.
+- **[Dan Greenheck — Tidewater](https://github.com/dgreenheck/tidewater)** (MIT) — Original island, harbour, pier, reef, and fishing gameplay foundation.
+- **Asset Pipeline Tools** — `@gltf-transform/cli` (MIT), `meshoptimizer` (MIT), `KTX-Software` / Basis Universal (Apache 2.0), `ffmpeg` (LGPL/GPL CLI tool in GitHub Actions build only, not bundled).
+
 ## V64 additional modifications (2026-11-16)
 
 - Poly Haven, **Dutch Ship Medium**, [source](https://polyhaven.com/a/dutch_ship_medium), CC0. `public/models/stormwake_v64/dutch_ship_lower_hold.glb` derives from the bundled V54 source, retains the earlier stair apertures, and adds measured foremast-well passages and cabin approach clearance. Original triangle normals and UVs are interpolated at cut boundaries. Reproduce with `tools/build_v64_ship_access.py`; hashes and cut volumes are in `stair_manifest_v64.json` beside the derivative.

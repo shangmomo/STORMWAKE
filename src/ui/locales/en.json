@@ -113,7 +113,40 @@
 		"pickTreasure": "collect beach treasure",
 		"voyageBoard": "inspect Voyage Notice Board",
 		"boardSub": "pilot Nautilus Submarine",
-		"leaveSub": "exit submarine"
+		"leaveSub": "exit submarine",
+		"summonRex": "challenge / re-summon Fossil Valley T-Rex",
+		"enterMine": "ride mine lift to Underground Lake",
+		"exitMine": "ride lift back to island surface",
+		"mineOre": "mine glowing crystal vein",
+		"enterDeepRealm": "enter Deep Realm 3-Hall Portal",
+		"leaveDeepRealm": "return to Underground Cavern",
+		"talkBarnaby": "ask First Mate Barnaby (Guide)"
+	},
+	"tutorial": {
+		"title": "Captain's First Voyage",
+		"allDone": "Onboarding complete! Awarded +{gold} gold commissioning bonus!"
+	},
+	"companion": {
+		"title": "First Mate Barnaby · Guide",
+		"askBtn": "Ask First Mate",
+		"placeholder": "Ask about fishing, submarine, titans, mine…",
+		"send": "Send"
+	},
+	"land": {
+		"lighthouse": "Headland Lighthouse",
+		"corsairCamp": "Corsair Camp",
+		"fossilValley": "Fossil Valley (T-Rex)",
+		"rexSummoned": "The valley shakes — Fossil Valley T-Rex rises! Fire with LMB!",
+		"foeHit": "Hit {name} (HP {hp}/{max})",
+		"foeDefeated": "Defeated {name}! +{gold} gold"
+	},
+	"underground": {
+		"mineMarker": "Mine & Cavern Lake",
+		"enteredCavern": "Entered Crystal Cavern & Lake! Press R to fish Jade Koi, or head north to the Deep Realm.",
+		"exitedMine": "Returned to the island surface.",
+		"minedOre": "Mined glowing crystal ore! +{gold} gold",
+		"enteredDeepRealm": "Entered Deep Realm 3-Hall Dungeon! Clear all 3 halls for the 1080G grand prize!",
+		"deepRealmCleared": "Deep Realm cleared! Claimed +{gold} gold grand treasure!"
 	},
 	"titans": {
 		"defeated": "Sea Titan slain: {name}! Bounty +{gold} gold"

@@ -81,7 +81,17 @@ export class LogbookModal {
 
 		} );
 		body.push( h( 'div.sw-shop-list', rows ) );
-		body.push( h( 'div.sw-modal-actions', h( 'button.sw-btn.primary', { i18n: 'menu.back', onClick: () => this.game.modals.pop( 'logbook' ) } ) ) );
+		body.push( h( 'div.sw-modal-actions',
+			h( 'button.sw-btn.small', {
+				i18n: 'companion.askBtn',
+				onClick: () => {
+
+					this.game.modals.pop( 'logbook' );
+					this.game.companion?.openModal();
+
+				},
+			} ),
+			h( 'button.sw-btn.primary', { i18n: 'menu.back', onClick: () => this.game.modals.pop( 'logbook' ) } ) ) );
 
 		this.game.ui.openModal( 'logbook', body );
 

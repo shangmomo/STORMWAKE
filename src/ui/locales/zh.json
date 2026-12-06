@@ -113,7 +113,40 @@
 		"pickTreasure": "拾取海滩宝物",
 		"voyageBoard": "查看港湾航程告示板",
 		"boardSub": "驾驶鹦鹉螺号潜艇",
-		"leaveSub": "离开潜艇"
+		"leaveSub": "离开潜艇",
+		"summonRex": "挑战/重新召唤化石谷霸王龙",
+		"enterMine": "乘升降梯下潜至地下矿井与暗湖",
+		"exitMine": "乘升降梯返回岛屿地表",
+		"mineOre": "开采发光晶矿脉",
+		"enterDeepRealm": "踏入深界三厅地宫传送门",
+		"leaveDeepRealm": "离开深界地宫返回溶洞",
+		"talkBarnaby": "询问大副巴纳比（航海向导）"
+	},
+	"tutorial": {
+		"title": "新船长启航指引",
+		"allDone": "启航指引全部完成！获得船长启动奖金 +{gold} 金币！"
+	},
+	"companion": {
+		"title": "大副巴纳比 · 航海向导",
+		"askBtn": "询问大副向导",
+		"placeholder": "输入想问的（如：钓鱼、潜艇、海怪、地宫）…",
+		"send": "发送"
+	},
+	"land": {
+		"lighthouse": "海角灯塔",
+		"corsairCamp": "海盗营地",
+		"fossilValley": "化石谷(霸王龙)",
+		"rexSummoned": "化石谷地动山摇——霸王龙现身！使用左键燧发枪迎战！",
+		"foeHit": "命中 {name}（剩余血量 {hp}/{max}）",
+		"foeDefeated": "击败 {name}！获得 +{gold} 金币"
+	},
+	"underground": {
+		"mineMarker": "矿井与暗湖",
+		"enteredCavern": "抵达地下晶洞与暗湖！按 R 可垂钓稀有地下玉鲤，向北可进入深界地宫。",
+		"exitedMine": "已返回岛屿地表。",
+		"minedOre": "开采发光矿脉！+{gold} 金币",
+		"enteredDeepRealm": "踏入深界三厅地宫！清空 3 厅守卫与首领可赢取 1080 金币巨奖！",
+		"deepRealmCleared": "深界三厅全通！获得地宫终极宝藏 +{gold} 金币！"
 	},
 	"titans": {
 		"defeated": "讨伐海怪巨兽：{name}！获得赏金 +{gold} 金币"
