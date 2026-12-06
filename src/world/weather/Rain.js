@@ -3,7 +3,7 @@
 // the wind and hidden when the camera is underwater or rain is zero.
 
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, cameraPosition, float, fract, mix, normalize, time, uniform, vec3, cross, positionWorld, smoothstep, length } from 'three/tsl';
+import { Fn, attribute, cameraPosition, float, fract, mix, mrt, normalize, time, uniform, vec3, vec4, cross, positionWorld, smoothstep, length } from 'three/tsl';
 import { atmosphere } from '../sky/Atmosphere.js';
 
 const BOX = 54; // metres around the camera
@@ -73,6 +73,8 @@ export class Rain {
 			return this.intensity.mul( fade ).mul( mix( 0.15, 0.85, corner.y ) );
 
 		} )();
+		// write a camera-facing normal and zero velocity to MRT so GTAO/TRAA never darken rain streaks
+		mat.mrtNode = mrt( { normal: vec4( 0.5, 0.5, 1, 1 ), velocity: vec4( 0, 0, 0, 1 ) } );
 		this.mesh = new THREE.Mesh( geo, mat );
 		this.mesh.frustumCulled = false;
 		this.mesh.renderOrder = 5;

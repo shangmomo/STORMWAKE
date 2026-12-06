@@ -5,6 +5,9 @@ import { cascadeBands, SEA_STATES } from '../src/world/ocean/OceanParams.js';
 import { buildWaves, GerstnerSampler, WAVE_COUNT } from '../src/world/ocean/GerstnerWaves.js';
 import { TimeOfDay } from '../src/world/sky/TimeOfDay.js';
 import { WEATHER_PRESETS } from '../src/world/weather/Weather.js';
+import { ridgeEnvelope } from '../src/world/island/IslandShape.js';
+import { Colliders } from '../src/world/Colliders.js';
+import { Vector3 } from 'three/webgpu';
 
 test( 'OceanParams: cascade wavenumber bands tile cleanly without gaps or overlap', () => {
 
@@ -53,5 +56,24 @@ test( 'Weather presets: clear/fair/cloudy stay dry, storm is heaviest', () => {
 	assert.equal( WEATHER_PRESETS.cloudy.rain, 0 );
 	assert.ok( WEATHER_PRESETS.storm.rain > WEATHER_PRESETS.rain.rain );
 	assert.ok( WEATHER_PRESETS.storm.lightning > 0 );
+
+} );
+
+test( 'IslandShape: summit ridge rises over 180 m while open sea is zero', () => {
+
+	assert.ok( ridgeEnvelope( - 35, - 510 ) > 180 );
+	assert.equal( ridgeEnvelope( 0, 500 ), 0 );
+
+} );
+
+test( 'Colliders: walkable deck provides ground height and solid box pushes capsule out', () => {
+
+	const c = new Colliders();
+	c.addBox( new Vector3( 0, 2, 0 ), new Vector3( 2, 0.3, 4 ), 0, { walkable: true, solid: true, tag: 'pierDeck' } );
+	assert.ok( Math.abs( c.groundHeightAt( 0, 0, 3 ) - 2.3 ) < 1e-6 );
+	assert.equal( c.groundHeightAt( 10, 10, 3 ), - Infinity );
+	const pos = new Vector3( 1.9, 1.5, 0 );
+	assert.equal( c.resolveCapsule( pos, 0.4, 1.7 ), true );
+	assert.ok( pos.x >= 2.39 );
 
 } );

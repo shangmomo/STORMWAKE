@@ -42,13 +42,13 @@ function decorateSkyMaterial( sky ) {
 		col.assign( mix( col, nightDome.add( moonHalo ), night.mul( 0.94 ) ) );
 
 		// storm / overcast darkening: blend away the bright white SkyMesh sheet into brooding clouds
-		const dayLight = mix( float( 0.18 ), float( 1 ), night.oneMinus() );
-		const stormZenith = vec3( 0.09, 0.12, 0.17 ).mul( dayLight );
-		const stormHorizon = vec3( 0.24, 0.28, 0.34 ).mul( dayLight );
+		const dayLight = mix( float( 0.14 ), float( 1 ), night.oneMinus() );
+		const stormZenith = vec3( 0.045, 0.065, 0.1 ).mul( dayLight );
+		const stormHorizon = vec3( 0.14, 0.17, 0.22 ).mul( dayLight );
 		const stormDome = mix( stormHorizon, stormZenith, pow( y, 0.45 ) );
 		// keep subtle cloud texture contrast from the underlying SkyMesh luminance
-		const luma = dot( base, vec3( 0.299, 0.587, 0.114 ) ).div( 4 ).clamp( 0.72, 1.25 );
-		const overcastMask = smoothstep( 0.25, 0.95, overcast ).mul( 0.86 );
+		const luma = dot( base, vec3( 0.299, 0.587, 0.114 ) ).div( 4 ).clamp( 0.78, 1.18 );
+		const overcastMask = smoothstep( 0.2, 0.9, overcast ).mul( 0.93 );
 		col.assign( mix( col, stormDome.mul( luma ), overcastMask ) );
 
 		// lightning illuminates the cloud canopy from within
