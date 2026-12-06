@@ -442,11 +442,12 @@ export class Ship {
 		const sides = side === 0 ? [ - 1, 1 ] : [ side ];
 		const h = this.physics.heading;
 		const rx = Math.cos( h ), rz = - Math.sin( h );
+		const dmg = this.game.economy?.stats().cannonDmg || 36;
 		for ( const s of sides ) {
 
 			const origin = this.physics.localToWorld( s * 2.1, this.physics.spec.deckY + 0.55, 1.4 );
 			const dir = new THREE.Vector3( rx * s, 0.12, rz * s ).normalize();
-			this.game.cannons.fire( { origin, dir, speed: 82, damage: 36, team: 'player' } );
+			this.game.cannons.fire( { origin, dir, speed: 82, damage: dmg, team: 'player' } );
 
 		}
 

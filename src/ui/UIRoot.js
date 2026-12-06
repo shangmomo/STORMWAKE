@@ -195,6 +195,12 @@ export class UIRoot {
 
 	// ---------- modals ----------
 
+	openModal( id, content, opts ) {
+
+		return this._modal( id, content, opts );
+
+	}
+
 	_modal( id, content, { narrow = false, onClose } = {} ) {
 
 		const panel = h( `div.sw-modal.sw-panel${narrow ? '.narrow' : ''}`, { role: 'dialog', 'aria-modal': 'true' }, content );

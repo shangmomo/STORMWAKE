@@ -189,7 +189,7 @@ export class Player {
 		const el = game.render.canvas;
 		el.addEventListener( 'mousedown', ( e ) => {
 
-			if ( e.button === 2 || ( e.button === 0 && ! game.input.locked && game.state.is( 'playing' ) ) ) {
+			if ( e.button === 2 || ( e.button === 0 && ! game.input.locked && game.state.is( 'playing' ) && ! game.fishing?.equipped ) ) {
 
 				this._dragLook = true;
 				this._lastPointer.x = e.clientX;
