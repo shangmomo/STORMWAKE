@@ -102,8 +102,10 @@ async function buildModel( src, dst, rule ) {
 		if ( a.ratio < 1 ) steps.push( simplify( { simplifier: MeshoptSimplifier, ratio: a.ratio, error: rule.simplifyError ?? 0.002, lockBorder: false } ) );
 		if ( toktx && rule.ktx2 !== false ) {
 
-			steps.push( toktx( { encoder: sharp, mode: 'etc1s', quality: 255, compression: 2, resize: [ a.tex, a.tex ], slots: /^(?!normalTexture).*$/ } ) );
-			steps.push( toktx( { encoder: sharp, mode: 'uastc', level: 2, rdo: true, rdoLambda: 2, zstd: 18, resize: [ a.tex, a.tex ], slots: /^normalTexture$/ } ) );
+			const nTex = Math.min( a.tex, rule.normalTexture || 512 );
+			const q = rule.ktxQuality ?? 128;
+			steps.push( toktx( { encoder: sharp, mode: 'etc1s', quality: q, compression: 2, resize: [ a.tex, a.tex ], slots: /^(?!normalTexture).*$/ } ) );
+			steps.push( toktx( { encoder: sharp, mode: 'uastc', level: 2, rdo: true, rdoLambda: 2.5, zstd: 18, resize: [ nTex, nTex ], slots: /^normalTexture$/ } ) );
 
 		}
 

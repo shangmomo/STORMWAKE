@@ -1,16 +1,17 @@
 // Post-processing chain on three.js RenderPipeline (TSL nodes).
 //
-//   scene pass (MRT: colour + velocity) -> bloom -> TRAA   (medium and up)
-//   scene pass -> tone map -> FXAA                         (low)
+//   scene pass (MRT: colour, normal, velocity) -> GTAO (high+) -> stages -> bloom -> TRAA
+//   scene pass -> stages -> tone map -> FXAA                                      (low)
 //
-// Rebuilt whenever the quality preset changes. Extra passes (underwater tint,
-// GTAO, lens flare, lightning flash) plug in through addStage() in later phases.
+// Rebuilt whenever the quality preset changes. Systems plug extra colour stages
+// (underwater, lightning flash, …) in through addStage().
 
 import { RenderPipeline } from 'three/webgpu';
-import { pass, mrt, output, velocity, renderOutput, uniform } from 'three/tsl';
+import { pass, mrt, output, velocity, normalView, directionToColor, colorToDirection, sample, renderOutput, uniform, vec4 } from 'three/tsl';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
 
 export class PostFX {
 
@@ -18,15 +19,16 @@ export class PostFX {
 
 		this.renderer = renderer;
 		this.pipeline = new RenderPipeline( renderer );
-		this.stages = []; // ( colorNode, ctx ) => colorNode, applied before anti-aliasing
+		this.stages = []; // { name, fn( colorNode, ctx ) => colorNode }, applied before bloom/AA
 		this.bloomStrength = uniform( 0.12 );
+		this.aoIntensity = uniform( 0.85 );
 		this.scene = null;
 		this.camera = null;
 		this.quality = null;
 
 	}
 
-	/** Register a colour stage (HDR, linear) that runs before AA. */
+	/** Register a colour stage (HDR, linear) that runs before bloom and AA. */
 	addStage( name, fn ) {
 
 		this.stages = this.stages.filter( ( s ) => s.name !== name );
@@ -58,9 +60,24 @@ export class PostFX {
 
 		const scenePass = pass( scene, camera );
 		const temporal = q.aa === 'traa';
-		if ( temporal ) scenePass.setMRT( mrt( { output, velocity } ) );
+		const outputs = { output };
+		if ( q.ao ) outputs.normal = directionToColor( normalView );
+		if ( temporal ) outputs.velocity = velocity;
+		if ( Object.keys( outputs ).length > 1 ) scenePass.setMRT( mrt( outputs ) );
 
 		let color = scenePass.getTextureNode( 'output' );
+
+		if ( q.ao ) {
+
+			const normalTex = scenePass.getTextureNode( 'normal' );
+			const sceneNormal = sample( ( uv ) => colorToDirection( normalTex.sample( uv ) ) );
+			const aoPass = ao( scenePass.getTextureNode( 'depth' ), sceneNormal, camera );
+			aoPass.resolutionScale = 0.5;
+			const occlusion = aoPass.getTextureNode().r.oneMinus().mul( this.aoIntensity ).oneMinus();
+			color = vec4( color.rgb.mul( occlusion ), color.a );
+
+		}
+
 		const ctx = { scenePass, camera, scene, quality: q };
 		for ( const s of this.stages ) color = s.fn( color, ctx ) ?? color;
 		// threshold is in linear HDR units: only the sun disc, glints and lights bloom

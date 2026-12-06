@@ -22,7 +22,7 @@ const v3 = ( a ) => vec3( a[ 0 ], a[ 1 ], a[ 2 ] );
 
 export function createOceanMaterial( { provider, envTexture, gridOrigin, gridSpacing, gridRadius, refraction = true } ) {
 
-	const { sunDir, sunColor, sunIntensity, overcast, fogColor, fogDensity } = atmosphere;
+	const { sunDir, moonDir, sunColor, sunIntensity, overcast, fogColor, fogDensity, night } = atmosphere;
 	const material = new MeshBasicNodeMaterial( { side: DoubleSide } );
 	material.fog = false;
 	material.transparent = refraction; // read the opaque scene behind the surface
@@ -79,15 +79,22 @@ export function createOceanMaterial( { provider, envTexture, gridOrigin, gridSpa
 		const r = reflect( v.negate(), n );
 		const reflected = env( normalize( vec3( r.x, abs( r.y ), r.z ) ), rough );
 
-		// --- sun glint (GGX) ---
+		// --- sun + moon glint (GGX) ---
 		const a2 = rough.add( 0.05 ).pow( 2 );
-		const hv = normalize( l.add( v ) );
-		const NdotH = saturate( dot( n, hv ) );
-		const denom = NdotH.mul( NdotH ).mul( a2.sub( 1 ) ).add( 1 );
-		const D = a2.div( denom.mul( denom ).mul( Math.PI ) );
-		const Fh = float( 0.02 ).add( pow( saturate( dot( hv, v ) ).oneMinus(), 5 ).mul( 0.98 ) );
-		const glint = sunRadiance.mul( D.mul( Fh ).mul( NdotL ).div( max( NdotV, 0.15 ).mul( 4 ) ) )
-			.mul( overcast.oneMinus().pow( 2 ) ).mul( smoothstep( - 0.02, 0.05, l.y ) );
+		const ggx = ( lightDir ) => {
+
+			const hv = normalize( lightDir.add( v ) );
+			const NdotH = saturate( dot( n, hv ) );
+			const denom = NdotH.mul( NdotH ).mul( a2.sub( 1 ) ).add( 1 );
+			const D = a2.div( denom.mul( denom ).mul( Math.PI ) );
+			const Fh = float( 0.02 ).add( pow( saturate( dot( hv, v ) ).oneMinus(), 5 ).mul( 0.98 ) );
+			return D.mul( Fh ).mul( saturate( dot( n, lightDir ) ) ).div( max( NdotV, 0.15 ).mul( 4 ) );
+
+		};
+
+		const sunGlint = sunRadiance.mul( ggx( l ) ).mul( overcast.oneMinus().pow( 2 ) ).mul( smoothstep( - 0.02, 0.05, l.y ) );
+		const moonGlint = vec3( 0.55, 0.72, 1.0 ).mul( ggx( moonDir ) ).mul( night ).mul( overcast.mul( 0.85 ).oneMinus() ).mul( 0.9 );
+		const glint = sunGlint.add( moonGlint );
 
 		// --- water body + crest subsurface scattering ---
 		const ambient = env( vec3( 0, 1, 0 ), 1 ).mul( 0.9 ).add( 0.002 );
@@ -127,10 +134,12 @@ export function createOceanMaterial( { provider, envTexture, gridOrigin, gridSpa
 		const under = mix( DEEP.mul( ambient ).mul( 3 ), env( vec3( v.x.negate(), abs( v.y ), v.z.negate() ), 0.3 ).mul( 0.7 ), window_ );
 		color = select( above, color, under );
 
-		// --- fog toward the horizon (matches scene fog + sky), forced at the grid rim ---
+		// --- fog toward the horizon: colour sampled from the sky itself in this view direction,
+		//     so sunsets tint the haze correctly; forced at the grid rim to hide the mesh edge ---
 		const horiz = length( vWorld.xz.sub( cameraPosition.xz ) );
 		const fogAmt = max( exp( dist.mul( fogDensity ).negate() ).oneMinus(), smoothstep( gridRadius * 0.55, gridRadius * 0.9, horiz ) );
-		const fogged = mix( color, fogColor, select( above, fogAmt, float( 0 ) ) );
+		const horizonCol = mix( env( normalize( vec3( v.x.negate(), 0.015, v.z.negate() ) ), 0.35 ), fogColor, overcast.mul( 0.5 ) );
+		const fogged = mix( color, horizonCol, select( above, fogAmt, float( 0 ) ) );
 		return min( fogged, vec3( 60000 ) );
 
 	} )();
