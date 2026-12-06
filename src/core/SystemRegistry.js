@@ -89,7 +89,7 @@ export class SystemRegistry {
 
 		const s = e.system;
 		if ( ! e.initialized || s.enabled === false || ! s[ hook ] ) return;
-		if ( s.active && ! s.active( ctx ) ) return;
+		if ( typeof s.active === 'function' && ! s.active( ctx ) ) return;
 		if ( ! profile ) {
 
 			s[ hook ]( dt, ctx );

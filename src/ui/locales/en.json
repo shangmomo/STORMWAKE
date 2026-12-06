@@ -88,7 +88,32 @@
 	"hud": {
 		"fps": "{n} fps",
 		"money": "Gold {n}",
-		"interact": "Press {key} to {action}"
+		"interact": "Press {key} to {action}",
+		"knots": "{n} kt",
+		"sail": "Sail {n}%",
+		"anchored": "Anchored",
+		"underway": "Underway",
+		"hull": "Hull {hp}/{max}",
+		"helmHint": "W/S Sails · A/D Rudder · Space Anchor · LMB Broadside · E Leave helm",
+		"footHint": "WASD Move · Shift Sprint · Space Jump · V Camera · E Interact"
+	},
+	"actions": {
+		"takeHelm": "take the helm",
+		"leaveHelm": "leave the helm",
+		"weighAnchor": "weigh anchor",
+		"dropAnchor": "drop anchor",
+		"boardShip": "board ship",
+		"fireCannon": "fire cannon",
+		"openDoor": "open door",
+		"closeDoor": "close door"
+	},
+	"ship": {
+		"sloop": "Coastal Sloop",
+		"dutch": "Dutch Merchantman",
+		"anchorUp": "Anchor weighed — sails ready!",
+		"anchorDown": "Anchor dropped.",
+		"sunkEnemy": "Raider sunk! +{gold} gold",
+		"hit": "Direct hit!"
 	},
 	"credits": {
 		"title": "Credits",

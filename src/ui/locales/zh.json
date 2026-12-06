@@ -88,7 +88,32 @@
 	"hud": {
 		"fps": "{n} 帧",
 		"money": "金币 {n}",
-		"interact": "按 {key} {action}"
+		"interact": "按 {key} {action}",
+		"knots": "{n} 节",
+		"sail": "风帆 {n}%",
+		"anchored": "已抛锚",
+		"underway": "航行中",
+		"hull": "船体 {hp}/{max}",
+		"helmHint": "W/S 升降帆 · A/D 掌舵 · 空格 起/抛锚 · 左键 齐射 · E 离开舵位",
+		"footHint": "WASD 移动 · Shift 奔跑 · 空格 跳跃 · V 切换视角 · E 交互"
+	},
+	"actions": {
+		"takeHelm": "掌舵",
+		"leaveHelm": "离开舵位",
+		"weighAnchor": "起锚",
+		"dropAnchor": "抛锚",
+		"boardShip": "登船",
+		"fireCannon": "开炮",
+		"openDoor": "开门",
+		"closeDoor": "关门"
+	},
+	"ship": {
+		"sloop": "单桅快帆船",
+		"dutch": "荷兰商战帆船",
+		"anchorUp": "已起锚，扬帆出发！",
+		"anchorDown": "已抛锚停泊。",
+		"sunkEnemy": "击沉敌船！获得 {gold} 金币",
+		"hit": "命中目标！"
 	},
 	"credits": {
 		"title": "致谢",

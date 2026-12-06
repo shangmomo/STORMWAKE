@@ -102,6 +102,22 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.45em; border: 1
 .sw-hint-card h4 { margin: 0 0 4px; color: var(--sw-brass); font-size: 14px; }
 .sw-click-to-play { position: absolute; inset: 0; display: grid; place-items: center; z-index: 20; background: rgba(2,7,12,0.35); cursor: pointer; font-family: var(--sw-serif); font-size: 22px; letter-spacing: 0.3em; color: #f6efdd; text-shadow: 0 2px 12px #000; }
 
+/* ---------- gameplay HUD ---------- */
+.sw-play-hud { position: absolute; inset: 0; pointer-events: none; }
+.sw-compass { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; align-items: center; padding: 7px 18px; border-radius: 999px; font: 600 13px var(--sw-mono); }
+.sw-compass-deg { color: var(--sw-brass); letter-spacing: 0.08em; }
+.sw-compass-wind { color: var(--sw-ink-dim); }
+.sw-status-bar { position: absolute; top: 14px; right: 16px; display: flex; gap: 14px; align-items: center; padding: 7px 15px; border-radius: 999px; font: 600 13px var(--sw-mono); }
+.sw-badge-gold { color: var(--sw-brass); }
+.sw-badge-clock { color: var(--sw-ink-dim); }
+.sw-ship-card { position: absolute; right: 16px; bottom: 16px; padding: 12px 16px; display: grid; gap: 5px; min-width: 170px; font: 600 13px var(--sw-mono); }
+.sw-sail-speed { font-size: 20px; color: #f6efdd; }
+.sw-sail-pct { color: var(--sw-brass); }
+.sw-sail-anchor { color: var(--sw-good); }
+.sw-sail-anchor.is-anchored { color: var(--sw-ink-dim); }
+.sw-sail-hull { color: var(--sw-ink-dim); font-size: 12px; }
+.sw-controls-bar { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; border-radius: 10px; font-size: 12px; color: var(--sw-ink-dim); letter-spacing: 0.02em; }
+
 /* ---------- fatal ---------- */
 .sw-fatal { position: absolute; inset: 0; display: grid; place-items: center; z-index: 100; background: #05090e; }
 .sw-fatal .sw-panel { padding: 28px; width: min(520px, 90vw); }
