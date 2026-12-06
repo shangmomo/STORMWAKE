@@ -119,6 +119,11 @@ export class Player {
 
 				}
 
+			} } )
+			.add( 'submarine', { enter: () => {
+
+				this.velocity.set( 0, 0, 0 );
+
 			} } );
 
 		// spawn on the boardwalk looking down the pier, or restore saved position
@@ -159,6 +164,10 @@ export class Player {
 
 			this.boardShip();
 			this.mode.set( 'atHelm' );
+
+		} else if ( sp === 'sub' && game.abyss ) {
+
+			game.abyss.togglePilot();
 
 		}
 
@@ -226,6 +235,12 @@ export class Player {
 	get isAtHelm() {
 
 		return this.mode.is( 'atHelm' );
+
+	}
+
+	get isInSubmarine() {
+
+		return this.mode.is( 'submarine' );
 
 	}
 
@@ -432,7 +447,7 @@ export class Player {
 	_syncAvatar( dt, moveSpeed ) {
 
 		const av = this.avatar;
-		av.root.visible = this.cameraMode === 'third' || this.game.state.is( 'menu' );
+		av.root.visible = ! this.mode.is( 'submarine' ) && ( this.cameraMode === 'third' || this.game.state.is( 'menu' ) );
 		av.root.position.copy( this.position );
 
 		if ( this.mode.is( 'atHelm' ) && this.game.ship ) {
@@ -481,12 +496,18 @@ export class Player {
 
 		const cam = game.camera;
 		const isHelm = this.mode.is( 'atHelm' );
-		const dist = this.cameraMode === 'first' ? 0.01 : isHelm ? Math.max( this.camDist, 15.5 ) : this.camDist;
+		const isSub = this.mode.is( 'submarine' );
+		const dist = this.cameraMode === 'first' ? 0.01 : isHelm ? Math.max( this.camDist, 15.5 ) : isSub ? Math.max( this.camDist, 13.5 ) : this.camDist;
 
 		if ( isHelm && game.ship ) {
 
 			const sp = game.ship.physics;
 			this._camTarget.set( sp.x, sp.y + sp.spec.deckY + 2.2, sp.z );
+
+		} else if ( isSub && game.abyss ) {
+
+			const sb = game.abyss.sub;
+			this._camTarget.set( sb.x, sb.y + 1.4, sb.z );
 
 		} else {
 

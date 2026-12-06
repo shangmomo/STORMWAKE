@@ -150,6 +150,10 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.45em; border: 1
 .sw-tracker-title { font-size: 13px; font-weight: 700; color: var(--sw-brass); }
 .sw-tracker-obj { font-size: 12px; color: var(--sw-ink); line-height: 1.45; }
 .sw-tracker-dist { font: 600 11px var(--sw-mono); color: var(--sw-good); }
+.sw-boss-bar { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); width: min(380px, 84vw); padding: 10px 14px; }
+.sw-boss-name { font-size: 13px; font-weight: 700; color: #ffaba0; text-align: center; margin-bottom: 6px; letter-spacing: 0.04em; }
+.sw-boss-track { height: 8px; border-radius: 5px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.sw-boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #b8332a, #ff7a63); transition: width .18s ease; }
 
 /* ---------- fatal ---------- */
 .sw-fatal { position: absolute; inset: 0; display: grid; place-items: center; z-index: 100; background: #05090e; }

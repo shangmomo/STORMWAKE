@@ -95,6 +95,7 @@
 		"underway": "航行中",
 		"hull": "船体 {hp}/{max}",
 		"helmHint": "W/S 升降帆 · A/D 掌舵 · 空格 起/抛锚 · 左键 齐射 · E 离开舵位",
+		"subHint": "W/S 推进 · A/D 转向 · Shift 下潜 · 空格 上浮 · 左键 鱼雷 · E 离艇",
 		"footHint": "WASD 移动 · R 钓竿 · M 海图 · J 日志 · I 背包 · E 交互"
 	},
 	"actions": {
@@ -110,7 +111,25 @@
 		"talkMarta": "与船坞工匠玛塔交谈",
 		"captainHome": "船长小屋（休息与布置）",
 		"pickTreasure": "拾取海滩宝物",
-		"voyageBoard": "查看港湾航程告示板"
+		"voyageBoard": "查看港湾航程告示板",
+		"boardSub": "驾驶鹦鹉螺号潜艇",
+		"leaveSub": "离开潜艇"
+	},
+	"titans": {
+		"defeated": "讨伐海怪巨兽：{name}！获得赏金 +{gold} 金币"
+	},
+	"abyss": {
+		"trenchMarker": "深渊海沟",
+		"enteredSub": "已进入鹦鹉螺号潜艇：Shift 下潜，空格上浮，左键发射鱼雷！",
+		"exitedSub": "已离开潜艇。",
+		"surfaceFirst": "请先按空格上浮至水面后再离开潜艇。",
+		"depth": "深度 -{m} m",
+		"sonar": "声呐：深海魔鲸 {m} m",
+		"sonarClear": "声呐：海沟海域安全",
+		"pressureOk": "耐压壳体正常",
+		"pressureHigh": "警告：深海高压区！",
+		"torpedoHit": "鱼雷命中深海魔鲸！剩余血量 {hp}",
+		"whaleSlain": "击杀深海魔鲸！获得深渊巨奖 +{gold} 金币"
 	},
 	"voyage": {
 		"logTitle": "航海日志与航程悬赏",

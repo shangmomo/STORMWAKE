@@ -104,7 +104,8 @@ export class PlayHUD {
 		this.controlsEl.classList.toggle( 'sw-hidden', hudMode === 'minimal' );
 		if ( hudMode === 'full' ) {
 
-			this.controlsEl.textContent = t( player?.isAtHelm ? 'hud.helmHint' : 'hud.footHint' );
+			const key = player?.isInSubmarine ? 'hud.subHint' : player?.isAtHelm ? 'hud.helmHint' : 'hud.footHint';
+			this.controlsEl.textContent = t( key );
 
 		}
 

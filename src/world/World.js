@@ -21,6 +21,8 @@ import { InteractionSystem } from '../core/InteractionSystem.js';
 import { CannonSystem } from '../actors/ship/Cannons.js';
 import { Ship } from '../actors/ship/Ship.js';
 import { EnemyShips } from '../actors/ship/EnemyShips.js';
+import { TitanSystem } from '../actors/titans/TitanSystem.js';
+import { AbyssZone } from '../zones/abyss/AbyssZone.js';
 import { Player } from '../actors/player/Player.js';
 import { Economy } from '../gameplay/economy/Economy.js';
 import { FishingSystem } from '../gameplay/fishing/FishingSystem.js';
@@ -56,9 +58,11 @@ export function buildWorld( game ) {
 	game.interactions = interactions;
 	systems.add( new CannonSystem(), { name: 'cannons', phase: 'simulation', order: 0 } );
 
-	// actors (P6)
+	// actors (P6, P9)
 	systems.add( new Ship(), { name: 'ship', phase: 'actors', order: 0 } );
 	systems.add( new EnemyShips(), { name: 'enemyShips', phase: 'actors', order: 5 } );
+	systems.add( new TitanSystem(), { name: 'titans', phase: 'actors', order: 8 } );
+	systems.add( new AbyssZone(), { name: 'abyss', phase: 'actors', order: 9 } );
 	systems.add( new Wildlife(), { name: 'wildlife', phase: 'actors', order: 10 } );
 	systems.add( new Player(), { name: 'player', phase: 'actors', order: 20 } );
 

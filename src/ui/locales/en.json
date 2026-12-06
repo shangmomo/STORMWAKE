@@ -95,6 +95,7 @@
 		"underway": "Underway",
 		"hull": "Hull {hp}/{max}",
 		"helmHint": "W/S Sails · A/D Rudder · Space Anchor · LMB Broadside · E Leave helm",
+		"subHint": "W/S Thrust · A/D Steer · Shift Dive · Space Ascend · LMB Torpedo · E Exit",
 		"footHint": "WASD Move · R Rod · M Chart · J Journal · I Bag · E Interact"
 	},
 	"actions": {
@@ -110,7 +111,25 @@
 		"talkMarta": "talk to Marta (Shipyard)",
 		"captainHome": "Captain's Cottage (Rest & Decor)",
 		"pickTreasure": "collect beach treasure",
-		"voyageBoard": "inspect Voyage Notice Board"
+		"voyageBoard": "inspect Voyage Notice Board",
+		"boardSub": "pilot Nautilus Submarine",
+		"leaveSub": "exit submarine"
+	},
+	"titans": {
+		"defeated": "Sea Titan slain: {name}! Bounty +{gold} gold"
+	},
+	"abyss": {
+		"trenchMarker": "Abyssal Trench",
+		"enteredSub": "Piloting Nautilus: Shift dive, Space ascend, LMB fire torpedo!",
+		"exitedSub": "Exited submarine.",
+		"surfaceFirst": "Ascend near the surface (Space) before exiting.",
+		"depth": "Depth -{m} m",
+		"sonar": "Sonar: Demon Whale {m} m",
+		"sonarClear": "Sonar: Trench clear",
+		"pressureOk": "Hull pressure nominal",
+		"pressureHigh": "Warning: Extreme depth pressure!",
+		"torpedoHit": "Torpedo hit Demon Whale! HP left: {hp}",
+		"whaleSlain": "Deep-Sea Demon Whale slain! +{gold} gold"
 	},
 	"voyage": {
 		"logTitle": "Voyage Logbook & Contracts",
