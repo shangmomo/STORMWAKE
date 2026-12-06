@@ -95,7 +95,7 @@
 		"underway": "航行中",
 		"hull": "船体 {hp}/{max}",
 		"helmHint": "W/S 升降帆 · A/D 掌舵 · 空格 起/抛锚 · 左键 齐射 · E 离开舵位",
-		"footHint": "WASD 移动 · R 钓竿 · M 海图 · I 背包 · V 视角 · E 交互"
+		"footHint": "WASD 移动 · R 钓竿 · M 海图 · J 日志 · I 背包 · E 交互"
 	},
 	"actions": {
 		"takeHelm": "掌舵",
@@ -109,7 +109,24 @@
 		"talkJoe": "与鱼商老乔交谈",
 		"talkMarta": "与船坞工匠玛塔交谈",
 		"captainHome": "船长小屋（休息与布置）",
-		"pickTreasure": "拾取海滩宝物"
+		"pickTreasure": "拾取海滩宝物",
+		"voyageBoard": "查看港湾航程告示板"
+	},
+	"voyage": {
+		"logTitle": "航海日志与航程悬赏",
+		"repSummary": "航海声望 {rep} · 已完成航程 {done}/{total}",
+		"activeSec": "当前航程",
+		"availableSec": "可接航程（完成后可重复挑战）",
+		"acceptBtn": "接取航程",
+		"replayBtn": "再次挑战",
+		"abandonBtn": "放弃航程",
+		"inProgress": "进行中",
+		"accepted": "已接取航程：{name}（海图已标注黄点）",
+		"abandoned": "已放弃当前航程。",
+		"stageDone": "阶段完成！下一步：{next}",
+		"completed": "航程完成：{name}！获得 {gold} 金币与声望",
+		"ghostSunk": "击沉幽灵战舰！夺得幽灵战利品 +{gold} 金币",
+		"salvageFound": "打捞漂流海难物资！+{gold} 金币"
 	},
 	"fishing": {
 		"equipped": "已取出钓竿：按住左键蓄力，松开抛竿！",

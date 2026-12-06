@@ -95,7 +95,7 @@
 		"underway": "Underway",
 		"hull": "Hull {hp}/{max}",
 		"helmHint": "W/S Sails · A/D Rudder · Space Anchor · LMB Broadside · E Leave helm",
-		"footHint": "WASD Move · R Rod · M Chart · I Bag · V Camera · E Interact"
+		"footHint": "WASD Move · R Rod · M Chart · J Journal · I Bag · E Interact"
 	},
 	"actions": {
 		"takeHelm": "take the helm",
@@ -109,7 +109,24 @@
 		"talkJoe": "talk to Joe (Fishmonger)",
 		"talkMarta": "talk to Marta (Shipyard)",
 		"captainHome": "Captain's Cottage (Rest & Decor)",
-		"pickTreasure": "collect beach treasure"
+		"pickTreasure": "collect beach treasure",
+		"voyageBoard": "inspect Voyage Notice Board"
+	},
+	"voyage": {
+		"logTitle": "Voyage Logbook & Contracts",
+		"repSummary": "Reputation {rep} · Completed {done}/{total}",
+		"activeSec": "Active Voyage",
+		"availableSec": "Available Contracts (repeatable)",
+		"acceptBtn": "Accept",
+		"replayBtn": "Replay",
+		"abandonBtn": "Abandon",
+		"inProgress": "Active",
+		"accepted": "Voyage accepted: {name} (marked on Sea Chart)",
+		"abandoned": "Active voyage abandoned.",
+		"stageDone": "Stage complete! Next: {next}",
+		"completed": "Voyage complete: {name}! +{gold} gold & reputation",
+		"ghostSunk": "Ghost Galleon vanquished! Spectral spoils +{gold} gold",
+		"salvageFound": "Salvaged drifting cargo! +{gold} gold"
 	},
 	"fishing": {
 		"equipped": "Rod equipped: hold LMB to charge, release to cast!",

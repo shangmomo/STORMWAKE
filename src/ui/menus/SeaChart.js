@@ -135,7 +135,7 @@ export class SeaChart {
 				ctx.beginPath();
 				ctx.arc( p.x, p.y, 5, 0, Math.PI * 2 );
 				ctx.fill();
-				if ( m.label ) ctx.fillText( m.label, p.x + 7, p.y + 4 );
+				if ( m.label ) ctx.fillText( m.label, p.x + 7, p.y - 8 );
 
 			}
 

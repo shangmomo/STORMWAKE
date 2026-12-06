@@ -146,6 +146,10 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.45em; border: 1
 .sw-species-card.found { opacity: 1; border-color: var(--sw-line); background: rgba(224,184,103,0.07); }
 .sw-chart-wrap { display: flex; justify-content: center; margin: 8px 0; }
 .sw-chart-canvas { width: min(460px, 100%); height: auto; border-radius: 10px; border: 1px solid var(--sw-line); }
+.sw-tracker { position: absolute; top: 108px; left: 16px; max-width: 260px; padding: 11px 14px; display: grid; gap: 3px; }
+.sw-tracker-title { font-size: 13px; font-weight: 700; color: var(--sw-brass); }
+.sw-tracker-obj { font-size: 12px; color: var(--sw-ink); line-height: 1.45; }
+.sw-tracker-dist { font: 600 11px var(--sw-mono); color: var(--sw-good); }
 
 /* ---------- fatal ---------- */
 .sw-fatal { position: absolute; inset: 0; display: grid; place-items: center; z-index: 100; background: #05090e; }

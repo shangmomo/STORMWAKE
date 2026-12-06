@@ -25,8 +25,11 @@ import { Player } from '../actors/player/Player.js';
 import { Economy } from '../gameplay/economy/Economy.js';
 import { FishingSystem } from '../gameplay/fishing/FishingSystem.js';
 import { HarbourNPCs } from '../gameplay/economy/HarbourNPCs.js';
+import { OffshoreEvents } from './offshore/OffshoreEvents.js';
+import { VoyageDirector } from '../gameplay/voyage/VoyageDirector.js';
 import { SeaChart } from '../ui/menus/SeaChart.js';
 import { InventoryModal } from '../ui/menus/InventoryModal.js';
+import { LogbookModal } from '../ui/menus/LogbookModal.js';
 import { PlayHUD } from '../ui/hud/PlayHUD.js';
 
 export function buildWorld( game ) {
@@ -59,14 +62,17 @@ export function buildWorld( game ) {
 	systems.add( new Wildlife(), { name: 'wildlife', phase: 'actors', order: 10 } );
 	systems.add( new Player(), { name: 'player', phase: 'actors', order: 20 } );
 
-	// gameplay systems (P7)
+	// gameplay systems (P7–P8)
 	systems.add( new FishingSystem(), { name: 'fishing', phase: 'gameplay', order: - 5 } );
 	systems.add( new HarbourNPCs(), { name: 'npcs', phase: 'gameplay', order: - 2 } );
+	systems.add( new OffshoreEvents(), { name: 'offshore', phase: 'gameplay', order: - 1 } );
+	systems.add( new VoyageDirector(), { name: 'voyage', phase: 'gameplay', order: - 1 } );
 	systems.add( interactions, { name: 'interactions', phase: 'gameplay', order: 0 } );
 
 	// UI & modals
 	systems.add( new PlayHUD(), { name: 'playHud', phase: 'ui', order: 0 } );
 	systems.add( new SeaChart(), { name: 'seaChart', phase: 'ui', order: 5 } );
 	systems.add( new InventoryModal(), { name: 'inventory', phase: 'ui', order: 6 } );
+	systems.add( new LogbookModal(), { name: 'logbook', phase: 'ui', order: 7 } );
 
 }
