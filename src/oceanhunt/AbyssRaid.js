@@ -264,11 +264,24 @@ export class AbyssRaid {
             if(action==='invert-x'||action==='invert-y'){const key=action==='invert-x'?'invertX':'invertY';this[key]=!this[key];this.saveHelm();this.renderHud();}
 		} );
 		document.body.append( this.hud );
+		this.escConfirmUntil = 0;
 		this.esc = event => {
 			if ( this.active && event.code === 'Escape' ) {
 				event.preventDefault(); event.stopImmediatePropagation();
-				if ( document.pointerLockElement ) document.exitPointerLock?.();
-				else this.exit();
+				const now = performance.now();
+				if ( document.pointerLockElement ) {
+					document.exitPointerLock?.();
+					this.escConfirmUntil = now + 2800;
+					this.notice = '已释放鼠标。若要退出深渊副本，请在 2.8 秒内再按一次 Esc 或点击右上角「返回海面」。';
+					this.noticeClock = 3;
+				} else if ( now <= this.escConfirmUntil ) {
+					this.escConfirmUntil = 0;
+					this.exit();
+				} else {
+					this.escConfirmUntil = now + 2800;
+					this.notice = '⚠ 防误触保护：2.8 秒内再按一次 Esc 确认退出深渊并放弃当前进度。';
+					this.noticeClock = 3;
+				}
 			}
 		};
 		window.addEventListener( 'keydown', this.esc, true );
@@ -346,7 +359,12 @@ export class AbyssRaid {
       if(this.app.crew?.connected&&this.roomHost){const p=this.interior.p;this.app.crew.send({type:'abyss_pose',x:p.x,z:p.z,yaw:this.interior.yaw});this.app.crew.send({type:'abyss_station',station:next});return true;}
       this.interior.station=next;if(next==='helm'){this.interior.yaw=0;this.interior.pitch=0;this.resetCamera();}return true;}
     requestAction(action){if(this.hatch?.active)return false;if(!this.active||this.finished&&!['repair','pump'].includes(action))return false;const online=this.app.crew?.connected&&this.roomHost;const station=this.interior?.station;
-      if((online||this.cameraMode==='interior'||['repair','pump'].includes(action))&&!canStationAction(station,action)){this.notice='需要在对应岗位操作：武器台、声呐台或工程台。';this.noticeClock=2;return false;}
+      if((online||this.cameraMode==='interior'||['repair','pump'].includes(action))&&!canStationAction(station,action)){
+       this.notice=['repair','pump'].includes(action)&&this.cameraMode!=='interior'
+        ? '请先按 V 切回舱内，走到后舱工程台按 E 占岗后再按 Y 修复 / J 开关排水泵。'
+        : '需要在对应岗位操作：武器台(C/G/T)、声呐台(R/Z)或工程台(Y/J)。';
+       this.noticeClock=3;return false;}
+      if(['fire','harpoon','charge'].includes(action)&&this.ammo<=0){this.notice='鱼雷已耗尽！深潜应急装弹机正在自动补弹（每 3.5 秒 +1 发）。';this.noticeClock=2.6;return false;}
       if(online){const aim=this.weaponAim().toArray();this.app.crew.send({type:'abyss_command',action,aim});return true;}
       return this.applyAction(action,this.weaponAim());}
     weaponAim(){if(this.bossLock)return this.godPos.clone().sub(this.pos).normalize();if(this.cameraMode==='interior'){const pose=this.interior?.pose(this.sub);if(pose)return pose.target.sub(pose.position).normalize();return forward(this.yaw,this.pitch,new Vector3());}const pose=abyssCameraPose(this.pos,this.yaw,this.orbitYaw||0,this.orbitElevation||0,this.cameraDistance,this.cameraMode);return pose.target.sub(pose.position).normalize();}
@@ -603,8 +621,10 @@ export class AbyssRaid {
 		forward( this.godYaw, 0, this.godForward );
 		this.previousMouth = leviathanMouthPosition( this.godPos, this.godForward );
 		this.updateDiveLights();
-		this.notice = '深度警报：主动声呐已启动。海神利维坦正在王庭中苏醒。';
-		this.noticeClock = 5;
+		this.ammoRegenClock = 0;
+		this.escConfirmUntil = 0;
+		this.notice = '已进入深海魔鲸号：靠近发光控制台按 E 占岗，或按 V 切外部视角直接驾驶与发射鱼雷。';
+		this.noticeClock = 6;
 		this.renderHud();
 		return true;
 	}
@@ -1179,6 +1199,10 @@ export class AbyssRaid {
 		dt = Math.min( dt, .05 );
 		this.elapsed += dt;
 		this.noticeClock -= dt;this.repairCooldown=Math.max(0,(this.repairCooldown||0)-dt);
+		if(!this.remoteClient()&&!this.finished&&this.ammo<8){
+			this.ammoRegenClock=(this.ammoRegenClock||0)+dt;
+			if(this.ammoRegenClock>=3.5){this.ammoRegenClock=0;this.ammo=Math.min(8,this.ammo+1);}
+		} else this.ammoRegenClock=0;
 		this.godHurt = Math.max( 0, ( this.godHurt || 0 ) - dt * 1.9 );
 		this.bossHitFlash = Math.max( 0, ( this.bossHitFlash || 0 ) - dt );
 		this.hud.classList.toggle( 'abyss-hit', this.bossHitFlash > 0 );
@@ -1212,7 +1236,8 @@ export class AbyssRaid {
         let turn = Number( input.down( 'KeyD' ) ) - Number( input.down( 'KeyA' ) );
 		// Like a ship helm: the pointer is always a CAMERA control. It can never
 		// be interpreted as a hull heading, even while firing or accelerating.
-		const manualCamera = Math.abs( look.x ) + Math.abs( look.y ) > 0;
+		// Require intentional camera movement (>18px) before releasing F boss lock.
+		const manualCamera = Math.hypot( cameraLook.x, cameraLook.y ) > 18;
 		if ( manualCamera ) this.bossLock = false;
 		const orbit = orbitSubmarineCamera( this.orbitTargetYaw, this.orbitTargetElevation,
 			cameraLook.x, cameraLook.y, this.mouseSensitivity,this.invertX,this.invertY );

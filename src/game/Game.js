@@ -164,7 +164,15 @@ export class Game {
 		// V31: drawn land weapon owns LMB; pressing R while in land stance cleanly sheathes it to fish.
 		if ( this.canFish && app.landAdventure?.stance && ! app.landAdventure.pendingStrike && ! this.fight && inp.hit( 'KeyR' ) ) {
 
-			app.landAdventure._toggleStance();
+			if ( app.landAdventure.sheathe ) app.landAdventure.sheathe( true );
+			else app.landAdventure._toggleStance();
+
+		}
+		// Auto-stow non-lantern VoyageM1 tools (shovel/spyglass/plank/bucket) when pressing R to fish.
+		if ( this.canFish && app.voyageM1 && app.voyageM1.equipment.active !== 'hands' && app.voyageM1.equipment.active !== 'lantern' &&
+			! p.stationId && ! app.voyageM1.heldAmmo && ! app.voyageM1.cargo.heldBy.has( app.voyageM1.actorId ) && ! this.fight && inp.hit( 'KeyR' ) ) {
+
+			app.voyageM1.equipment.equip( 'hands' );
 
 		}
 
@@ -174,7 +182,7 @@ export class Game {
 
 			rod.equip( ! rod.equipped );
 			if ( ! rod.equipped ) this.cancelLine();
-			this.toast( rod.equipped ? 'Rod out · hold left mouse to cast' : 'Rod away', 1600 );
+			this.toast( rod.equipped ? '已拿出钓竿 · 按住左键蓄力抛竿（按 R 收起）' : '已收起钓竿', 1800 );
 
 		}
 
@@ -303,29 +311,29 @@ export class Game {
 	prompt() {
 
 		const rod = this.rod, p = this.app.player;
-        if(this.app.voyageM1)return null;
 		if ( ! rod.equipped ) {
 
+			if ( this.app.voyageM1 ) return null;
 			// by the water (boat deck, pier, the wet beach, wading): suggest the rod
 			const byWater = p.mode === 'deck' || ( p.mode === 'walk' && [ 'wood', 'wetsand', 'water' ].includes( p.surface ) );
-			return byWater ? { key: 'R', text: 'Take out the rod' } : null;
+			return byWater ? { key: 'R', text: '拿出钓鱼竿' } : null;
 
 		}
 
 		const b = this.bite;
 		switch ( rod.state ) {
 
-			case 'idle': return { key: 'LMB', text: 'Hold to wind up, release to cast   ·   R  put the rod away' };
-			case 'windup': return { key: 'LMB', text: 'Release to cast (hold longer to cast farther)' };
+			case 'idle': return { key: '左键', text: '按住左键蓄力、松开抛竿 · R 收起钓竿' };
+			case 'windup': return { key: '松开', text: '松开左键抛竿（按住越久抛得越远）' };
 			case 'flying': return null;
 			case 'floating':
-				if ( b && b.phase === 'take' ) return { key: 'LMB', text: 'Strike now!' };
-				if ( b && b.phase === 'nibble' ) return { key: '…', text: 'Something\'s nibbling · wait until the bobber is pulled under' };
-				return { key: 'RMB', text: 'Waiting for a bite · right-click to reel the line in' };
-			case 'retrieving': return { key: 'RMB', text: 'Reeling in' };
+				if ( b && b.phase === 'take' ) return { key: '左键', text: '⚡ 咬钩了！立即点击左键扬竿！' };
+				if ( b && b.phase === 'nibble' ) return { key: '…', text: '有鱼试探咬钩 · 等浮漂沉下再扬竿' };
+				return { key: '右键', text: '等待鱼儿咬钩 · 右键随时收线' };
+			case 'retrieving': return { key: '收线', text: '正在收线…' };
 			case 'fighting': return this.fight && this.fight.tension > this.fight.band[ 1 ]
-				? { key: 'LMB', text: 'Too much tension · let go!' }
-				: { key: 'LMB', text: 'Hold to reel · let go when the tension goes red' };
+				? { key: '松手', text: '⚠ 鱼线张力过高 · 立即松开左键泄力！' }
+				: { key: '左键', text: '按住左键收线 · 张力变红时松手泄力' };
 			case 'landing': return null;
 			default: return null;
 
@@ -370,11 +378,23 @@ export class Game {
 
 	}
 
+	nearVendor( pos ) {
+
+		if ( this.app.player?.mode !== 'walk' || ! pos ) return null;
+		let best = null, bestD = Infinity;
+		for ( const v of this.vendors ) {
+			if ( ! v.inRange( pos ) ) continue;
+			const d = Math.hypot( pos.x - v.position.x, pos.z - v.position.z );
+			if ( d < bestD ) { bestD = d; best = v; }
+		}
+		return best;
+
+	}
+
 	updateVendors( inp, p ) {
 
 		const hud = this.hud;
-		let near = null;
-		if ( p.mode === 'walk' ) for ( const v of this.vendors ) if ( v.inRange( p.position ) ) near = v;
+		const near = p.mode === 'walk' ? this.nearVendor( p.position ) : null;
 		for ( const v of this.vendors ) v.talking = !! ( ( hud && hud.standOpen && hud.vendor === v ) || this.app.expedition?.speakingVendor === v );
 		if ( hud && hud.standOpen && ( ! near || near !== hud.vendor ) ) hud.closeStand();
 		if ( ! near || this.fight || this._cardDismissed || ( hud && hud.catchOpen ) ) return;
@@ -445,9 +465,15 @@ export class Game {
 
 	onBobberLanded( where ) {
 
+		if ( where === 'ceiling' ) {
+
+			this.toast( '抛竿碰到洞顶或岩壁，请压低视角或轻蓄力抛竿', 2200 );
+			return;
+
+		}
 		if ( where !== 'water' ) {
 
-			this.toast( 'Landed on the sand', 1400 );
+			this.toast( '鱼漂落到了岸上，请面朝水面抛竿', 1600 );
 			return;
 
 		}

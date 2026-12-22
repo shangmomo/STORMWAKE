@@ -62,9 +62,17 @@ export class Whale {
 		if ( this._loading ) return this._loading;
 		this._loading = ( async () => {
 
+			const fetchTimed = async ( url, ms = 25000 ) => {
+				const ctrl = new AbortController(), timer = setTimeout( () => ctrl.abort(), ms );
+				try {
+					const r = await fetch( url, { signal: ctrl.signal } );
+					if ( ! r.ok ) throw new Error( `whale: ${ url } HTTP ${ r.status }` );
+					return r;
+				} finally { clearTimeout( timer ); }
+			};
 			const [ manifest, bin ] = await Promise.all( [
-				fetch( this.url + 'humpback.json' ).then( ( r ) => r.json() ),
-				fetch( this.url + 'humpback.bin' ).then( ( r ) => r.arrayBuffer() ),
+				fetchTimed( this.url + 'humpback.json' ).then( ( r ) => r.json() ),
+				fetchTimed( this.url + 'humpback.bin' ).then( ( r ) => r.arrayBuffer() ),
 			] );
 			this.manifest = manifest;
 			if ( manifest.textures ) {

@@ -103,6 +103,10 @@ export class HomeLife {
 	_sleep( home ) {
 
 		if ( this.sleeping ) return;
+		if ( this.app.landAdventure?.stance ) {
+			if ( this.app.landAdventure.sheathe ) this.app.landAdventure.sheathe( true );
+			else this.app.landAdventure._toggleStance();
+		}
 		this.sleeping = { home, elapsed: 0, morning: false, timeSpeed: this.app.settings.timeSpeed, inputEnabled: this.app.input.enabled };
 		this.app.settings.timeSpeed = 0;
 		this.app.input.enabled = false;
@@ -150,7 +154,10 @@ export class HomeLife {
 				this.sleeping = null;
 				this.dream.classList.remove( 'hl-sleeping' );
 				this._render();
-				this._notice( getLocale() === 'en' ? `☀ A new day! Rested at ${ homeName( sleep.home.name ) }.` : `☀ 新的一天！已在${ homeName( sleep.home.name ) }休息。`, 5.5 );
+				const guestCoop = !!( app.crew?.connected && !app.crew?.isHost );
+				this._notice( guestCoop
+					? ( getLocale() === 'en' ? 'Rested locally · in multiplayer, the host controls world time.' : '已在小屋小憩恢复（联机模式下昼夜时间由房主统一推进）。' )
+					: ( getLocale() === 'en' ? `☀ A new day! Rested at ${ homeName( sleep.home.name ) }.` : `☀ 新的一天！已在${ homeName( sleep.home.name ) }休息。` ), 5.5 );
 
 			}
 			return;

@@ -57,7 +57,7 @@ export class Engine {
 
 	resize() {
 
-		const w = window.innerWidth, h = window.innerHeight;
+		const w = Math.max( 1, window.innerWidth ), h = Math.max( 1, window.innerHeight );
 		const dpr = this.renderScale;
 		this.canvas.width = Math.max( 1, Math.floor( w * dpr ) );
 		this.canvas.height = Math.max( 1, Math.floor( h * dpr ) );

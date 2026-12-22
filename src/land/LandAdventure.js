@@ -48,6 +48,14 @@ const _tmp = new Vector3();
 const _weaponRight = new Vector3(), _weaponUp = new Vector3();
 const MIRROR_GOALS = [ 2, 1, 3 ];
 const CORSAIR_SAVE_KEY = 'tidewater:land-corsair:v37';
+const SAFE_RESPAWN_ANCHORS = Object.freeze( [
+	{ name: '海风镇码头', x: WORLD.start.position.x, z: WORLD.start.position.z },
+	{ name: '密林石碑安全点', x: -75, z: -200 },
+	{ name: '断崖灯塔前哨', x: LAND_SITES.lighthouse.x + 8, z: LAND_SITES.lighthouse.z + 18 },
+	{ name: '东部古道入口', x: 90, z: -150 },
+	{ name: '沉岩洞口营地', x: CAVE.x, z: -435 },
+	{ name: '化石谷前哨', x: 302, z: -618 },
+] );
 
 function saveStore() {
 	try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
@@ -70,6 +78,17 @@ export class LandAdventure {
 		this.battleTimer = 0;
 		this.leftPrev = false;
 		this.rightPrev = false;
+		this.drawProgress = 0;
+		this.guardBlend = 0;
+		this.guardImpactTimer = 0;
+		this.guardPressedAt = -10;
+		this.parryFlashTimer = 0;
+		this.hitMarkerTimer = 0;
+		this.hitMarkerHeavy = false;
+		this.staminaFlashTimer = 0;
+		this.bufferedAction = null;
+		this.deathPos = null;
+		this.deathFromRealm = false;
 		this.combatSequence = 0;
 		this.simulationTick = 0;
 		this.combatEventLog = [];
@@ -247,11 +266,21 @@ export class LandAdventure {
 			<div class="land-v31-enemy" data-land-enemy></div>
             <div class="sw-land-boss-guide" data-land-boss-guide></div>
 			<div class="land-v31-gear" data-land-gear>探索姿态</div>
-			<div class="land-v66-weaponbar" data-land-weaponbar>${Object.entries(PERSONAL_WEAPONS).map(([id,w])=>`<button type="button" data-weapon="${id}" aria-label="装备${w.name}"><b>${w.key}</b> ${w.name}</button>`).join('')}</div><div class="land-v66-recovery"><i data-land-recovery></i></div><div class="land-v31-controls">1/2/3 武器 · Z 收起 · 左键/J 轻击 · K 重击 · Q 闪避 · 右键格挡 · V 视角 · E 交互 · P 任务</div></div>
+			<div class="land-v66-weaponbar" data-land-weaponbar>${Object.entries(PERSONAL_WEAPONS).map(([id,w])=>`<button type="button" data-weapon="${id}" aria-label="装备${w.name}"><b>${w.key}</b> ${w.name}</button>`).join('')}</div><div class="land-v66-recovery"><i data-land-recovery></i></div><div class="land-v31-controls">1/2/3 拔/收武器 · 0/Z 空手 · 左键/J 轻击 · K 重击 · Q 闪避 · 右键格挡/弹反 · V 视角 · E 交互</div></div>
 			<div class="land-v31-message" data-land-message></div>`;
 		document.body.appendChild( this.hud );
+		this.combatOverlay = document.createElement( 'div' );
+		this.combatOverlay.className = 'land-combat-overlay';
+		this.combatOverlay.innerHTML = `<div class="land-hurt-vignette" data-land-vignette></div><div class="land-hitmarker" data-land-hitmarker></div><div class="land-guard-badge" data-land-guardbadge></div><div class="land-respawn-banner" data-land-respawn hidden></div>`;
+		document.body.appendChild( this.combatOverlay );
+		this._onDeathKey = e => {
+			if ( !( this.deathTimer > 0 ) ) return;
+			if ( e.code === 'KeyE' || e.code === 'KeyR' ) { e.preventDefault(); this.deathTimer = 0; this._respawn( false ); this.app.input.enabled = this.deathInput !== false; }
+			else if ( e.code === 'KeyH' ) { e.preventDefault(); this.deathTimer = 0; this._respawn( true ); this.app.input.enabled = this.deathInput !== false; }
+		};
+		window.addEventListener( 'keydown', this._onDeathKey );
         this.hud.addEventListener('click',e=>{const slot=e.target.closest('[data-weapon]');if(slot)this.selectWeapon(slot.dataset.weapon);});
-		this.ui = key => this.hud.querySelector( `[data-land-${key}]` );
+		this.ui = key => this.hud.querySelector( `[data-land-${key}]` ) || this.combatOverlay?.querySelector( `[data-land-${key}]` );
 	}
 
 	_isPlayable() {
@@ -305,31 +334,53 @@ export class LandAdventure {
 	}
 
     _combatPlayable(){return canPersonal(this.app);}
-    selectWeapon(id){
+    sheathe(silent=false){
+        if(!this.stance)return false;
+        this.stance=false;
+        this.queuedWeapon=null;this.pendingStrike=null;this.attackTimer=0;this.bufferedAction=null;
+        this.app.sound?.combatSound?.('sheathe');
+        if(!silent)this._message('已收起武器（1/2/3 拔出，R 钓鱼）。',2.6);
+        this._emitCombatAction('equip');
+        return true;
+    }
+    selectWeapon(id,opts={}){
         if(!PERSONAL_WEAPONS[id]||!this._combatPlayable())return false;
+        // Pressing the currently equipped weapon key again cleanly sheathes it.
+        if(!opts.fromQueue&&this.stance&&this.weaponId===id&&!this.pendingStrike&&!(this.attackCooldown>0)){
+            return this.sheathe(false);
+        }
         // A swing keeps its own weapon and damage until contact ends; queue the
         // requested weapon instead of losing the key press during recovery.
-        if(this.pendingStrike||this.attackCooldown>0){this.queuedWeapon=id;this._message('已排队：'+PERSONAL_WEAPONS[id].name,1.2);return true;}
+        if(this.pendingStrike||this.attackCooldown>0){this.queuedWeapon=id;this._message('已排队切换：'+PERSONAL_WEAPONS[id].name,1.2);return true;}
+        const wasArmed=this.stance;
         this.queuedWeapon=null;this.weaponId=id;
         this.app.voyageM1?.equipment?.equip?.('hands');
-        if(!this.stance)this._toggleStance();
-        this._message(PERSONAL_WEAPONS[id].name+' · '+PERSONAL_WEAPONS[id].description,1.5);return true;
+        if(!this.stance){this.drawProgress=0;this._toggleStance();}
+        else {this.drawProgress=Math.min(this.drawProgress||0,.18);this.app.sound?.combatSound?.('draw');}
+        if(wasArmed||!this.notice)this._message(PERSONAL_WEAPONS[id].name+' · '+PERSONAL_WEAPONS[id].description+'（再按同键或 0 收起）',2.2);
+        return true;
     }
 	_toggleStance() {
 		if ( !this._combatPlayable() ) return;
 		this.stance = !this.stance;
-        if(this.stance)this.app.voyageM1?.equipment?.equip?.('hands');
-        else {this.queuedWeapon=null;this.pendingStrike=null;this.attackTimer=0;}
+        if(this.stance){this.drawProgress=0;this.app.voyageM1?.equipment?.equip?.('hands');this.app.sound?.combatSound?.('draw');}
+        else {this.queuedWeapon=null;this.pendingStrike=null;this.attackTimer=0;this.bufferedAction=null;this.app.sound?.combatSound?.('sheathe');}
 		if ( this.stance && this.app.game?.rod ) {
 			this.app.game.cancelLine( true );
 			this.app.game.rod.equip( false );
 		}
-		this._message( this.stance ? `已装备${PERSONAL_WEAPONS[this.weaponId]?.name||'潮纹短刃'}：1/2/3 切换，左键/J 轻击，K 重击。` : '收起战斗武器，R 可恢复钓鱼。', 4 );
+		this._message( this.stance ? `已拔出${PERSONAL_WEAPONS[this.weaponId]?.name||'潮纹短刃'}：再按同键或 0 收起 · 左键轻击 · 右键格挡` : '已收起战斗武器，R 可恢复钓鱼。', 3.5 );
 		this._emitCombatAction( 'equip' );
 	}
 
 	_dodge() {
-		if ( !this.stance || this.stamina < 22 || this.dodgeTimer > 0 ) return false;
+		if ( !this.stance || this.dodgeTimer > 0 ) return false;
+		if ( this.stamina < 22 ) {
+			this.staminaFlashTimer = .45;
+			this.app.sound?.combatSound?.('staminaLow');
+			this._message( '体力不足，无法闪避（需 22 体力）', 1.1 );
+			return false;
+		}
 		const inp = this.app.input, p = this.app.player;
 		p.getViewDir( _view ); _view.y = 0; _view.normalize();
 		const right = new Vector3( -_view.z, 0, _view.x );
@@ -337,8 +388,9 @@ export class LandAdventure {
 		const forward = Number( inp.down( 'KeyW' ) ) - Number( inp.down( 'KeyS' ) );
 		this.dodgeDir.copy( _view ).multiplyScalar( forward || ( lateral ? 0 : -1 ) ).addScaledVector( right, lateral ).normalize();
 		this.dodgeTimer = .34;
-		this.invulnerableTimer = .25;
+		this.invulnerableTimer = .28;
 		this.stamina -= 22;
+		this.app.sound?.combatSound?.('dodge');
 		this._emitCombatAction( 'dodge' );
 		return true;
 	}
@@ -346,9 +398,16 @@ export class LandAdventure {
 	_swing( heavy = false ) {
 		const spec=personalStrike(this.weaponId,heavy);
         if(!this.servicesV77?.coop)spec.damage=forgedDamage(spec.damage,this.app.game?.state?.landForge?.[this.weaponId]||0);
-        if ( !this.stance || !this._combatPlayable() || this.attackCooldown > 0 || this.dodgeTimer>0 || this.stamina < spec.cost ) return false;
+        if ( !this.stance || !this._combatPlayable() || this.attackCooldown > 0 || this.dodgeTimer>0 ) return false;
+        if ( this.stamina < spec.cost ) {
+			this.staminaFlashTimer = .45;
+			this.app.sound?.combatSound?.('staminaLow');
+			this._message( `体力不足，无法${heavy?'重击':'攻击'}（需 ${spec.cost} 体力）`, 1.1 );
+			return false;
+		}
         this.stamina -= spec.cost;this.attackTimer=spec.window;this.attackCooldown=spec.cooldown;this.attackCooldownTotal=spec.cooldown;
 		this.attackArc.visible = true;
+		this.app.sound?.combatSound?.( heavy ? 'heavy' : 'light' );
 		this._emitCombatAction( heavy ? 'heavy' : 'light' );
 		this._message(`${PERSONAL_WEAPONS[this.weaponId]?.name||'潮纹短刃'} · ${heavy?'重击':'轻击'}`, .65 );
 		// Swept 3D blade window: a target crossing the weapon during the swing
@@ -369,7 +428,13 @@ export class LandAdventure {
         }
 		const p = this.app.player;
 		p.getViewDir( _view ); _view.y = 0; _view.normalize();if(swing.direction)_view.copy(swing.direction);
-		if(this.deepRealmV86?.active){this.deepRealmV86.strike(swing,p.position,_view);return;}
+		if(this.deepRealmV86?.active){
+			if(this.deepRealmV86.strike(swing,p.position,_view)){
+				this.hitMarkerTimer = .18; this.hitMarkerHeavy = !!swing.heavy;
+				this.app.sound?.combatSound?.( swing.heavy ? 'heavyHit' : 'hit' );
+			}
+			return;
+		}
 		let hit = 0;
 		for ( const e of this.enemies ) {
 			if ( swing.targetsHit.has( e.id ) || e.dead || (e.type==='lurker'&&!this._lurkerEnabled()) || (e.type==='bear'&&!e.actor) || (e.type==='corsair'&&!corsairAvailable(this.progress.stage,this.app)) || ( e.type === 'warden' && this.progress.stage < 3 ) ||
@@ -404,7 +469,12 @@ export class LandAdventure {
 		}
 		if(this.rex?.strike(swing,p.position,_view))hit++;
         if(this.undergroundV85?.strike(swing,p.position,_view))hit++;
-		if ( hit ) this._message( `⚔ ${ swing.heavy ? '重击' : '斩击' }命中 ${hit} 个目标`, 1.15 );
+		if ( hit ) {
+			this.hitMarkerTimer = .18;
+			this.hitMarkerHeavy = !!swing.heavy;
+			this.app.sound?.combatSound?.( swing.heavy ? 'heavyHit' : 'hit' );
+			this._message( `⚔ ${ swing.heavy ? '重击' : '斩击' }命中 ${hit} 个目标`, 1.15 );
+		}
 	}
 
 	_defeated( e ) {
@@ -706,39 +776,81 @@ export class LandAdventure {
 	_takeDamage( amount ) {
 		if ( this.invulnerableTimer > 0 || this.dodgeTimer > 0 ) return false;
 		if ( this.stance && this.app.input.rightDown && this.stamina >= 11 ) {
-			this.stamina -= 11;
-			amount = Math.ceil( amount * .24 );
-			this._message( '🛡 格挡成功，伤害大幅降低。', 1.3 );
+			const perfectParry = this.time - ( this.guardPressedAt || -99 ) <= .24;
+			this.guardImpactTimer = .24;
 			this.combatFX.spawn( 'block', { x: this.app.player.position.x,
 				y: this.app.player.position.y + 1.18, z: this.app.player.position.z }, this.app.camera.quaternion );
+			if ( perfectParry ) {
+				this.stamina = Math.min( 100, this.stamina + 14 );
+				this.parryFlashTimer = .8;
+				this.invulnerableTimer = .65;
+				this.battleTimer = 7;
+				this.app.sound?.combatSound?.( 'parry' );
+				this._message( '✦ 完美弹反！零伤害并恢复体力，趁机反击！', 1.8 );
+				return false;
+			}
+			this.stamina -= 11;
+			amount = Math.ceil( amount * .24 );
+			this.app.sound?.combatSound?.( 'block' );
+			this._message( '🛡 格挡成功，伤害大幅降低。', 1.3 );
+		} else {
+			this.app.sound?.combatSound?.( 'hurt' );
+			this.combatFX.spawn( 'hurt', { x: this.app.player.position.x,
+				y: this.app.player.position.y + 1.16, z: this.app.player.position.z }, this.app.camera.quaternion );
 		}
-		else this.combatFX.spawn( 'hurt', { x: this.app.player.position.x,
-			y: this.app.player.position.y + 1.16, z: this.app.player.position.z }, this.app.camera.quaternion );
 		this.hp = Math.max( 0, this.hp - amount );
         // Close the service before capturing the death/respawn input state.
         if(this.servicesV77?.active){const previous=this.servicesV77.savedEnabled;this.servicesV77.close();this.app.input.enabled=previous;}
-		this.hurtTimer = .35;
+		this.hurtTimer = .38;
 		this.battleTimer = 7;
 		this.invulnerableTimer = .52;
-		if(this.hp===0&&!this.deathTimer){this.deathTimer=2.2;this.deathInput=this.app.input.enabled;this.app.input.enabled=false;this.pendingStrike=null;this.app.player.velocity.set(0,0,0);const v=this.app.voyageM1;if(v?.cargo.heldBy.has(v.actorId)){if(v.net.connected)v.net.send('cargo_event',{verb:'drop',...this.app.player.position});else{v.cargo.tryDrop(v.actorId,this.app.player.position);v._persistCargo();}}this._message('你倒下了，船员正前来救援；携带货物留在倒下的位置。',3);}
+		if(this.hp===0&&!this.deathTimer){
+			this.deathTimer=3.2;this.deathPos=this.app.player.position.clone();this.deathFromRealm=!!this.deepRealmV86?.active;
+			this.deathInput=this.app.input.enabled;this.app.input.enabled=false;this.pendingStrike=null;this.bufferedAction=null;
+			this.app.player.velocity.set(0,0,0);
+			const v=this.app.voyageM1;if(v?.cargo.heldBy.has(v.actorId)){if(v.net.connected)v.net.send('cargo_event',{verb:'drop',...this.app.player.position});else{v.cargo.tryDrop(v.actorId,this.app.player.position);v._persistCargo();}}
+			this._message('你倒下了 · 按 E 立即就近安全点重来 · 按 H 返回海风镇（3秒后自动就近复活）',4);
+		}
 		return true;
 	}
 
-	_respawn() {
+	_nearestSafeAnchor( pos ) {
+		if ( !pos ) return SAFE_RESPAWN_ANCHORS[ 0 ];
+		let best = SAFE_RESPAWN_ANCHORS[ 0 ], bestD = Infinity;
+		for ( const a of SAFE_RESPAWN_ANCHORS ) {
+			const d = Math.hypot( a.x - pos.x, a.z - pos.z );
+			if ( d < bestD ) { bestD = d; best = a; }
+		}
+		return best;
+	}
+
+	_respawn( toTown = false ) {
+        const wasRealm = this.deathFromRealm || !!this.deepRealmV86?.active;
         this.deepRealmV86?.detach();
 		const p = this.app.player;
 		p.mode = 'walk';
-		p.position.copy( WORLD.start.position );
+		let anchorName = '海风镇';
+		if ( !toTown && wasRealm && this.deepRealmV86?.entry ) {
+			p.position.set( this.deepRealmV86.entry.x, this.deepRealmV86.entry.y, this.deepRealmV86.entry.z + 2.8 );
+			anchorName = '深层地下王国入口';
+		} else if ( !toTown && this.deathPos && dist( this.deathPos, WORLD.start.position ) > 65 ) {
+			const a = this._nearestSafeAnchor( this.deathPos );
+			p.position.set( a.x, 0, a.z );
+			anchorName = a.name;
+		} else {
+			p.position.copy( WORLD.start.position );
+		}
 		p.position.y = p.groundAt( p.position.x, p.position.z, 30 );
         p._lastSafeLand=p.position.clone();p._previousSafeLand=null;p._camY=null;
 		p.velocity.set( 0, 0, 0 );
-		this.hp = 100; this.stamina = 100; this.stance = false;
+		this.hp = 100; this.stamina = 100; this.stance = false; this.drawProgress = 0; this.bufferedAction = null;
+		this.deathPos = null; this.deathFromRealm = false;
 		this.rex?.reset();
 		this.invulnerableTimer = 3;
 		for ( const e of this.enemies ) if ( !e.dead ) {
 			e.x = e.homeX; e.z = e.homeZ; e.state = 'idle'; e.cooldown = 1;if(e.type==='lurker'){e.hp=e.maxHp;e.collisionArmed=false;}
 		}
-		this._message( '你被小汐救回了海风镇。灯塔机关和已有探险进度不会丢失。', 7 );
+		this._message( `已在「${anchorName}」满血重整出发。灯塔机关和已有探险进度不会丢失。`, 6 );
 	}
 
 	_updateFauna( dt, player, phase ) {
@@ -824,7 +936,7 @@ export class LandAdventure {
         if(eastActive)this.ui('task').textContent='东部远征 · 沉岩洞：深入山体，调查荒潮船长';
 		this.ui( 'distance' ).textContent = this.raidActive ? `⚠ 港口防御剩余 ${Math.ceil(this.raidTimer)} 秒 · 尚有 ${this.enemies.filter(e=>e.raid&&!e.dead).length} 个入侵者` :
 			`${marker} ${ target ? Math.round( dist( p, target ) ) : 0 } m · ${stage === 1 ? `第 ${this.trailIndex} 个路标` : `击败敌人 ${this.progress.kills}`}`;
-		if(eastActive){const r=EXPEDITION_ROUTES[0],i=Math.min(r.length-1,this.eastQuest.index||0),point=i===r.length-1?CORSAIR.arena:{x:r[i][0],z:r[i][1]};const angle=Math.atan2(point.x-p.x,point.z-p.z);this.ui('distance').textContent=`东部远征：${Math.round(dist(p,point))}m · 路段 ${i+1}/${r.length} · 方位 ${Math.round((angle*180/Math.PI+180+360)%360)}°（北0°）`; }
+		if(eastActive){const r=EXPEDITION_ROUTES[0],i=Math.min(r.length-1,this.eastQuest.index||0),point=i===r.length-1?CORSAIR.arena:{x:r[i][0],z:r[i][1]};const angle=Math.atan2(point.x-p.x,p.z-point.z);this.ui('distance').textContent=`东部远征：${Math.round(dist(p,point))}m · 路段 ${i+1}/${r.length} · 方位 ${Math.round((angle*180/Math.PI+360)%360)}°（北0°）`; }
 		if ( !this.progress.corsairDefeated && dist(p,CORSAIR.arena) < 75 )
 			this.ui('distance').textContent += ' · 支线：沉岩洞 · 荒潮船长';
 		const survey=this.fossilSurvey?.journal(p)||this.rex?.journal(p);if(survey&&!this.raidActive&&!eastActive){this.ui('task').textContent=survey.task;this.ui('distance').textContent=`距目标 ${survey.distance} m · 沿北部古道行进`;}
@@ -833,8 +945,23 @@ export class LandAdventure {
 		this.ui( 'stamina' ).style.width = `${this.stamina}%`;
 		this.ui( 'hp-label' ).textContent = `${Math.ceil(this.hp)}`;
 		this.ui( 'stamina-label' ).textContent = `${Math.ceil(this.stamina)}`;
-		const w=PERSONAL_WEAPONS[this.weaponId]||PERSONAL_WEAPONS.cutlass;this.ui('gear').textContent=this.stance?`${w.name}${!this.servicesV77?.coop&&this.servicesV77?.level(this.weaponId)?" +"+this.servicesV77.level(this.weaponId):""} · ${w.description} · ${this.attackCooldown>0?'恢复 '+this.attackCooldown.toFixed(1)+'s':'就绪'}`:'探索 · 1/2/3 直接拔出武器 · R 钓鱼';
+		const w=PERSONAL_WEAPONS[this.weaponId]||PERSONAL_WEAPONS.cutlass;this.ui('gear').textContent=this.stance?`${w.name}${!this.servicesV77?.coop&&this.servicesV77?.level(this.weaponId)?" +"+this.servicesV77.level(this.weaponId):""} · ${this.guardBlend>.35?'🛡 格挡中':this.attackCooldown>0?'恢复 '+this.attackCooldown.toFixed(1)+'s':'就绪（再按'+w.key+'或0收起）'}`:'空手探索 · 1/2/3 拔武器 · R 钓鱼';
         const bar=this.ui('weaponbar');if(bar?.children)for(const slot of bar.children){slot.classList.toggle('selected',this.stance&&slot.dataset.weapon===this.weaponId);slot.classList.toggle('queued',slot.dataset.weapon===this.queuedWeapon);slot.setAttribute('aria-pressed',String(this.stance&&slot.dataset.weapon===this.weaponId));}const rec=this.ui('recovery');if(rec)rec.style.width=`${this.attackCooldown>0?100*(1-this.attackCooldown/(this.attackCooldownTotal||1)):100}%`;
+		this.hud.classList.toggle( 'land-stamina-low', this.staminaFlashTimer > 0 );
+		if ( this.combatOverlay ) {
+			const vig = this.ui( 'vignette' ), hm = this.ui( 'hitmarker' ), gb = this.ui( 'guardbadge' ), rb = this.ui( 'respawn' );
+			if ( vig ) vig.style.opacity = this.hurtTimer > 0 ? String( clamp( this.hurtTimer / .38, 0, 1 ) * .75 ) : '0';
+			if ( hm ) { hm.classList.toggle( 'is-on', this.hitMarkerTimer > 0 ); hm.classList.toggle( 'is-heavy', !!this.hitMarkerHeavy ); }
+			if ( gb ) {
+				if ( this.parryFlashTimer > 0 ) { gb.textContent = '✦ 完美弹反！'; gb.className = 'land-guard-badge is-on is-parry'; }
+				else if ( this.stance && this.guardBlend > .28 ) { gb.textContent = '🛡 格挡中'; gb.className = 'land-guard-badge is-on'; }
+				else { gb.textContent = ''; gb.className = 'land-guard-badge'; }
+			}
+			if ( rb ) {
+				rb.hidden = !( this.deathTimer > 0 );
+				if ( this.deathTimer > 0 ) rb.textContent = `你倒下了 · 按 [E] 立即就近安全点重来 · 按 [H] 返回海风镇（${Math.ceil( this.deathTimer )}s）`;
+			}
+		}
 		const near = this.enemies.filter( e => !e.dead && e.model.group.visible && dist( p, e ) < 18 )
 			.sort( ( a, b ) => dist( p, a ) - dist( p, b ) )[ 0 ];
 		if(this._lurkerEnabled()&&dist(p,LURKER)<42&&!eastActive&&!this.raidActive){this.ui('task').textContent='岩湖潜伏者：沿蓝色地面箭头进入西侧干燥巢穴';this.ui('distance').textContent=`距离巢穴 ${Math.round(dist(p,LURKER))}m · 返程沿原路绕开木柱`; }
@@ -867,12 +994,17 @@ export class LandAdventure {
 		this.dodgeTimer = Math.max( 0, this.dodgeTimer - dt );
 		this.hurtTimer = Math.max( 0, this.hurtTimer - dt );
 		this.battleTimer = Math.max( 0, this.battleTimer - dt );
+		this.hitMarkerTimer = Math.max( 0, ( this.hitMarkerTimer || 0 ) - dt );
+		this.parryFlashTimer = Math.max( 0, ( this.parryFlashTimer || 0 ) - dt );
+		this.guardImpactTimer = Math.max( 0, ( this.guardImpactTimer || 0 ) - dt );
+		this.staminaFlashTimer = Math.max( 0, ( this.staminaFlashTimer || 0 ) - dt );
 		const active = !app.player.foreignShip && this._isPlayable();
         const combatActive=this._combatPlayable();
+        if ( input ) input.suppressRightDrag = !!( combatActive && this.stance && !input.locked );
         // A previous frame's candidates must not survive a carry, modal or other context change.
         if(!active||!combatActive)this.interactions.beginFrame();
         const preserveStance=controlContext(app)==='personal';
-        if(this.queuedWeapon&&combatActive&&!this.pendingStrike&&this.attackCooldown<=0)this.selectWeapon(this.queuedWeapon);
+        if(this.queuedWeapon&&combatActive&&!this.pendingStrike&&this.attackCooldown<=0)this.selectWeapon(this.queuedWeapon,{fromQueue:true});
 		const phase = landPhase( app.settings.timeOfDay, this.progress.stage === 4 );
 		if ( this.lastPhase !== phase ) {
 			if ( this.lastPhase && phase === 'warning' && active ) this._message( '◈ 潮汐变得异常，海鸟惊飞，夜间请留意海滩。', 5 );
@@ -888,11 +1020,25 @@ export class LandAdventure {
 			if ( active && input.consume( 'KeyV' ) ) this._message( this.avatar.toggle() === 'third' ?
 				'第三人称模式：可观察船长角色和战斗动画。' : '第一人称模式：进入近身攻击视角。', 3.5 );
 			if ( action.toggle ) this._toggleStance();
+            if ( !app.voyageM1 && this.stance && ( input.consume( 'Digit0', 'personal' ) || input.consume( 'Numpad0', 'personal' ) ) ) this.sheathe( false );
             const selected=personalSelection(input);if(selected)this.selectWeapon(selected);
-			if ( this.stance && input.rightDown !== this.rightPrev ) this._emitCombatAction( 'guard', input.rightDown );
+			if ( this.stance && input.rightDown !== this.rightPrev ) {
+				if ( input.rightDown ) this.guardPressedAt = this.time;
+				this._emitCombatAction( 'guard', input.rightDown );
+			}
 			if ( action.journal && !app.voyageM1 ) this.journalExpanded = !this.journalExpanded;
-			if ( action.dodge ) this._dodge();
-			if ( action.heavy ) this._swing( true ); else if ( action.light ) this._swing( false );
+			// 0.18s input buffering: never drop late-recovery attacks or dodges.
+			if ( action.dodge ) { if ( !this._dodge() && this.dodgeTimer > 0 ) this.bufferedAction = { type: 'dodge', expiresAt: this.time + .18 }; }
+			if ( action.heavy ) { if ( !this._swing( true ) && ( this.attackCooldown > 0 || this.dodgeTimer > 0 ) ) this.bufferedAction = { type: 'heavy', expiresAt: this.time + .18 }; }
+			else if ( action.light ) { if ( !this._swing( false ) && ( this.attackCooldown > 0 || this.dodgeTimer > 0 ) ) this.bufferedAction = { type: 'light', expiresAt: this.time + .18 }; }
+			if ( this.bufferedAction ) {
+				if ( this.time > this.bufferedAction.expiresAt || !this.stance ) this.bufferedAction = null;
+				else if ( this.attackCooldown <= 0 && this.dodgeTimer <= 0 ) {
+					const act = this.bufferedAction; this.bufferedAction = null;
+					if ( act.type === 'dodge' ) this._dodge();
+					else this._swing( act.type === 'heavy' );
+				}
+			}
 			if(active)this._interact();
 			if ( active && this.progress.stage === 1 && this.trailIndex < LAND_SITES.trail.length - 1 &&
 				dist( app.player.position, { x: LAND_SITES.trail[ this.trailIndex ][ 0 ], z: LAND_SITES.trail[ this.trailIndex ][ 1 ] } ) < 16 ) {
@@ -968,20 +1114,34 @@ export class LandAdventure {
 		this.avatar.update( dt, preserveStance&&app.player.mode==='walk' );
 		this.combatFX.update( dt );
 		for(const [id,w] of Object.entries(this.heldWeapons||{}))updateHeldWeapon(w,this.avatar,preserveStance&&app.player.mode==='walk'&&this.stance&&this.avatar.mode==='third'&&id===this.weaponId);
-        const viewWeapon=this.weaponViews?.[this.weaponId]||this.tideBlade;for(const w of Object.values(this.weaponViews||{}))w.visible=false;viewWeapon.visible=preserveStance&&this.stance&&(app.player.mode==='deck'?app.player.deckViewMode!=='third':this.avatar.mode==='first');
+        const wantDraw = preserveStance && this.stance ? 1 : 0;
+        this.drawProgress = clamp( ( this.drawProgress ?? 0 ) + ( wantDraw ? dt * 4.8 : -dt * 5.6 ), 0, 1 );
+        const wantGuard = preserveStance && this.stance && input.rightDown && this.stamina >= 11 && !this.pendingStrike ? 1 : 0;
+        this.guardBlend = clamp( ( this.guardBlend ?? 0 ) + ( wantGuard ? dt * 9.5 : -dt * 8.5 ), 0, 1 );
+        const viewWeapon=this.weaponViews?.[this.weaponId]||this.tideBlade;for(const w of Object.values(this.weaponViews||{}))w.visible=false;
+        const firstPersonMode = app.player.mode==='deck' ? app.player.deckViewMode!=='third' : this.avatar.mode==='first';
+        viewWeapon.visible = preserveStance && this.drawProgress > .01 && firstPersonMode;
         if(viewWeapon.visible){
+			const dp = this.drawProgress * this.drawProgress * ( 3 - 2 * this.drawProgress );
+			const gb = this.guardBlend * this.guardBlend * ( 3 - 2 * this.guardBlend );
+			const recoil = this.guardImpactTimer > 0 ? Math.sin( this.guardImpactTimer / .24 * Math.PI ) : 0;
 			app.player.getViewDir( _view );
 			_weaponRight.set( 1, 0, 0 ).applyQuaternion( app.camera.quaternion );
 			_weaponUp.set( 0, 1, 0 ).applyQuaternion( app.camera.quaternion );
-			viewWeapon.position.copy( app.camera.position ).addScaledVector( _view, 1.08 )
-				.addScaledVector( _weaponRight, .52 ).addScaledVector( _weaponUp, -.58 );
+			const fwdOff = 1.08 - gb * .26 - recoil * .09 - ( 1 - dp ) * .18;
+			const rightOff = .52 - gb * .48 + ( 1 - dp ) * .14;
+			const upOff = -.58 - ( 1 - dp ) * .46 + gb * .24 - recoil * .04;
+			viewWeapon.position.copy( app.camera.position ).addScaledVector( _view, fwdOff )
+				.addScaledVector( _weaponRight, rightOff ).addScaledVector( _weaponUp, upOff );
 			viewWeapon.quaternion.copy( app.camera.quaternion );
 			const swing = this.pendingStrike;
 			const t = swing ? clamp( ( swing.age - swing.windup ) / ( swing.activeEnd - swing.windup ), 0, 1 ) : 0;
-			const bladeAngle = swing ? -.38 - swing.sweep + swing.sweep * 2 * ( t*t*(3-2*t) ) : -.38 + Math.sin( this.time * 1.8 ) * .012;
+			const baseZ = -.38 + Math.sin( this.time * 1.8 ) * .012;
+			const bladeAngle = swing ? -.38 - swing.sweep + swing.sweep * 2 * ( t*t*(3-2*t) ) : baseZ + gb * 1.48 - ( 1 - dp ) * .55 + recoil * .14;
 			viewWeapon.rotateZ( bladeAngle );
-			viewWeapon.rotateX( -.32 + ( swing ? .24 + .20 * Math.sin( Math.PI*t ) : 0 ) );
-            if(this.weaponId==='polearm'&&swing){viewWeapon.position.addScaledVector(_view,.55*Math.sin(Math.PI*t));viewWeapon.rotateX(-.55*Math.sin(Math.PI*t));}if(this.weaponId==='rod')viewWeapon.rotateZ(.24*Math.sin(this.time*2));
+			viewWeapon.rotateX( -.32 + ( swing ? .24 + .20 * Math.sin( Math.PI*t ) : gb * .22 - ( 1 - dp ) * .65 - recoil * .18 ) );
+			if ( gb > .01 ) viewWeapon.rotateY( gb * .55 );
+            if(this.weaponId==='polearm'&&swing){viewWeapon.position.addScaledVector(_view,.55*Math.sin(Math.PI*t));viewWeapon.rotateX(-.55*Math.sin(Math.PI*t));}if(this.weaponId==='rod'&&!gb)viewWeapon.rotateZ(.24*Math.sin(this.time*2));
 		}
 		this.hud?.classList.toggle('sw-deck-combat',app.player.mode==='deck');
         this._updateHUD( (app.player.mode==='swim'&&!!this.undergroundV85?.hud())||(preserveStance&&(app.player.mode==='walk'||this.stance))||(app.freeCam&&!app.hunt?.abyss?.active&&!app.voyageM1?.deepEcho?.piloting), phase );

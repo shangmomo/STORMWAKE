@@ -1,4 +1,4 @@
-.hl-root { position: fixed; top: 13px; left: 50%; transform: translateX(-50%); z-index: 68; pointer-events: none; font-family: system-ui, 'Microsoft YaHei', sans-serif; display: flex; flex-direction: column; gap: 6px; align-items: center; color: #f5f8f6; text-shadow: 0 1px 2px #06151b; }
+.hl-root { position: fixed; top: 46px; left: 50%; transform: translateX(-50%); z-index: 68; pointer-events: none; font-family: system-ui, 'Microsoft YaHei', sans-serif; display: flex; flex-direction: column; gap: 6px; align-items: center; color: #f5f8f6; text-shadow: 0 1px 2px #06151b; }
 .hl-clock { background: rgba(10, 32, 39, .75); backdrop-filter: blur(14px); border: 1px solid rgba(166, 220, 211, .29); box-shadow: 0 9px 30px rgba(0,0,0,.2); border-radius: 999px; display:flex; align-items:center; white-space:nowrap; gap: 12px; padding: 9px 18px; font-size: 12px; letter-spacing: .04em; }
 .hl-clock strong { font-size: 17px; font-weight: 750; color: #f7e3b0; letter-spacing: .07em; font-variant-numeric: tabular-nums; }
 .hl-clock.hl-night { background: rgba(10, 18, 44, .83); border-color: rgba(144, 168, 238, .4); }

@@ -151,7 +151,7 @@ export class VoyageM1 {
   const yaw=b.getYaw?.()||0;return {x:b.position.x+Math.sin(yaw)*this.interior.layout.z,y:(b.position.y||0)+y,z:b.position.z+Math.cos(yaw)*this.interior.layout.z};}
  _createHUD(){if(typeof document==='undefined')return;
   this.hud=document.createElement('section');this.hud.className='sw-v39-hud';this.hud.setAttribute('aria-label',L('STORMWAKE 金潮航程','STORMWAKE Gold Tide Voyage'));
-  this.hud.innerHTML=`<div class="sw-v39-heading">STORMWAKE <span>${L('V67 · 航程','V67 · Voyage')}</span></div><div data-v39-goal></div>
+  this.hud.innerHTML=`<div class="sw-v39-heading">STORMWAKE <span>${L('V86 · 航程','V86 · Voyage')}</span></div><div data-v39-goal></div>
   <div class="sw-v39-detail" data-v39-status></div><div class="sw-v39-detail" data-v44-weather></div>
   <div class="sw-v41-instruments" data-v41-instruments hidden>
    <div><small>${L('锚','Anchor')}</small><strong data-v41-anchor>—</strong></div>
@@ -256,7 +256,9 @@ export class VoyageM1 {
   if(mode==='walk'||mode==='swim'){
     const sign=this.sign.position;
     if(mode==='walk'&&this.voyage.phase==='accepted'&&!this.app.landAdventure?.stance)add('dig_moss','[按住 E] 挖掘藏宝点',this.digModel.position,4.1,95,()=>true);
-    if(this.voyage.phase==='offer'||this.voyage.phase==='sold')add('accept',L('[E] 接取金潮藏宝航程','[E] Accept Gold Tide treasure voyage'),sign,5.2,80,()=>this.acceptVoyage());
+    const nearJoe=this.app.game?.nearVendor?.(p.position);
+    const joeCloser=nearJoe&&distance(p.position,nearJoe.position)<=distance(p.position,sign)+.6;
+    if((this.voyage.phase==='offer'||this.voyage.phase==='sold')&&!joeCloser)add('accept',L('[E] 接取金潮藏宝航程','[E] Accept Gold Tide treasure voyage'),sign,2.85,80,()=>this.acceptVoyage());
     if(this.cargo.listShipHold(STORMWAKE_M1.shipId).some(c=>['spectral','monster'].includes(c.origin)))add('spectral_broker',L('[E] 出售打捞的幽焰战利品','[E] Sell salvaged spectral spoils'),this.brokerModel.position,4.8,85,()=>this.sellSpectral());
     if(this.voyage.phase==='stowed')add('broker',L('[E] 兑现宝箱 · 潮币 +120','[E] Sell treasure chest · +120 TideCoin'),this.brokerModel.position,4.8,80,()=>this.sell());
     {
@@ -617,7 +619,8 @@ export class VoyageM1 {
   this.voyage.abandon();this.cargo.items.clear();this.cargo.heldBy.clear();this.cargo.holds.clear();
   this.dig.progress.clear();this.dig.completed.clear();
   const p=this.app.player;p.mode='walk';p.stationId=null;p.deckLayer='deck';p.carryingChest=false;
-  p.position.set(53.6,this.app.terrainData.heightAt(53.6,-77),-77);
+  const landY=typeof p.groundAt==='function'?p.groundAt(53.6,-77,30):this.app.terrainData.heightAt(53.6,-77);
+  p.position.set(53.6,Number.isFinite(landY)?landY:this.app.terrainData.heightAt(53.6,-77),-77);
   // Player respawns on dry land; boarding and weighing anchor are deliberate actions.
   p.velocity?.set?.(0,0,0);p._camY=null;
   for(const ball of this.cannonBalls){this.app.scene.remove(ball.mesh);}
@@ -662,8 +665,8 @@ export class VoyageM1 {
    if(this.app.boat.heritageDeck&&tool==='plank'&&eq.planks<1){this.toast(L('先到修理箱拿取真实木板','Take physical planks from the repair crate first'));continue;}
    eq.equip(tool);
    const land=this.app.landAdventure;
-   if(land?.stance)land._toggleStance();if(this.app.game?.rod?.equipped){this.app.game.cancelLine(true);this.app.game.rod.equip(false);}
-   this.toast(L(({cutlass:'短刀：左键斩击，右键防御；K 重击、Q 翻滚',bucket:this.app.boat.heritageDeck?'水桶：在尾部维修桶位舀出积水，到船舷泼出':'水桶：到舱底用左键舀水，再到船舷或火源左键泼出',shovel:'铁铲：藏宝地按住 E 挖掘',plank:this.app.boat.heritageDeck?'木板：从船侧接近真实破口，按住左键 2.2 秒修补':'木板：进入舱底，靠近实际破口按住左键 2.2 秒修补',spyglass:'望远镜：按住右键观察',lantern:'提灯：R 切换照明',hands:'已收起工具'})[tool]||'工具已装备',({cutlass:'Cutlass: LMB swing, RMB guard, K heavy, Q dodge',bucket:'Bucket: click by bilge to scoop; click at rail/fire to throw',shovel:'Shovel: hold E at dig site',plank:'Planks: enter the hold, face an actual hull hole and hold LMB for 2.2s',spyglass:'Spyglass: hold RMB to zoom',lantern:'Lantern: R toggles light',hands:'Hands free'})[tool]||'Tool equipped'),2.6);
+   if(land?.stance){if(land.sheathe)land.sheathe(tool!=='hands');else land._toggleStance();}if(this.app.game?.rod?.equipped){this.app.game.cancelLine(true);this.app.game.rod.equip(false);}
+   this.toast(L(({cutlass:'短刀：左键斩击，右键防御；K 重击、Q 翻滚',bucket:'水桶：下舱到底舱左键舀出积水，再到甲板船舷或火源左键泼出',shovel:'铁铲：藏宝地按住 E 挖掘',plank:'木板：进入下层货舱，靠近实际破口按住左键 2.2 秒修补',spyglass:'望远镜：按住右键观察',lantern:'提灯：R 切换照明',hands:'已收起武器与工具，恢复空手'})[tool]||'工具已装备',({cutlass:'Cutlass: LMB swing, RMB guard, K heavy, Q dodge',bucket:'Bucket: click in lower hold to scoop bilge; click at rail/fire to throw',shovel:'Shovel: hold E at dig site',plank:'Planks: enter lower hold, face an actual hull hole and hold LMB for 2.2s',spyglass:'Spyglass: hold RMB to zoom',lantern:'Lantern: R toggles light',hands:'Hands free'})[tool]||'Tool equipped'),2.6);
   }
   if(this.app.landAdventure?.stance){eq.clearTransient();this.lastToolMouse=!!input.mouseDown;return;}
   if(eq.active==='spyglass')eq.raised=!!input.rightDown;
@@ -867,8 +870,9 @@ export class VoyageM1 {
      if(lampHit){this.toast('命中幽焰桅灯',2);}
      else if(incoming){
       const local=shipHit.local,sc=this.app.boat.shipScale||{x:1,y:1,z:1};
-      const hit={x:local.x>=0?1.05*sc.x:-1.05*sc.x,
-        y:clamp(local.y,-.65*sc.y,-.05*sc.y),z:clamp(local.z,-3.25*sc.z,3.5*sc.z)};
+      const hit=this.app.boat.heritageDeck
+       ? {x:local.x>=0?1.38:-1.38,y:clamp(local.y,-.45,.20),z:clamp(local.z,-4.45,3.05)}
+       : {x:local.x>=0?1.05*sc.x:-1.05*sc.x,y:clamp(local.y,-.65*sc.y,-.05*sc.y),z:clamp(local.z,-3.25*sc.z,3.5*sc.z)};
       this.damage.applyHit(ball.ammoType==='chainshot'?8:12,ball.ammoType==='chainshot'?'chain':'ball',hit);
       this.toast(L('敌炮命中！下舱检查破口并排水。','Incoming cannon hit! Inspect holes below deck.'),3);
      }else if(ghostHit){
@@ -945,7 +949,8 @@ export class VoyageM1 {
       }else gun.requestReload();
     }
     gun.tick(dt,this.inventory);
-    if(this.app.boat.heritageDeck)this.stations.cannon[id].loaded=gun.ready;
+    this.stations.cannon[id].loaded=gun.ready;
+    if(gun.ready)this.stations.cannon[id].cooldown=0;
    }
   const state=this.stations.update(dt);
   b.voyageSails.main=state.sailMain*(1-(this.damage.rigDamage||0)*.85);b.voyageSails.jib=state.sailJib*(1-(this.damage.rigDamage||0)*.85);b.voyageSails.trim=state.sailTrim;
@@ -1057,7 +1062,12 @@ export class VoyageM1 {
   }
   if(player.stationId)this._updateControls(dt);
   player.carryingChest=this.cargo.heldBy.has(this.actorId);player.carriedMassKg=player.carryingChest?cargoMass(this.cargo.get(this.cargo.heldBy.get(this.actorId))):0;
-  if(this.damage.isSinking()&&player.mode==='deck'&&player.deckLayer==='deck'&&player.position.y<player.waterH-.6){if(player.stationId)this.leaveStation();player.mode='swim';player.deckGrounded=false;}
+  if(this.damage.isSinking()&&player.mode==='deck'&&(player.position.y<player.waterH-.6||player.deckLayer!=='deck')){
+    if(player.stationId)this.leaveStation();
+    player.deckLayer='deck';player.mode='swim';player.deckGrounded=false;
+    player.position.y=Math.max(player.position.y,(player.waterH??0)+.35);
+    this.toast(L('船只沉没！已紧急浮出水面，按 X 或点击按钮返回海风镇整备。','Ship sunk! Surfaced safely — press X or click rescue to return to harbor.'),6);
+  }
   this.lastMouseDown=!!inp.mouseDown;
   if(this.net.isHost){
     const events=this.enemy.update(Math.min(dt,.1),this.app.boatCtl);
@@ -1112,8 +1122,8 @@ export class VoyageM1 {
         `Sea W${w.seaState} · wind ${Math.round(w.windSpeed)} m/s · clouds ${Math.round(w.cloud*100)}% · spectral ships ${this.ghostFleet.liveCount}/10 · waterspout ${vortexDistance}m`));
     }
     const active=player.stationId;
-    this.text('prompt',active?L(`【${this.stationName(active)}】 ${active.startsWith('anchor')?'按住 W 收锚 · S 放锚 · E 离岗':active==='bucket'?'E 舀水/泼水 · Esc 离岗':'E 离岗 · Esc 返回甲板'}`,`[${this.stationName(active)}] ${active.startsWith('anchor')?'Hold W raise · S lower · E leave':active==='bucket'?'E scoop/throw · Esc leave':'E leave · Esc return to deck'}`):
-      this.selected?.label||L(player.mode==='deck'?'舵轮/帆索 E 操作 · Space 越舷跳海 · 海中 W 爬梯':'去码头接航程，或直接登船自由出航',player.mode==='deck'?'E at stations · Space to jump rail · W on boarding ladder':'Accept a voyage or board to free-sail')); 
+    this.text('prompt',active?L(`【${this.stationName(active)}】 ${active.startsWith('anchor')?'按住 W 收锚 · S 放锚 · E 离岗':active==='bucket'?'E 舀水/泼水 · Esc 离岗':'E 离岗 · V 视角 · Esc 返回甲板'}`,`[${this.stationName(active)}] ${active.startsWith('anchor')?'Hold W raise · S lower · E leave':active==='bucket'?'E scoop/throw · Esc leave':'E leave · V view · Esc return to deck'}`):
+      this.selected?.label||L(player.mode==='deck'?(this.app.boat.heritageDeck?'舵轮/帆索 E 操作 · 船舷绳梯 S 下船 · 海中 W 爬梯':'舵轮/帆索 E 操作 · 靠岸 E 上岸 · 船舷 Shift+E 跳海'):'去码头接航程，或直接登船自由出航',player.mode==='deck'?(this.app.boat.heritageDeck?'E at stations · face boarding ladder S/W':'E at stations · E ashore · Shift+E overboard'):'Accept a voyage or board to free-sail')); 
     const aboard=player.mode==='deck'||player.mode==='boat';
     const inst=this.hud.querySelector('[data-v41-instruments]');if(inst)inst.hidden=!aboard;
     if(aboard){
@@ -1138,7 +1148,7 @@ export class VoyageM1 {
     const lower=this.hud.querySelector('[data-v43-hold]');if(lower)lower.textContent=player.mode==='deck'?(player.deckLayer==='lowerHold'?L('【下层货舱】对准梯子，按住 W 上 / S 下','[Lower hold] face ladder, hold W up / S down'):player.deckLayer==='hold'?L('【船长室】沿入口阶梯步行返回甲板，E 开关门','[Captain cabin] walk up entrance steps; E opens/closes door'):L('【主甲板】对准梯子 W 上 / S 下；船长室 E 开门后步行进出','[Deck] face ladders W/S; E opens cabin door, walk through')):'';
     const gearName={hands:L('空手','Hands'),cutlass:L('短刀','Cutlass'),bucket:L('水桶','Bucket'),shovel:L('铁铲','Shovel'),lantern:L('提灯','Lantern'),spyglass:L('望远镜','Spyglass'),plank:L('修船木板','Plank')};
     const belt=this.hud.querySelector('[data-v42-tool]'),action=this.hud.querySelector('[data-v42-action]');
-    if(belt)belt.textContent=this.cargo.heldBy.has(this.actorId)?L('正在搬运藏宝箱','Carrying treasure'):(this.app.landAdventure?.stance?({cutlass:'短刃',polearm:'长矛',rod:'潮钩钓竿'})[this.app.landAdventure.weaponId]:gearName[this.equipment.active]);
+    if(belt)belt.textContent=this.cargo.heldBy.has(this.actorId)?L('正在搬运藏宝箱','Carrying treasure'):(this.app.landAdventure?.stance?({cutlass:'潮纹短刃',polearm:'猎潮长矛',rod:'潮钩战杆'})[this.app.landAdventure.weaponId]:gearName[this.equipment.active]);
     if(action)action.textContent=this.equipment.active==='bucket'?(this.equipment.bucketFull?L('已装水 · 到船舷或火源左键泼出','Full · click at rail or fire'):L('空桶 · 舱底左键舀水','Empty · click at bilge')):
       this.equipment.active==='plank'?L(`个人木板 ${this.equipment.planks} · 修补 ${Math.round(this.equipment.repairProgress*100)}%`,`Planks ${this.equipment.planks} · Patch ${Math.round(this.equipment.repairProgress*100)}%`):'';
     const camHint=this.hud.querySelector('[data-v42-camera]');if(camHint){
@@ -1149,7 +1159,7 @@ export class VoyageM1 {
       const goal=this.app.oceanChart?.getNavigationTarget?.()||(phase==='accepted'?STORMWAKE_M1.digSite:phase==='dug'?STORMWAKE_M1.mossLanding:phase==='stowed'?STORMWAKE_M1.returnPort:null);
       const source=['deck','boat'].includes(player.mode)?b.position:player.position;
       const meters=goal?Math.round(distance(source,goal)):0;
-      const angle=goal?Math.atan2(goal.x-source.x,goal.z-source.z):0;
+      const angle=goal?Math.atan2(goal.x-source.x,source.z-goal.z):0;
       const direction=((Math.round(angle*180/Math.PI/45)%8)+8)%8;
       const dirZh=['北','东北','东','东南','南','西南','西','西北'],dirEn=['N','NE','E','SE','S','SW','W','NW'];
       const pilot=({weighing:'船员正在起锚',setting_sail:'船员调帆',tacking:'逆风换舷',sailing:'自动领航',stopping:'收帆放锚，惯性减速',calm:'无风，等待风起'})[this.navigationPhase]||'手动航行';

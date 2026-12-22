@@ -5,7 +5,7 @@ import {CABIN,cabinInput} from './AbyssCrewRules.js';
 import {cutMetricOpening} from '../ship/MetricOpening.js';
 export const HATCH=Object.freeze({half:.76,chamber:2.58,deck:4.50,inside:CABIN.floor,speed:1.25,cycle:1.4,oxygen:60,limit:.99});
 export const HATCH_CUT=Object.freeze({min:[-HATCH.half,2.13,-HATCH.half],max:[HATCH.half,4.55,HATCH.half]});
-export function canOpenHatch(raid){const p=raid.interior?.p,s=raid.pressure?.sections?.[1];return !!(raid.active&&raid.finished&&!raid.networkRaid&&!raid.app?.crew?.connected&&!raid.app?.voyageM1?.net?.connected&&raid.cameraMode==='interior'&&!raid.interior.station&&p&&Math.hypot(p.x,p.z)<=1.05&&s&&s.hp>=410&&s.water<=.12&&s.air>=.75&&Number.isFinite(raid.pos?.y)&&raid.pos.y>=-20&&raid.pos.y<=-11&&Math.abs(raid.speed)<=.4&&Math.abs(raid.diveVelocity)<=.15&&Math.abs(raid.pitch)<=.12&&Math.abs(raid.subRoll)<=.12);}
+export function canOpenHatch(raid){const p=raid.interior?.p,s=raid.pressure?.sections?.[1];const hpOk=s&&(s.hp>=410||(raid.finished&&raid.parts<=0&&s.hp>0));return !!(raid.active&&raid.finished&&!raid.networkRaid&&!raid.app?.crew?.connected&&!raid.app?.voyageM1?.net?.connected&&raid.cameraMode==='interior'&&!raid.interior.station&&p&&Math.hypot(p.x,p.z)<=1.05&&hpOk&&s.water<=.12&&s.air>=.75&&Number.isFinite(raid.pos?.y)&&raid.pos.y>=-20&&raid.pos.y<=-11&&Math.abs(raid.speed)<=.4&&Math.abs(raid.diveVelocity)<=.15&&Math.abs(raid.pitch)<=.12&&Math.abs(raid.subRoll)<=.12);}
 const approach=(x,target,d)=>x+Math.sign(target-x)*Math.min(Math.abs(target-x),d);
 export class HatchCycleV83{
  constructor(){this.reset();}

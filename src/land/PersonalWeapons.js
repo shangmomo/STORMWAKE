@@ -5,7 +5,7 @@ import {makeStrikeWindow} from './LandCombatTiming.js';
 export const PERSONAL_WEAPONS=Object.freeze({
  cutlass:{name:'潮纹短刃',key:'1',description:'均衡 · 快速横斩',light:{cost:12,damage:32,reach:3.15,cooldown:.39},heavy:{cost:27,damage:58,reach:4.1,cooldown:.70}},
  polearm:{name:'猎潮长矛',key:'2',description:'长距离刺击 · 窄攻击角',light:{cost:14,damage:38,reach:4.5,cooldown:.52,windup:.15,activeEnd:.32,window:.43,sweep:.26},heavy:{cost:29,damage:72,reach:5.5,cooldown:.94,windup:.26,activeEnd:.49,window:.62,sweep:.34}},
- rod:{name:'潮钩钓竿',key:'3',description:'远距抽击 · 低伤害、低消耗',light:{cost:8,damage:20,reach:4.8,cooldown:.48,windup:.14,activeEnd:.34,window:.43,sweep:.78},heavy:{cost:20,damage:43,reach:6.2,cooldown:.83,windup:.22,activeEnd:.49,window:.60,sweep:.53}}
+ rod:{name:'潮钩战杆',key:'3',description:'中远距抽击 · 低消耗（钓鱼请按 R）',light:{cost:8,damage:20,reach:4.8,cooldown:.48,windup:.14,activeEnd:.34,window:.43,sweep:.78},heavy:{cost:20,damage:43,reach:6.2,cooldown:.83,windup:.22,activeEnd:.49,window:.60,sweep:.53}}
 });
 export function personalStrike(id,heavy){const w=PERSONAL_WEAPONS[id]||PERSONAL_WEAPONS.cutlass;return {...makeStrikeWindow(heavy),...(heavy?w.heavy:w.light)};}
 export function createPersonalWeapon(id){const g=new Group();const k=new GeoKit(),V=(x,y,z)=>new Vector3(x,y,z);const add=(geo,color,x=0,y=0,z=0)=>k.add('weapon',geo,{color,matrix:mat4(x,y,z)});

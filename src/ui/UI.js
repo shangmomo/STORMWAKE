@@ -1975,7 +1975,7 @@ export class UI {
 
 		// the one element that survives photo mode
 		this.photoHint = h( 'div', 'tw-photo-hint' );
-		this.photoHint.innerHTML = '<kbd>P</kbd><span>Exit photo mode</span>';
+		this.photoHint.innerHTML = '<kbd>Shift+P</kbd><span>或</span><kbd>Esc</kbd><span>退出拍照模式</span>';
 
 		this.root.append( hud, this.photoHint );
 
@@ -2077,7 +2077,7 @@ export class UI {
 
 		};
 
-		action( 'viewfinder', 'Photo mode (P)', () => this.setPhotoMode( true ) );
+		action( 'viewfinder', 'Photo mode (Shift+P)', () => this.setPhotoMode( true ) );
 		action( 'help', 'Controls (F1)', () => this.toggleHelp() );
 		action( 'chevrons-right', 'Collapse (H)', () => this.togglePanel( false ) );
 		head.append( actions );
@@ -2144,25 +2144,25 @@ export class UI {
 						${ row( mouse, 'Look around<small>Click to capture</small>' ) }
 						${ row( k( 'Shift' ), 'Sprint, boat boost' ) }
 						${ row( k( 'Space' ), 'Jump, swim up' ) }
-						${ row( k( 'C' ), 'Crouch, dive' ) }
+						${ row( k( 'C' ), 'Swim dive / ship ladder' ) }
 					</section>
 					<section>
 						<h3>Interact &amp; combat</h3>
-                        ${ row(k('1/2/3'),'Cutlass / spear / rod · Z stow') }
-                        ${ row(k('4–8'),'Tools · 0 empty hands') }
-                        ${ row(k('LMB/J')+k('K'),'Light / heavy attack') }
-                        ${ row(k('Q')+k('RMB'),'Dodge / guard') }
-                        ${ row(k('F3')+k('F4'),'Armory / companion') }
-						${ row( k( 'E' ), 'Interact<small>Board, helm, step ashore, trade</small>' ) }
-						${ row( k( 'V' ), 'Boat camera<small>1st / 3rd person</small>' ) }
-						${ row( k( 'R' ), 'Fishing rod<small>Take out / put away</small>' ) }
-						${ row( k( 'LMB' ), 'Cast, strike, reel<small>Hold to wind up / reel</small>' ) }
-						${ row( k( 'RMB' ), 'Reel in an empty line' ) }
-						${ row( k( 'I' ), 'Cooler and fish log' ) }
-						${ row( k( 'F' ), 'Free camera' ) }
-						${ row( k( 'T' ), 'Pause time' ) }
-						${ row( k( 'L' ), 'Flashlight' ) }
-						${ row( k( 'M' ), 'Mute' ) }
+                        ${ row(k('1/2/3'),'短刃 / 长矛 / 潮钩战杆（再按同键收起）') }
+                        ${ row(k('4–8'),'提灯 / 望远镜 / 木板 / 水桶 / 铲 · 0/Z 空手') }
+                        ${ row(k('LMB/J')+k('K'),'轻击 / 重击（支持连招预输入）') }
+                        ${ row(k('Q')+k('RMB'),'闪避 / 横刀格挡（精准格挡触发弹反）') }
+                        ${ row(k('F3')+k('F4'),'深海锻造与猎兽 / 伙伴小汐') }
+						${ row( k( 'E' ), '通用交互<small>登船、操舵、靠岸上岸、对话交易、拔刀自动收刀交互</small>' ) }
+						${ row( k( 'V' ), '视角切换<small>陆地、甲板与掌舵均支持第一/第三人称</small>' ) }
+						${ row( k( 'R' ), '钓鱼竿<small>拿出/收起（自动收起武器与工具）</small>' ) }
+						${ row( k( 'LMB' ), '抛竿、扬竿、收线<small>按住蓄力/收线，张力红区松手泄力</small>' ) }
+						${ row( k( 'RMB' ), '空线收回浮漂' ) }
+						${ row( k( 'I' ), '渔获鱼箱与图鉴' ) }
+						${ row( k( 'F' ) + k( 'F5' ), '自由侦察视角<small>甲板持捕鲸叉时可用 F5 或 Shift+F</small>' ) }
+						${ row( k( 'T' ), '暂停时间 / 甲板切换猎兽武器' ) }
+						${ row( k( 'L' ), '手电筒 / 提灯照明' ) }
+						${ row( k( 'M' ), '静音开关' ) }
 					</section>
 					<section>
 						<h3>Interface</h3>
@@ -2176,15 +2176,14 @@ export class UI {
 					</section>
 					<section>
 						<h3>Ship &amp; ocean expeditions</h3>
-						${ row( k( 'E' ), 'Board &amp; immediately captain the ship' ) }
-						${ row( k( 'Shift' ) + k( 'E' ), 'Walk on deck and use the fishing rod' ) }
-						${ row( k( 'Shift+J' ), 'Fleet selection<small>From the helm or beside the dock</small>' ) }
-						${ row( k( 'F2' ), 'Captain sea chart<small>Four numbered survey sites and a moving whale</small>' ) }
-						${ row( k( 'X' ), 'Recover capsized boat<small>Available at the helm, on deck or in nearby water</small>' ) }
-						${ row( k( 'N' ), 'Toggle trawl net<small>Catch while travelling across deep water</small>' ) }
-						${ row( k( 'O' ), 'Deploy a crab pot<small>Depth 2–35 m, low speed</small>' ) }
-						${ row( k( 'U' ), 'Haul a crab pot<small>Return near its buoy after 24s</small>' ) }
-						${ row( k( 'Y' ), 'Chart an ocean location' ) }
+						${ row( k( 'E' ), '登船 / 操作舵轮、帆索、绞盘与火炮 / 靠岸上岸' ) }
+						${ row( k( 'Shift' ) + k( 'E' ), '船舷跳海游泳（小船任意位置也可按此下船）' ) }
+						${ row( k( 'F2' ), '船长航海图<small>点击地图设自动领航，查看海域与四海巨兽</small>' ) }
+						${ row( k( 'X' ), '船只回正 / 沉船快速返港整备' ) }
+						${ row( k( 'N' ), '展开/收起远洋拖网<small>深水航行自动收获</small>' ) }
+						${ row( k( 'O' ), '投放蟹笼<small>水深 2–35m 低速投放</small>' ) }
+						${ row( k( 'U' ), '回收蟹笼<small>24 秒后回到浮标旁回收</small>' ) }
+						${ row( k( 'Y' ), '勘测当前海域坐标' ) }
 					</section>
 				</div>
 				<div class="tw-help-guide">

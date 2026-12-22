@@ -68,10 +68,41 @@ export async function decodePNG( buffer ) {
 
 }
 
+async function decodePNGFast( buffer ) {
+
+	// Prefer native browser image decoder (10-30x faster, off-main-thread decode).
+	if ( typeof createImageBitmap === 'function' && typeof Blob === 'function' && ( typeof OffscreenCanvas === 'function' || typeof document !== 'undefined' ) ) {
+
+		try {
+
+			const bmp = await createImageBitmap( new Blob( [ buffer ], { type: 'image/png' } ), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } );
+			const w = bmp.width, h = bmp.height;
+			const canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas( w, h ) : Object.assign( document.createElement( 'canvas' ), { width: w, height: h } );
+			const ctx = canvas.getContext( '2d', { willReadFrequently: true } );
+			ctx.drawImage( bmp, 0, 0 );
+			bmp.close?.();
+			const { data } = ctx.getImageData( 0, 0, w, h );
+			return { width: w, height: h, data: new Uint8Array( data.buffer, data.byteOffset, data.byteLength ) };
+
+		} catch { /* fall back to pure-JS decoder below */ }
+
+	}
+	return decodePNG( buffer );
+
+}
+
 export async function loadTexture( url, srgb ) {
 
-	const buf = await fetch( url ).then( ( r ) => r.arrayBuffer() );
-	const img = await decodePNG( buf );
+	const ctrl = new AbortController(), timer = setTimeout( () => ctrl.abort(), 25000 );
+	let buf;
+	try {
+
+		const r = await fetch( url, { signal: ctrl.signal } );
+		if ( ! r.ok ) throw new Error( `whale texture: ${ url } HTTP ${ r.status }` );
+		buf = await r.arrayBuffer();
+
+	} finally { clearTimeout( timer ); }
+	const img = await decodePNGFast( buf );
 	// sampled with the shared anisotropic clamp sampler (was ClampToEdge, trilinear, anisotropy 8)
 	const tex = new Texture( {
 		label: url.split( '/' ).pop(),

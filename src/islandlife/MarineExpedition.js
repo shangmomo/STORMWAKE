@@ -206,10 +206,11 @@ export class MarineExpedition {
 			{ number: '🐋', x: app.whale.brain.position.x, z: app.whale.brain.position.z } :
 			OCEAN_ZONES.find( zone => zone.id === this.targetZone );
 		const away = target ? Math.round( Math.hypot( b.position.x - target.x, b.position.z - target.z ) ) : 0;
-		const nav = target ? ( en ? `  •  Z chart ${ target.number }: ${ away }m` : `　·　Z 海图 ${ target.number }号 ${ away }m` ) : '';
+		const v86 = !!app.voyageM1;
+		const nav = target ? ( en ? `  •  ${ v86 ? 'F2' : 'Z' } chart ${ target.number }: ${ away }m` : `　·　${ v86 ? 'F2' : 'Z' } 海图 ${ target.number }号 ${ away }m` ) : '';
 		this.banner.textContent = en ?
-			`⚓ ${ app.boat.variant.toUpperCase() }  •  N net ${ this.netOn ? `${ Math.round( this.distance ) }/55m` : 'off' }  •  O pot ${ pots.length }/2  •  U haul  •  Y survey  •  Q weapon  •  C fire  •  G forge${ nav }` :
-			`⚓ ${ app.boat.variant.toUpperCase() }　·　N 拖网 ${ this.netOn ? `${ Math.round( this.distance ) }/55m` : '收起' }　·　O 蟹笼 ${ pots.length }/2　·　U 回收　·　Y 勘测　·　Q 换武器　·　C 射击　·　G 锻造${ nav }`;
+			`⚓ ${ app.boat.variant.toUpperCase() }  •  N net ${ this.netOn ? `${ Math.round( this.distance ) }/55m` : 'off' }  •  O pot ${ pots.length }/2  •  U haul  •  Y survey  •  ${ v86 ? 'T' : 'Q' } weapon  •  ${ v86 ? 'F' : 'C' } fire  •  ${ v86 ? 'F3' : 'G' } forge${ nav }` :
+			`⚓ ${ app.boat.variant.toUpperCase() }　·　N 拖网 ${ this.netOn ? `${ Math.round( this.distance ) }/55m` : '收起' }　·　O 蟹笼 ${ pots.length }/2　·　U 回收　·　Y 勘测　·　${ v86 ? 'T' : 'Q' } 换武器　·　${ v86 ? 'F' : 'C' } 射击　·　${ v86 ? 'F3' : 'G' } 锻造${ nav }`;
 
 	}
 

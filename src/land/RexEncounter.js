@@ -56,7 +56,10 @@ export class RexEncounter{
  update(dt,active){if(landCoop(this.app)){this._enable(false);return;}
   const p=this.app.player.position,e=this.e,near=distance(p,e)<100,visible=near||distance(landObserver(this.app),e)<100;
   if(this.status!=='ready'){this._enable(false);if(this.status==='rejected'&&this.attempts<3&&(this.a.time||0)>=this.retryAt&&distance(landObserver(this.app),e)<160)this.retryAsset();return;}
-  if(this.e.dead){this._enable(false);this.rig.hold();return;}
+  if(this.e.dead){
+   if(this.deathAnim>0){this.deathAnim=Math.max(0,this.deathAnim-dt);const k=1-this.deathAnim/1.35;if(this.root){this.root.visible=this.deathAnim>0;this.root.rotation.z=k*1.38;this.root.position.y=this._terrain(this.e.x,this.e.z)-k*.95;}for(const {c} of this.cylinders)c.solid=false;this.rig.hold();return;}
+   this._enable(false);this.rig.hold();return;
+  }
   this._enable(visible);if(!visible){this.rig.hold();return;}
   // Disable our own moving contact proxies while checking other obstacles.
   for(const {c} of this.cylinders)c.solid=false;
@@ -78,13 +81,13 @@ export class RexEncounter{
  _blocked(origin,target){const c=Object.create(this.app.colliders);c.cylinders=this.app.colliders.cylinders.filter(x=>x.tag!=='v71:rex-body');return strikeLineBlocked(c,origin,target);}
  strike(swing,p,direction){if(this.status!=='ready'||landCoop(this.app)||!this.root?.visible||this.e.dead||swing.targetsHit.has('v71:rex'))return false;
   const attacker={x:p.x,y:p.y+1,z:p.z};for(const name of [this.calibration.hip,...this.calibration.legs,this.calibration.head,this.calibration.tail]){const b=this._bone(name);if(!b||!sweptBladeContact(swing,attacker,direction,b,name===this.calibration.hip?1.3:.8)||this._blocked(attacker,b))continue;
-   swing.targetsHit.add('v71:rex');this.e.hp=Math.max(0,this.e.hp-swing.damage*(this.e.state==='recover'?1.35:1));if(this.e.hp===0){this.e.dead=true;this._enable(false);try{localStorage.setItem(SAVE,'1');}catch{}this.a._reward(350,'land:v71:rex','暴龙已击败，获得 350 金币。');}return true;
+   swing.targetsHit.add('v71:rex');this.e.hp=Math.max(0,this.e.hp-swing.damage*(this.e.state==='recover'?1.35:1));if(this.e.hp===0){this.e.dead=true;this.deathAnim=1.35;for(const {c} of this.cylinders)c.solid=false;try{localStorage.setItem(SAVE,'1');}catch{}this.a._reward(350,'land:v71:rex','暴龙已击败，获得 350 金币。');}return true;
   }return false;
  }
  repeatPoint(){return new Vector3(REX_REPLAY.x,this._terrain(REX_REPLAY.x,REX_REPLAY.z),REX_REPLAY.z);}
- wantsRepeat(p){return this.status==='ready'&&this.e.dead&&!landCoop(this.app)&&canPersonal(this.app)&&this.app.player.mode==='walk'&&!this.a.stance&&!this.a.pendingStrike&&!this.a.battleTimer&&this.a.hp>0&&distance(p,REX_REPLAY)<3.4&&Math.abs(p.y-this.repeatPoint().y)<1.8;}
- registerRepeat(director,player){if(!this.wantsRepeat(player.position))return;director.add({id:'v86:rex-repeat',position:this.repeatPoint(),range:3.4,heightRange:1.8,priority:108,label:'E 重新挑战暴龙（首次奖励不重复）',perform:()=>{if(!this.wantsRepeat(player.position))return;this.e=newRex();this.reset();this.a._message('暴龙已重新进入化石谷，首次奖励不会重复发放。',5);}},player);}
- reset(){if(!this.e.dead){this.e=newRex();this.lastSerial=-1;this.attackLayer=null;if(this.rig)this.rig.play(this.clips.idle,{fade:.1});this._enable(false);}}
+ wantsRepeat(p){return this.status==='ready'&&this.e.dead&&!landCoop(this.app)&&canPersonal(this.app)&&this.app.player.mode==='walk'&&!this.a.pendingStrike&&!this.a.battleTimer&&this.a.hp>0&&distance(p,REX_REPLAY)<3.4&&Math.abs(p.y-this.repeatPoint().y)<1.8;}
+ registerRepeat(director,player){if(!this.wantsRepeat(player.position))return;director.add({id:'v86:rex-repeat',position:this.repeatPoint(),range:3.4,heightRange:1.8,priority:108,label:this.a.stance?'E 收刀并重新挑战暴龙（首次奖励不重复）':'E 重新挑战暴龙（首次奖励不重复）',perform:()=>{if(!this.wantsRepeat(player.position))return;if(this.a.stance)this.a.sheathe?.(true);this.e=newRex();this.reset();this.a._message('暴龙已重新进入化石谷，首次奖励不会重复发放。',5);}},player);}
+ reset(){if(!this.e.dead){this.e=newRex();this.deathAnim=0;this.lastSerial=-1;this.attackLayer=null;if(this.root){this.root.rotation.z=0;}if(this.rig)this.rig.play(this.clips.idle,{fade:.1});this._enable(false);}}
  journal(p){if(this.status!=='ready'||!this.a.fossilSurvey?.state.returned||this.e.dead)return null;return {task:'化石谷远征 · 追踪暴龙（单人）',distance:Math.round(distance(p,REX.home))};}
  hud(p){if(this.root?.visible&&!this.e.dead&&distance(p,this.e)<35)return `暴龙 · HP ${Math.ceil(this.e.hp)}/${REX.hp} · ${this.e.state==='windup'?'蓄力：咬击':this.e.state==='recover'?'收招窗口':this.e.state==='return'?'归巢':'保持距离'}`;return null;}
 }

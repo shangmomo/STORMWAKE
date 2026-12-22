@@ -134,11 +134,13 @@ export class App {
 		await progress( 0.04, 'Building the atmosphere…' );
 		this.atmosphere = new Atmosphere( renderer );
 		this.sky = new Sky( this.atmosphere );
+		let cloudsReady = null;
 		if ( ! qs.has( 'noClouds' ) ) {
 
 			// sky-pro-webgpu's clouds ("Partly cloudy"); ?oldClouds: the previous ones
+			// Start downloading cloud noise in parallel while CPU island terrain/village build.
 			this.clouds = qs.has( 'oldClouds' ) ? new Clouds( renderer, this.atmosphere ) : new SkyProClouds( renderer, this.atmosphere );
-			if ( this.clouds.ready ) await this.clouds.ready;
+			if ( this.clouds.ready ) cloudsReady = this.clouds.ready;
 			this.sky.clouds = this.clouds;
 
 		}
@@ -194,6 +196,24 @@ export class App {
 		this.boat.group.rotation.y = WORLD.boatDock.heading;
 
 		// ---------------------------------------------------------------- ocean
+		if ( cloudsReady ) {
+
+			try {
+
+				await Promise.race( [
+					cloudsReady,
+					new Promise( ( _, reject ) => setTimeout( () => reject( new Error( 'clouds noise timeout' ) ), 8000 ) ),
+				] );
+
+			} catch ( e ) {
+
+				console.warn( '[STORMWAKE] SkyProClouds unavailable, falling back to procedural Clouds:', e?.message || e );
+				this.clouds = new Clouds( renderer, this.atmosphere );
+				this.sky.clouds = this.clouds;
+
+			}
+
+		}
 		await progress( 0.3, 'Simulating the ocean…' );
 		this.fft = new OceanFFT( renderer );
 		if ( this.reef.setOcean ) this.reef.setOcean( this.fft ); // coral / sea fan sway follows the simulated swell
@@ -295,6 +315,7 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		useStaticVelocity( this.rocks.group );
 		scene.add( this.ocean );
 
+		await progress( 0.32, 'Preparing coastal waves & lighting…' );
 		this.query = new WaterQuery( renderer, this.surface );
 
 		this.marineSnow = new MarineSnow( { fft: this.fft, query: this.query } );
@@ -320,19 +341,20 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		// The mooring spring is active until the anchor is hauled up.
 		this.boatCtl.moored = true;
 		this.boatSpray = new BoatSpray( { boat: this.boatCtl, spray: this.spray } );
-		// humpback cruising the deep water around the island (model fetched from public/models/whale)
+		// Humpback cruising offshore: stream in the background so entering the game
+		// never stalls waiting for a large multi-megabyte offshore model/textures.
 		this.whale = new Whale( { scene, terrain: this.terrainData, query: this.query, spray: this.spray } );
-		try {
+		const whaleRef = this.whale;
+		whaleRef.load().then( () => {
 
-			await this.whale.load();
-			if ( this.reef && this.reef.setWhale ) this.reef.setWhale( this.whale ); // escort fish, foam and slick
+			if ( this.whale === whaleRef && this.reef && this.reef.setWhale ) this.reef.setWhale( whaleRef );
 
-		} catch ( e ) {
+		} ).catch( ( e ) => {
 
-			console.warn( 'whale model failed to load', e );
-			this.whale = null;
+			console.warn( 'whale model failed to load (non-fatal)', e );
+			if ( this.whale === whaleRef ) this.whale = null;
 
-		}
+		} );
 
 		// Visible deep-water shoals and breaching dolphins follow the moving ship.
 		this.offshoreLife = new OffshoreLife({scene,boat:this.boatCtl,terrain:this.terrainData});
@@ -377,6 +399,7 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		this.game = new Game( this );
 		// Build the new land models before the engine shader precompile. Loading them
 		// after App.init would cause a costly first-use WGSL compilation in combat.
+		await progress( 0.35, 'Loading island adventure & voyage systems…' );
 		if ( !qs.has( 'bench' ) ) {
 			this.landAdventure = new LandAdventure( this );
 			this.player.adventure = this.landAdventure;
@@ -639,11 +662,17 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 
 		// ---- player / boat (boat physics first so the cameras follow this frame's pose)
 		const playerCanBoard = (this.player.mode==='walk'||this.player.mode==='swim') && !this.player.busy && !this.boat?.heritageDeck && this.player.nearBoat();
-		this.input.interactionOwner = this.game?.hud?.catchOpen ? 'catch' : this.game?.hud?.standOpen ? 'vendor' :
-            playerCanBoard ? 'player' :
+		const playerCanStepAshore = this.player.mode==='deck' && !this.player.busy && !this.boat?.heritageDeck && !this.player.stationId && !!this.player._ashore && !this.voyageM1?.wantsInteraction?.();
+		const nearVendor = this.game?.nearVendor?.( this.player.position );
+		const vendorCloser = nearVendor && ( !this.voyageM1?.wantsInteraction?.() || ( this.voyageM1?.sign?.position && Math.hypot( this.player.position.x - nearVendor.position.x, this.player.position.z - nearVendor.position.z ) <= Math.hypot( this.player.position.x - this.voyageM1.sign.position.x, this.player.position.z - this.voyageM1.sign.position.z ) + 0.6 ) );
+		this.input.interactionOwner = this.game?.hud?.catchOpen ? 'catch' : ( this.game?.hud?.standOpen || vendorCloser ) ? 'vendor' :
+            ( playerCanBoard || playerCanStepAshore ) ? 'player' :
 			(this.voyageM1 && this.player.mode==='deck' && (this.input.down('ShiftLeft')||this.input.down('ShiftRight'))) ? 'voyage' :
 			(this.landAdventure?.deepRealmV86?.wants(this.player.position)||this.landAdventure?.rex?.wantsRepeat(this.player.position)||this.landAdventure?.undergroundV85?.wants(this.player.position)) ? 'land' : this.voyageM1?.wantsInteraction?.() ? 'voyage' : this.landAdventure?.wantsLandInteraction?.( this.player.position ) ? 'land' : null;
-		if ( this.input.hit( 'KeyF' ) && (this.freeCam||!submerged) ) this.setFreeCam( ! this.freeCam, this.input.down('ShiftLeft')||this.input.down('ShiftRight') );
+		const deckHuntOwnsF = !this.freeCam && !!this.voyageM1 && this.player.mode === 'deck' && !this.player.stationId &&
+			!['hold','lowerHold'].includes(this.player.deckLayer) && !this.landAdventure?.stance && !!this.hunt?.available && !this.hunt?.opened;
+		const wantFreeCam = this.input.hit( 'F5' ) || ( this.input.hit( 'KeyF' ) && ( !deckHuntOwnsF || this.input.down( 'ShiftLeft' ) || this.input.down( 'ShiftRight' ) ) );
+		if ( wantFreeCam && (this.freeCam||!submerged) ) this.setFreeCam( ! this.freeCam, this.input.down('ShiftLeft')||this.input.down('ShiftRight') );
 		if ( this.input.hit( 'KeyT' ) && !submerged && !this.landAdventure?.stance && !(this.voyageM1 && ['deck','boat'].includes(this.player.mode)) ) this.toggleTime();
 		if ( this.input.hit( 'KeyL' ) && !submerged ) {
 

@@ -13,8 +13,8 @@ export function advanceRex(e,p,dt,{canMove=()=>true}={}){
   e.state='return';heading=Math.atan2(REX.home.x-e.x,REX.home.z-e.z);targetSpeed=REX.walk;
  }else if(distance<23&&pHome<REX.radius+4){
   e.state='chase';heading=Math.atan2(p.x-e.x,p.z-e.z);
-  if(distance<6.4&&distance>3.8&&Math.abs(Math.atan2(Math.sin(heading-e.yaw),Math.cos(heading-e.yaw)))<.34&&e.speed<2.3){e.state='windup';e.timer=REX.windup*(e.phase===2?.85:1);targetSpeed=0;heading=e.yaw;}
-  else if(distance<=3.8){heading=Math.atan2(e.x-p.x,e.z-p.z);targetSpeed=REX.walk;}else targetSpeed=distance>10?REX.run:distance>5.6?REX.walk:0;
+  if(distance<6.4&&distance>1.8&&Math.abs(Math.atan2(Math.sin(heading-e.yaw),Math.cos(heading-e.yaw)))<.38&&e.speed<2.3){e.state='windup';e.timer=REX.windup*(e.phase===2?.85:1);targetSpeed=0;heading=e.yaw;}
+  else if(distance<=1.8){targetSpeed=0;}else targetSpeed=distance>10?REX.run:distance>5.2?REX.walk:0;
  }else{e.state='patrol';const angle=e.time*.055,tx=REX.home.x+Math.cos(angle)*10,tz=REX.home.z+Math.sin(angle)*10;heading=Math.atan2(tx-e.x,tz-e.z);targetSpeed=Math.hypot(tx-e.x,tz-e.z)>1.2?REX.walk:0;}
  if(!['windup','recover'].includes(e.state)){
   const d=Math.atan2(Math.sin(heading-e.yaw),Math.cos(heading-e.yaw));const turn=REX.turn/(1+e.speed*.18);e.yaw+=clamp(d,-turn*dt,turn*dt);targetSpeed*=Math.max(.05,Math.cos(d));

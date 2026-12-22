@@ -32,7 +32,7 @@ export class MineLiftV81{
  }
  movePart(p,y){p.mesh.position.y=y;p.b.center.y=y;p.b.top=y+p.b.half.y;p.b.bottom=y-p.b.half.y;}
  gate(p,open,y){p.mesh.visible=!open;p.b.solid=!open;this.movePart(p,y+p.b.half.y);}
- sync(){const {bottom,top}=LIFT;this.movePart(this.platform,this.y-.11);this.gate(this.lowerGate,this.phase==='idle'&&Math.abs(this.y-bottom)<.001,bottom);this.gate(this.upperGate,this.phase==='idle'&&Math.abs(this.y-top)<.001,top);this.gate(this.carGates[0],this.phase==='idle'&&this.y===bottom,this.y);this.gate(this.carGates[1],this.phase==='idle'&&this.y===top,this.y);}
+ sync(){const {bottom,top}=LIFT;this.movePart(this.platform,this.y-.11);const atBot=Math.abs(this.y-bottom)<.005,atTop=Math.abs(this.y-top)<.005;this.gate(this.lowerGate,this.phase==='idle'&&atBot,bottom);this.gate(this.upperGate,this.phase==='idle'&&atTop,top);this.gate(this.carGates[0],this.phase==='idle'&&atBot,this.y);this.gate(this.carGates[1],this.phase==='idle'&&atTop,this.y);}
  cabin(){return V(LIFT.x,this.y,LIFT.z);}
  onPlatform(p){return onLift(p,this.y,.09);}
  threshold(p){return liftThreshold(p);}
@@ -46,9 +46,11 @@ export class MineLiftV81{
  disconnectRemote(){this.networkReady=false;this.networkPending=false;this.remoteRevision=-1;}
  step(dt,player){if(this.phase!=='moving')return;dt=Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:0));const old=this.y,delta=this.target-old,dy=Math.sign(delta)*Math.min(Math.abs(delta),LIFT.speed*dt);const riding=player?.mode==='walk'&&player.grounded&&this.onPlatform(player.position);this.y+=dy;if(riding){player.position.y+=dy;if(player.velocity)player.velocity.y=0;}if(Math.abs(this.y-this.target)<1e-6){this.y=this.target;if(!this.networkReady)this.phase='idle';}this.sync();}
  register(director,player,adventure){if(!player||player.mode!=='walk')return;const p=player.position,coop=!!(adventure.app.crew?.connected||adventure.app.voyageM1?.net?.connected);const add=(id,position,label,perform,range=1.45)=>director.add({id:'v81:'+id,position,range,heightRange:.85,priority:96,label,perform},player);
-  const go=target=>{if(coop){const crew=adventure.app.crew;if(!crew?.connected||!this.networkReady||this.networkPending||this.phase!=='idle')return adventure._message('升降机正在同步或运行，可使用备用楼梯。',4);crew.sendMyPose?.(true);crew.send({type:'mine_lift_call',target});this.networkPending=true;return;}if(!this.request(target,player))adventure._message('升降机正在运行、已经停层或门口有阻挡。请站稳后操作。',4);};
-  if(this.onPlatform(p))add('lift-car',this.cabin(),this.phase==='moving'?'升降机运行中':'升降机 · E 前往'+(this.y<LIFT.top?'上层':'下层'),()=>go(this.y<LIFT.top?LIFT.top:LIFT.bottom),1.75);
-  else if(near(p,this.lower))add('lift-low',this.lower,'下层呼叫 · E',()=>go(LIFT.bottom));else if(near(p,this.upper))add('lift-high',this.upper,'上层呼叫 · E',()=>go(LIFT.top));
+  const go=target=>{if(coop){const crew=adventure.app.crew;if(!crew?.connected||!this.networkReady||this.networkPending||this.phase!=='idle')return adventure._message('升降机正在同步或运行，可使用备用楼梯。',4);crew.sendMyPose?.(true);crew.send({type:'mine_lift_call',target});this.networkPending=true;return;}if(!this.request(target,player)){if(this.phase!=='idle')adventure._message('升降机正在运行中，请稍候…',3);else if(Math.abs(target-this.y)<.005)adventure._message('升降机已停靠在本层，请直接走入梯厢内按 E 启程。',3.5);else if(this.threshold(p))adventure._message('您正站在门框处，请完全进入或退离门口再按 E。',3.5);else adventure._message('请靠近升降机按钮或站在梯厢内操作。',3);}};
+  const atBot=Math.abs(this.y-LIFT.bottom)<.005,atTop=Math.abs(this.y-LIFT.top)<.005;
+  if(this.onPlatform(p))add('lift-car',this.cabin(),this.phase==='moving'?'升降机运行中…':'升降机 · E 前往'+(this.y<LIFT.top?'上层':'下层'),()=>go(this.y<LIFT.top?LIFT.top:LIFT.bottom),1.75);
+  else if(near(p,this.lower))add('lift-low',this.lower,this.phase==='moving'?'升降机运行中…':atBot?'升降机已在本层 · 走入梯厢按 E 上行':'下层呼叫升降机 · E',()=>go(LIFT.bottom));
+  else if(near(p,this.upper))add('lift-high',this.upper,this.phase==='moving'?'升降机运行中…':atTop?'升降机已在本层 · 走入梯厢按 E 下行':'上层呼叫升降机 · E',()=>go(LIFT.top));
   if(near(p,this.inspection,1.5,.7))add('inspection',this.inspection,'采掘站上层 · E 登记矿脉',()=>{const w=adventure.app.game?.state;if(coop)return adventure._message('联机调查奖励尚未由服务器结算。',5);if(!w?.rewardReceipts?.includes('land:v80:mine-sample'))return adventure._message('先登记下层采掘站矿样。',5);adventure._reward(80,'land:v81:gallery-inspection','上层矿脉登记完成，获得80金币。西侧岩湖潜伏者巢穴已解锁；沿蓝色地面箭头绕柱前往，可由楼梯或升降机返程。');});
  }
 }

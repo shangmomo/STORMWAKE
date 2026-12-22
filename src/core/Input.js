@@ -15,6 +15,7 @@ export class Input {
         for(const [name,field] of [['mouseDown','_mouseDown'],['rightDown','_rightDown']]) Object.defineProperty(this,name,{get:()=>this.enabled&&!this.gameplayBlocked&&this[field],set:v=>{this[field]=!!v;}});
 		this.locked = false;
 		this.lookMode = 'normal'; // both the surface helm and abyss submarine
+		this.suppressRightDrag = false;
 		this._enabled = true;
 		// Disabling input for any modal must discard held keys and stale
 		// edge presses; otherwise closing dialogue can fire an old attack.
@@ -56,7 +57,7 @@ export class Input {
 		window.addEventListener( 'mousemove', ( e ) => {
 
             if(!this.enabled||this.gameplayBlocked)return;
-			if ( this.lookMode === 'rightDrag' ? this.rightDown : ( this.locked || this.mouseDown || this.rightDown ) ) {
+			if ( this.lookMode === 'rightDrag' ? this.rightDown : ( this.locked || this.mouseDown || ( this.rightDown && !this.suppressRightDrag ) ) ) {
 
 				if(Number.isFinite(e.movementX))this.look.x += e.movementX;
 				if(Number.isFinite(e.movementY))this.look.y += e.movementY;

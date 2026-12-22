@@ -85,11 +85,11 @@ const CSS = /* css */`
 	background: radial-gradient(70% 60% at 50% 50%, rgba(10, 22, 34, 0.55) 0%, rgba(4, 9, 15, 0.86) 100%);
 	-webkit-backdrop-filter: blur(10px) saturate(0.8); backdrop-filter: blur(10px) saturate(0.8);
 	transition: opacity 420ms var(--tw-ease), visibility 0s linear 420ms; }
-.gm-catch-scrim.is-on { opacity: 1; visibility: visible; transition: opacity 420ms var(--tw-ease), visibility 0s; }
+.gm-catch-scrim.is-on { opacity: 1; visibility: visible; z-index: 94; pointer-events: auto; cursor: pointer; transition: opacity 420ms var(--tw-ease), visibility 0s; }
 .gm-catch { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.4vh, 18px);
 	padding: var(--tw-6) var(--tw-edge); color: #f4ead6; font: 500 var(--tw-fs-md) var(--tw-font); text-align: center;
 	pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 300ms var(--tw-ease), visibility 0s linear 300ms; }
-.gm-catch.is-on { opacity: 1; visibility: visible; transition: opacity 300ms var(--tw-ease), visibility 0s; }
+.gm-catch.is-on { opacity: 1; visibility: visible; z-index: 95; pointer-events: auto; cursor: pointer; transition: opacity 300ms var(--tw-ease), visibility 0s; }
 .gm-catch-top, .gm-catch-bottom { display: flex; flex-direction: column; align-items: center; opacity: 0; }
 .gm-catch.is-on .gm-catch-top { animation: gm-rise 700ms var(--tw-ease) 120ms forwards; }
 .gm-catch.is-on .gm-catch-bottom { animation: gm-rise 700ms var(--tw-ease) 520ms forwards; }
@@ -202,7 +202,8 @@ export class GameHUD {
 		this.catchScrim = h( 'div', 'gm-catch-scrim' );
 		this.catchCard = h( 'div', 'gm-catch tw-glass' );
 		this.catchOpen = false;
-        const dismiss=()=>{if(this.catchOpen)this.game.endLanding();};
+        const dismiss=(e)=>{if(this.catchOpen){e?.stopPropagation?.();this.game.endLanding();}};
+        this.catchCard.addEventListener('pointerdown',dismiss);this.catchScrim.addEventListener('pointerdown',dismiss);
         this.catchCard.addEventListener('click',dismiss);this.catchScrim.addEventListener('click',dismiss);
 		const hud = ui.hud || ui.root;
 		hud.append( this.purse, this.fight, this.bite, this.cast, this.dot );
@@ -283,11 +284,11 @@ export class GameHUD {
 			this.fBand.style.width = `${ ( fight.band[ 1 ] - fight.band[ 0 ] ) / 1.05 * 100 }%`;
 			this.fStam.style.width = `${ fight.stamina * 100 }%`;
 			this.fDist.textContent = `${ fight.distance.toFixed( 1 ) } m`;
-			let call = 'Reel in', cls = '';
-			if ( fight.tension > 0.88 ) { call = 'Ease off!'; cls = 'is-warn'; }
-			else if ( fight.surge > 0.55 ) { call = 'It\'s running!'; cls = 'is-warn'; }
-			else if ( fight.tension < 0.15 ) { call = 'Slack line!'; cls = 'is-warn'; }
-			else if ( fight.tension >= fight.band[ 0 ] && fight.tension <= fight.band[ 1 ] ) { call = 'Good pressure'; cls = 'is-good'; }
+			let call = '按住收线', cls = '';
+			if ( fight.tension > 0.88 ) { call = '松手泄力！'; cls = 'is-warn'; }
+			else if ( fight.surge > 0.55 ) { call = '大鱼冲刺中！'; cls = 'is-warn'; }
+			else if ( fight.tension < 0.15 ) { call = '快收线防脱钩！'; cls = 'is-warn'; }
+			else if ( fight.tension >= fight.band[ 0 ] && fight.tension <= fight.band[ 1 ] ) { call = '力度正好'; cls = 'is-good'; }
 			this.fCall.textContent = call;
 			this.fCall.className = 'gm-fight-call ' + cls;
 
@@ -337,10 +338,10 @@ export class GameHUD {
 				<div class="gm-catch-stats">
 					<div class="gm-stat"><span>Length</span><b>${ info.cm }<small>cm</small></b><i>${ inch.toFixed( 1 ) } in</i></div>
 					<div class="gm-stat"><span>Weight</span><b>${ info.kg < 1 ? info.kg.toFixed( 2 ) : info.kg.toFixed( 1 ) }<small>kg</small></b><i>${ lb.toFixed( 1 ) } lb</i></div>
-					<div class="gm-stat is-value"><span>Value</span><b>$${ info.value }</b><i>${ info.kept ? 'in the cooler' : 'let go' }</i></div>
+					<div class="gm-stat is-value"><span>Value</span><b>$${ info.value }</b><i>${ info.kept ? ( this.game.state.upgrades.hold > 0 ? '已收入活水鱼舱' : '已收入鱼箱' ) : '已放生' }</i></div>
 				</div>
 				${ note }
-				<div class="gm-catch-foot"><kbd>Click</kbd> or <kbd>E</kbd> to continue<span class="gm-catch-timer"><span></span></span></div>
+				<div class="gm-catch-foot"><kbd>点击画面</kbd> / <kbd>E</kbd> / <kbd>Space</kbd> 继续<span class="gm-catch-timer"><span></span></span></div>
 			</div>`;
 		// restart the entrance even when a card is already up
 		c.classList.remove( 'is-on' );

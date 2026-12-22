@@ -300,6 +300,40 @@ export class SoundScape {
   const oscillator=c.createOscillator(),gain=c.createGain(),time=c.currentTime;oscillator.type='sine';oscillator.frequency.setValueAtTime(920,time);oscillator.frequency.exponentialRampToValueAtTime(660,time+.32);gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(.055,time+.02);gain.gain.exponentialRampToValueAtTime(.0001,time+.65);oscillator.connect(gain);gain.connect(this.master);oscillator.start(time);oscillator.stop(time+.7);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
   if(distance>0&&distance<250){const echo=c.createOscillator(),level=c.createGain(),arrival=time+.15+distance/740;echo.frequency.value=520;level.gain.setValueAtTime(.025,arrival);level.gain.exponentialRampToValueAtTime(.0001,arrival+.2);echo.connect(level);level.connect(this.master);echo.start(arrival);echo.stop(arrival+.22);echo.onended=()=>{echo.disconnect();level.disconnect();};}
  }
+ combatSound(kind){
+  const c=this.ctx;if(!c||c.state!=='running'||!this.master)return;
+  const now=c.currentTime,dest=this.near||this.master;
+  const tone=(type,f0,f1,dur,vol,delay=0)=>{
+   const t=now+delay,o=c.createOscillator(),g=c.createGain();
+   o.type=type;o.frequency.setValueAtTime(Math.max(20,f0),t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.015,dur*.25));
+   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02);
+   o.onended=()=>{o.disconnect();g.disconnect();};
+  };
+  const noise=(f0,f1,dur,vol,q=1.4)=>{
+   const n=Math.max(64,Math.floor(c.sampleRate*dur)),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+   const src=c.createBufferSource(),flt=c.createBiquadFilter(),g=c.createGain();
+   src.buffer=buf;flt.type='bandpass';flt.Q.value=q;
+   flt.frequency.setValueAtTime(f0,now);flt.frequency.exponentialRampToValueAtTime(Math.max(60,f1),now+dur);
+   g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+   src.connect(flt);flt.connect(g);g.connect(dest);src.start(now);
+   src.onended=()=>{src.disconnect();flt.disconnect();g.disconnect();};
+  };
+  if(kind==='draw'){noise(1400,2900,.13,.09,2.2);tone('triangle',1050,1850,.11,.035);}
+  else if(kind==='sheathe'){noise(950,380,.10,.07,1.8);tone('triangle',520,240,.08,.03);}
+  else if(kind==='light'){noise(1150,310,.11,.11,1.3);}
+  else if(kind==='heavy'){noise(720,170,.19,.16,1.1);tone('sine',170,75,.14,.055);}
+  else if(kind==='hit'){tone('sine',210,68,.11,.13);noise(1500,450,.065,.11,1.2);}
+  else if(kind==='heavyHit'){tone('sine',155,48,.18,.18);noise(1200,280,.11,.15,1.0);tone('triangle',320,120,.09,.06);}
+  else if(kind==='block'){tone('triangle',820,520,.15,.08);tone('sine',1260,890,.14,.055);noise(2200,900,.06,.07,2.0);}
+  else if(kind==='parry'){tone('sine',1180,1120,.32,.09);tone('triangle',1770,1680,.28,.065);tone('sine',2360,2100,.22,.04,.015);noise(2600,1200,.07,.06,2.4);}
+  else if(kind==='hurt'){tone('sine',130,44,.17,.16);noise(420,140,.10,.09,1.0);}
+  else if(kind==='dodge'){noise(1450,420,.14,.09,1.5);}
+  else if(kind==='staminaLow'){tone('sine',240,185,.07,.045);tone('sine',200,155,.07,.035,.085);}
+ }
 	footstep( surface ) {
 
 		const [ bank, trim ] = STEP[ surface ] || STEP.sand;

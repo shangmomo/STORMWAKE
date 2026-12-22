@@ -487,11 +487,13 @@ export class Player {
 		const b=this.boat, inv=b.quaternion.clone();inv.invert();
 		const start=this.position.clone().sub(b.position).applyQuaternion(inv);
 		const finish=ladderLocal(ladder);
-		this.boardingClimb={start,finish,t:0,duration:1.8,descend:false,manual:true};
+		this.boardingClimb={start,finish,t:0,duration:1.8,descend:false,manual:true,originMode:this.mode,originPos:this.position.clone()};
 		this.velocity.set(0,0,0);return true;
 	}
 	advanceBoarding(dt){
 		const c=this.boardingClimb;if(!c)return;
+		// Drain pointer delta while climbing so finishing the climb never whips the camera.
+		this.input.consumeLook?.();
 		const axis=c.manual?(Number(this.input.down('KeyW'))-Number(this.input.down('KeyS')))*(c.descend?-1:1):1;
         c.t=Math.max(0,Math.min(1,c.t+axis*Math.min(dt,.05)/c.duration));
 		const l=c.finish,side=Math.sign(l.x||1);
@@ -514,7 +516,13 @@ export class Player {
 		this.camera.position.copy(this.position).add(new THREE.Vector3(0,c.t>.65?EYE:.65,0));
 		this.camera.quaternion.setFromEuler(_e.set(this.pitch,this.yaw,0));
 		this.prompt={key:'W / S',text:'W 上 / S 下，松键停在舷梯上'};
-        if(c.manual&&axis<0&&c.t<=0){this.boardingClimb=null;if(c.descend)this.boardBoatAt(c.start);else{this.mode='swim';this.velocity.set(0,0,0);}this._boardingCooldown=.65;return;}
+        if(c.manual&&axis<0&&c.t<=0){
+            this.boardingClimb=null;
+            if(c.descend)this.boardBoatAt(c.start);
+            else if(c.originMode==='walk'&&c.originPos){this.position.copy(c.originPos);this.mode='walk';this.velocity.set(0,0,0);}
+            else{this.mode='swim';this.velocity.set(0,0,0);}
+            this._boardingCooldown=.65;return;
+        }
 		if(c.t>=1){
 			this.boardingClimb=null;
 			if(c.descend){
@@ -773,7 +781,7 @@ export class Player {
             this.deckYaw += (Number(inp.down('KeyA'))-Number(inp.down('KeyD')))*Math.min(dt,.05)*.75;
             this.pitch += (Number(inp.down('KeyW'))-Number(inp.down('KeyS')))*Math.min(dt,.05)*.55;
         }
-		if ( this.voyageM1 && inp.consume('KeyV','voyage') && !this.stationId ) {
+		if ( this.voyageM1 && inp.consume('KeyV','voyage') && ( !this.stationId || this.stationId === 'helm' ) ) {
 			this.deckViewMode=this.deckViewMode==='first'?'third':'first';
 		}
 		if ( this.stationId?.startsWith('cannon_') ) {
@@ -796,26 +804,45 @@ export class Player {
 			b.toWorld(eye,this.camera.position);
 			this.deckBase(_q);
 			this.camera.quaternion.copy(_q).multiply(_qa.setFromEuler(_e.set(this.pitch,this.deckYaw,0)));
-			this.prompt = {key:'E',text:`${this.voyageM1.stationName(this.stationId)} · E 离岗`};
+			if ( this.stationId === 'helm' && this.deckViewMode === 'third' ) {
+				const yaw = b.getYaw() + this.deckYaw;
+				const dist = heritage ? 17.5 : 9.2;
+				const lift = heritage ? 7.2 : 3.8;
+				const target = b.position.clone();
+				target.y += heritage ? 3.2 : 1.4;
+				this.camera.position.set(
+					b.position.x - Math.sin( yaw ) * dist,
+					Math.max( this.waterH + 1.1, b.position.y + lift - this.pitch * ( heritage ? 4.5 : 2.5 ) ),
+					b.position.z - Math.cos( yaw ) * dist
+				);
+				this.camera.lookAt( target );
+			}
+			this.prompt = {key:'E',text:this.stationId==='helm'?`${this.voyageM1.stationName(this.stationId)} · E 离岗 · V 切换${this.deckViewMode==='third'?'第一':'第三'}人称`:`${this.voyageM1.stationName(this.stationId)} · E 离岗`};
 			return;
 		}
         this.anchorViewAngle=undefined;
-		// C at the deck-side rope landing makes a guided, reversible descent.
-		// No free-fall or automatic teleport through the hull plating.
+		// Guided, reversible descent at the deck-side rope landing (short 0.22s hold prevents accidental drop).
 		if(heritage&&!inHold&&!this.stationId&&!this.shipClimb&&!this.mastClimb&&!this.aftLadderClimb){
+			let atLadder=false;
 			for(const ladder of BOARDING_LADDERS){
 				const inner=ladderLocal(ladder);
 				if(Math.hypot(this.deckPos.x-inner.x,this.deckPos.z-inner.z)>.98)continue;
-				this.prompt={key:'W / S',text:'面向船内对准绳梯，S 下船、W 上船'};
+				atLadder=true;
+				this.prompt={key:'W / S',text:'面向船内对准绳梯，按住 S 下船、W 上船'};
 				if(inp.down('KeyS')&&-ladder.side*Math.sin(this.deckYaw)>.82){
-					const outside=ladderLocal(ladder,{outside:true});
-					const start=this.deckPos.clone();
-					this.boardingClimb={descend:true,start,finish:inner,outside,
-						foot:{x:outside.x,y:Math.min(-.32,this.boat.position.y-.30),z:outside.z},t:0,duration:2.0,manual:true};
-					this.deckVel.set(0,0,0);return;
-				}
+					this._ladderHoldT=(this._ladderHoldT||0)+dt;
+					if(this._ladderHoldT>=.22){
+						this._ladderHoldT=0;
+						const outside=ladderLocal(ladder,{outside:true});
+						const start=this.deckPos.clone();
+						this.boardingClimb={descend:true,start,finish:inner,outside,
+							foot:{x:outside.x,y:Math.min(-.32,this.boat.position.y-.30),z:outside.z},t:0,duration:2.0,manual:true};
+						this.deckVel.set(0,0,0);return;
+					}
+				} else this._ladderHoldT=0;
 				break;
 			}
+			if(!atLadder)this._ladderHoldT=0;
 		}
         if(heritage&&this.lowerHold&&!this.shipClimb&&!this.stationId&&!this.mastClimb&&this.lowerHold.nearEntrance(this.deckPos)){
           const h=this.lowerHold.layout,dx=h.x-this.deckPos.x,dz=h.z-.32-this.deckPos.z;
@@ -891,7 +918,7 @@ export class Player {
 		if ( inp.down( 'KeyD' ) ) _wish.add( _right );
 		if ( inp.down( 'KeyA' ) ) _wish.sub( _right );
 		if ( _wish.lengthSq() > 0 ) _wish.normalize();
-		let speed = (inHold ? .93 : ( inp.down( 'ShiftLeft' ) ? 2.6 : 1.6 )) * (this.carryingChest ? Math.max(.3,.85/(1+(this.carriedMassKg||40)/75)) : 1);
+		let speed = (inHold ? .93 : ( ( inp.down( 'ShiftLeft' ) || inp.down( 'ShiftRight' ) ) ? 2.6 : 1.6 )) * (this.carryingChest ? Math.max(.3,.85/(1+(this.carriedMassKg||40)/75)) : 1);
 		if(this.adventure?.stance&&this.adventure.dodgeTimer>0&&!inHold&&!this.input.gameplayBlocked){_wish.copy(this.adventure.dodgeDir).applyQuaternion(b.quaternion.clone().invert());_wish.y=0;_wish.normalize();speed=4.4;}
         const k = 1 - Math.exp( - 12 * dt );
 		const v = this.deckVel;
@@ -1091,17 +1118,19 @@ export class Player {
 
 			}
 
-		} else if ( ! this.busy && !heritage && ( !this.voyageM1 || (inp.down('ShiftLeft') || inp.down('ShiftRight')) ) ) {
+		} else if ( ! this.busy && !heritage ) {
 
-			// M1 deliberately uses Shift+E for disembark: E alone belongs to
-			// station equipment, several pieces of which overlap the rail exit points.
-			// at the rail: step ashore where there is ground on that side, else jump into the sea
+			// M1 uses Shift+E for disembark over open water so E stays free for
+			// deck stations; when moored ashore with no station selected, E also steps ashore.
+			const shiftHeld = inp.down( 'ShiftLeft' ) || inp.down( 'ShiftRight' );
+			const stationSelected = !!( this.voyageM1 && this.voyageM1.selected );
 			const ep = this._ashore && this._ashore.ep;
-			const atRail = b.model.exitPoints.some( ( e ) => Math.hypot( p.x - e.x, p.z - e.z ) < 1.3 );
-			if ( ep && Math.hypot( p.x - ep.x, p.z - ep.z ) < 1.3 ) {
+			const atRail = b.model.exitPoints.some( ( e ) => Math.hypot( p.x - e.x, p.z - e.z ) < 1.55 );
+			if ( ep && Math.hypot( p.x - ep.x, p.z - ep.z ) < 1.65 ) {
 
-				this.prompt = { key: this.voyageM1 ? 'Shift+E' : 'E', text: 'Step ashore' };
-				if ( inp.consume( 'KeyE', this.voyageM1 ? 'voyage' : null ) ) {
+				const allowDirectE = !this.voyageM1 || !stationSelected;
+				this.prompt = { key: allowDirectE ? 'E / Shift+E' : 'Shift+E', text: '上岸到码头' };
+				if ( ( shiftHeld || allowDirectE ) && inp.consume( 'KeyE', this.voyageM1 ? ( shiftHeld ? 'voyage' : 'player' ) : null ) ) {
 
 					this.exitBoat( this._ashore );
 					return;
@@ -1110,8 +1139,10 @@ export class Player {
 
 			} else if ( atRail ) {
 
-				this.prompt = { key: this.voyageM1 ? 'Shift+E' : 'E', text: 'Jump overboard' };
-				if ( inp.consume( 'KeyE', this.voyageM1 ? 'voyage' : null ) ) {
+				if ( shiftHeld || !stationSelected ) {
+					this.prompt = { key: this.voyageM1 ? 'Shift+E' : 'E', text: '跳海游泳' };
+				}
+				if ( ( !this.voyageM1 || shiftHeld ) && inp.consume( 'KeyE', this.voyageM1 ? 'voyage' : null ) ) {
 
 					this.exitBoat( null, Math.sign( p.x ) || 1 );
 					return;
@@ -1166,7 +1197,7 @@ export class Player {
 		}
 
 		let throttle = 0;
-		if ( inp.down( 'KeyW' ) ) throttle = inp.down( 'ShiftLeft' ) ? 1 : 0.7;
+		if ( inp.down( 'KeyW' ) ) throttle = ( inp.down( 'ShiftLeft' ) || inp.down( 'ShiftRight' ) ) ? 1 : 0.7;
 		if ( inp.down( 'KeyS' ) ) throttle = - 0.6;
 		let steer = 0;
 		if ( inp.down( 'KeyA' ) ) steer += 1;

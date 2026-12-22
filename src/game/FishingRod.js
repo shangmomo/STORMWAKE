@@ -430,7 +430,8 @@ export class FishingRod {
 			const reach = this.castM * ( 0.35 + 0.65 * this.power );
 			const tx = cam.position.x + d.x / hl * reach - this.tip.x, tz = cam.position.z + d.z / hl * reach - this.tip.z;
 			const tl = Math.max( Math.hypot( tx, tz ), 1e-3 );
-			d.set( tx / tl * hl, Math.max( d.y, - 0.2 ) + 0.35, tz / tl * hl ).normalize();
+			const loft = this.lakeCast ? Math.min( Math.max( d.y, - 0.18 ) + 0.14, 0.24 ) : Math.max( d.y, - 0.2 ) + 0.35;
+			d.set( tx / tl * hl, loft, tz / tl * hl ).normalize();
 			this.bobber.copy( this.tip );
 			this.bobberVel.copy( d ).multiplyScalar( v0 );
 			this.setState( 'flying' );
@@ -466,7 +467,7 @@ export class FishingRod {
 
 			}
 
-			if(this.lakeCast){ground=this.terrain.heightAt(this.bobber.x,this.bobber.z);this.depth=lakeFishDepth(this.terrain,this.bobber.x,this.bobber.z);this.waterY=this.depth>0?DEEP_LAKE.surface:ground;if(strikeLineBlocked(this.colliders,previous,this.bobber,0)){this.bobber.copy(previous);this.bobberVel.set(0,0,0);this.setState('retrieving');if(this.onLand)this.onLand('ground');}}
+			if(this.lakeCast){ground=this.terrain.heightAt(this.bobber.x,this.bobber.z);this.depth=lakeFishDepth(this.terrain,this.bobber.x,this.bobber.z);this.waterY=this.depth>0?DEEP_LAKE.surface:ground;if(strikeLineBlocked(this.colliders,previous,this.bobber,0)){this.bobber.copy(previous);this.bobberVel.set(0,0,0);this.setState('retrieving');if(this.onLand)this.onLand('ceiling');}}
             const surf = Math.max( this.waterY, ground );
 			if ( this.state==='flying' && this.bobber.y <= surf ) {
 

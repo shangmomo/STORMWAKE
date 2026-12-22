@@ -447,9 +447,16 @@ export class SkyProClouds {
 		const base = ( import.meta.env && import.meta.env.BASE_URL ) || '/';
 		const get = async ( name ) => {
 
-			const r = await fetch( base + 'clouds/' + name );
-			if ( ! r.ok ) throw new Error( `clouds: ${ name } HTTP ${ r.status }` );
-			return r;
+			const ctrl = new AbortController(), timer = setTimeout( () => ctrl.abort(), 8000 );
+			try {
+
+				const r = await fetch( base + 'clouds/' + name, { signal: ctrl.signal } );
+				if ( ! r.ok ) throw new Error( `clouds: ${ name } HTTP ${ r.status }` );
+				const ct = r.headers?.get?.( 'content-type' ) || '';
+				if ( ct.includes( 'text/html' ) ) throw new Error( `clouds: ${ name } returned HTML` );
+				return r;
+
+			} finally { clearTimeout( timer ); }
 
 		};
 

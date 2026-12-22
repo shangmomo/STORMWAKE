@@ -45,7 +45,15 @@ export class AntiAlias {
 		const base = ( import.meta.env && import.meta.env.BASE_URL ) || '/';
 		const tex = async ( name, label ) => {
 
-			const bytes = new Uint8Array( await ( await fetch( base + 'textures/smaa/' + name ) ).arrayBuffer() );
+			const ctrl = new AbortController(), timer = setTimeout( () => ctrl.abort(), 12000 );
+			let bytes;
+			try {
+
+				const r = await fetch( base + 'textures/smaa/' + name, { signal: ctrl.signal } );
+				if ( ! r.ok ) throw new Error( `SMAA: ${ name } HTTP ${ r.status }` );
+				bytes = new Uint8Array( await r.arrayBuffer() );
+
+			} finally { clearTimeout( timer ); }
 			const img = await decodeImage( bytes, 'image/png' );
 			return new Texture( { label, width: img.width, height: img.height, format: 'rgba8unorm', data: img.data } );
 
