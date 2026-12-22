@@ -14,7 +14,7 @@ export class LifeUI {
 		this.app = app; this.state = state; this.decor = decor; this.isOpen = false; this.kind = ''; this.selected = null; this.movingId = null; this.slotIndex = 0; this.rotation = 0; this.message = '';
 		this.root = document.createElement( 'div' ); this.root.className = 'il-overlay'; this.root.hidden = true;
 		this.root.addEventListener( 'click', e => this._click( e ) ); document.body.append( this.root );
-		this._key = e => { if ( this.isOpen && e.code === 'Escape' ) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); } };
+		this._key = e => { if ( this.isOpen && ( e.code === 'Escape' || ( e.code === 'KeyB' && this.kind === 'inventory' ) ) ) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); } };
 		window.addEventListener( 'keydown', this._key, true );
 	}
 	t( zh, en ) { return getLocale() === 'en' ? en : zh; }

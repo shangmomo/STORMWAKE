@@ -3198,6 +3198,7 @@ export class UI {
 		const el = this.startEl;
 		this._start = true;
 		this.root.classList.add( 'is-starting' );
+		document.body.classList.add( 'sw-starting' );
 		el.hidden = false;
 		void el.offsetWidth;
 		el.classList.add( 'is-on' );
@@ -3219,6 +3220,7 @@ export class UI {
 				this._start = false;
 				this._startPromise = null;
 				this.root.classList.remove( 'is-starting' );
+				document.body.classList.remove( 'sw-starting' );
 				el.classList.remove( 'is-on' );
 				const a = document.activeElement;
 				if ( a && el.contains( a ) ) a.blur();

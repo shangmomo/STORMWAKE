@@ -14,7 +14,7 @@ const ZH = new Map( Object.entries( {
 	'Marta at the boathouse sells upgrades: stronger line, a faster reel, a bigger hold, more fuel and a fish finder.': '船屋的玛塔出售装备升级：更结实的鱼线、更快的渔轮、更大的鱼舱、燃油和探鱼器。',
 	'at the boat to board, at the wheel to take the helm, and again to step away and walk the deck.': '靠近小船按 E 登船；在舵轮处按 E 驾驶，再按一次可离开舵轮、在甲板上走动。',
 	' for your cooler and the fish log. Deck lights from Marta let you fish after dark.': ' 打开鱼舱和图鉴。向玛塔购买甲板灯后，夜晚也能继续钓鱼。',
-	'Click to explore': '踏上小岛', 'Move': '移动', 'Look': '观察', 'Interact': '互动', 'Settings': '设置', 'All controls': '查看操作',
+	'Click to explore': '踏上小岛', 'Click to begin': '点击开始航行', '踏上航程 · Click to begin': '踏上航程 · 点击开始', 'Full HUD': '完整 HUD', 'Minimal HUD': '精简 HUD', 'Recover capsized boat': '翻船自救 / 扶正小船', 'Reset water reflections': '重置水面倒影', 'Photo mode (Shift+P)': '拍照模式（Shift+P）', 'Press R for the rod. Hold the left mouse button to wind up, release to cast: the longer you hold, the farther it goes.': '按 R 拿出鱼竿。按住鼠标左键蓄力，松开发竿；蓄力越久，抛得越远。', 'Move': '移动', 'Look': '观察', 'Interact': '互动', 'Settings': '设置', 'All controls': '查看操作',
 	'Controls': '操作指南', 'Settings sections': '设置分类', 'Click the view to capture the mouse. Esc releases it.': '点击游戏画面即可控制视角；按 Esc 释放鼠标。', 'Close': '关闭', 'Close (I)': '关闭（I）', 'Close (F1)': '关闭（F1）',
 	'Move': '移动', 'Look around': '环顾四周', 'Click to capture': '点击锁定视角', 'Sprint, boat boost': '奔跑／船只加速', 'Jump, swim up': '跳跃／上浮', 'Crouch, dive': '蹲下／下潜',
 	'Interact': '互动', 'Board, helm, step ashore, trade': '登船、驾驶、上岸、交易', 'Boat camera': '船只视角', '1st / 3rd person': '第一／第三人称', 'Fishing rod': '鱼竿', 'Take out / put away': '拿出／收起',
@@ -124,8 +124,10 @@ function translate( source ) {
 	if ( ( m = source.match( /^(\d+) fish · ([\d.]+) of ([\d.]+) kg · worth \$([\d,]+)$/ ) ) ) return `${ m[ 1 ] } 条鱼 · ${ m[ 2 ] } / ${ m[ 3 ] } 千克 · 价值 $${ m[ 4 ] }`;
 	if ( ( m = source.match( /^(.+): (\d+) caught, best ([\d.]+) kg · (\d+) cm$/ ) ) ) return `${ ZH.get( m[ 1 ] ) || m[ 1 ]}：已钓获 ${ m[ 2 ] } 条，最大 ${ m[ 3 ] } 千克 · ${ m[ 4 ] } 厘米`;
 	if ( ( m = source.match( /^(.+) · ([\d.]+) kg · \$([\d,]+)$/ ) ) ) return `${ ZH.get( m[ 1 ] ) || m[ 1 ]} · ${ m[ 2 ] } 千克 · $${ m[ 3 ] }`;
+	if ( /^Something went wrong: (.+)$/.test( source ) ) return `发生错误：${ source.slice( 22 ) }`;
+	if ( /\b(?:TypeError|ReferenceError|RangeError|SyntaxError|Error):/.test( source ) ) return source;
 	let value = source;
-	for ( const [ from, to ] of ZH ) if ( from.length >= 4 && value.includes( from ) ) value = value.replaceAll( from, to );
+	for ( const [ from, to ] of ZH ) if ( from.length >= 14 && value.includes( from ) ) value = value.replaceAll( from, to );
 	if ( ( m = value.match( /^(.+) · (\d+(?:\.\d+)?) kg · \$([\d,]+)$/ ) ) ) return `${ translate( m[ 1 ] )} · ${ m[ 2 ] } 千克 · $${ m[ 3 ] }`;
 	if ( ( m = value.match( /^(\d+) caught, best ([\d.]+) kg · (\d+) cm$/ ) ) ) return `已钓获 ${ m[ 1 ] } 条，最大 ${ m[ 2 ] } 千克 · ${ m[ 3 ] } 厘米`;
 	if ( ( m = value.match( /^Something went wrong: (.+)$/ ) ) ) return `发生错误：${ m[ 1 ] }`;

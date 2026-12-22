@@ -161,7 +161,13 @@ export class Game {
 
 		}
 
-		// V31: drawn land weapon owns LMB; avoid casting with an equipped rod.
+		// V31: drawn land weapon owns LMB; pressing R while in land stance cleanly sheathes it to fish.
+		if ( this.canFish && app.landAdventure?.stance && ! app.landAdventure.pendingStrike && ! this.fight && inp.hit( 'KeyR' ) ) {
+
+			app.landAdventure._toggleStance();
+
+		}
+
 		const can = this.canFish && ! app.landAdventure?.stance && !p.stationId && !p.foreignShip && !p.boardingClimb && !p.mastClimb && !app.voyageM1?.heldAmmo &&
             ( !app.voyageM1 || (app.voyageM1.equipment.active === 'hands' && !app.voyageM1.cargo.heldBy.has(app.voyageM1.actorId)) );
 		if ( can && ! this.fight && inp.consume( 'KeyR', 'fishing' ) ) {

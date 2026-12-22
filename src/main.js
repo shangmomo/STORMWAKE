@@ -98,7 +98,7 @@ app.init( bootProgress ).then( async () => {
 } ).catch( ( e ) => {
 
 	clearTimeout(bootWatchdog);
-    console.error( e );
+    console.error( e, e?.stack );
 	ui.setLoadingError( 'Something went wrong: ' + e.message );
 
 } );

@@ -9,11 +9,11 @@
 .sw-v39-hud [data-v40-rescue]:focus-visible{outline:3px solid #fff4b3;outline-offset:2px}
 
 /* Shipboard instruments show authoritative gameplay state, not decorative values. */
-.sw-v41-instruments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0 6px}
+.sw-v41-instruments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px 0 6px}
 .sw-v41-instruments[hidden]{display:none}
-.sw-v41-instruments>div{min-width:0;padding:6px 7px;border:1px solid #91c4b544;background:rgba(0,0,0,.20);border-radius:6px}
+.sw-v41-instruments>div{min-width:0;padding:6px 7px;border:1px solid #91c4b544;background:rgba(0,0,0,.20);border-radius:6px;overflow:hidden}
 .sw-v41-instruments small{display:block;color:#9bd3c5;font-size:10px;line-height:1.2}
-.sw-v41-instruments strong{display:block;color:#fff3cd;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
+.sw-v41-instruments strong{display:block;color:#fff3cd;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 @media(max-width:860px){.sw-v41-instruments{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* V42: compact real equipment state and voyage bearing, hidden only by the existing HUD. */
@@ -51,7 +51,7 @@
 .sw-v39-hud:not(.is-expanded)[data-station^="cannon"] .sw-v41-instruments>div:has([data-v41-starboard]),
 .sw-v39-hud:not(.is-expanded)[data-station="helm"] .sw-v41-instruments>div:has([data-v41-rudder]){display:block}
 .sw-v61-details{pointer-events:auto;margin:7px 0 0 7px;border:1px solid #88afa655;border-radius:7px;padding:5px 8px;background:#152e34;color:#bdd9d2;font:600 11px system-ui;cursor:pointer}
-.sw-v39-prompt{position:fixed;left:50%;bottom:106px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(540px,calc(100vw - 36px));padding:10px 16px;border:1px solid #a2d6c958;border-radius:8px;background:rgba(5,24,30,.91);text-align:center;color:#fff0c9;font-size:13px;line-height:1.5;white-space:normal;max-height:100px;box-shadow:0 4px 18px #0005}
+.sw-v39-prompt{position:fixed;left:50%;bottom:126px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(540px,calc(100vw - 36px));padding:10px 16px;border:1px solid #a2d6c958;border-radius:8px;background:rgba(5,24,30,.91);text-align:center;color:#fff0c9;font-size:13px;line-height:1.5;white-space:normal;max-height:100px;box-shadow:0 4px 18px #0005}
 .sw-v39-message:empty,.sw-v42-camera:empty{display:none}
 .sw-v39-hud.is-expanded{max-height:calc(100vh - 230px);overflow-y:auto}
 @media(max-height:720px){.sw-v39-hud{top:112px}.sw-v39-heading{font-size:11px}.sw-v39-prompt{bottom:82px}}

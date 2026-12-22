@@ -16,3 +16,4 @@ body[data-sw-hud=pure] :is(.hl-toast,.land-v31-message,.tw-toast){display:none!i
 
 body[data-sw-hud=compact] .abyss-shortcuts{display:none!important}
 body[data-sw-hud=compact] .abyss-raid-hud header small{display:none!important}
+body.sw-starting :is(.sw-hud-switch,.sw-v39-hud,.land-v31-hud,.crew-launch,.il-launch,.hunt-launch,.hunt-weapon-hud,.gm-purse,.gm-map,.ocean-chart-launch,.fleet-launch,.ic-open,.marine-banner,.boat-recovery){display:none!important}
