@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { createGuideMiddleware } from 'file:///d:/3D%E5%BC%80%E5%8F%91/repo/server/guideProxy.js';
+import { remuxFaststartMp4 } from 'file:///d:/3D%E5%BC%80%E5%8F%91/repo/server/remuxFaststartMp4.mjs';
 
 const REPO = 'd:/3D开发/repo';
 const OUT_DIR = 'd:/3D开发';
@@ -219,6 +220,9 @@ async function handleRequest(req, res) {
 				try {
 					const full = Buffer.concat(chunks);
 					fs.writeFileSync(dest, full);
+					if (ext === 'mp4') {
+						try { remuxFaststartMp4(dest, dest); } catch (re) { console.warn('Remux warning:', re); }
+					}
 					console.log('SAVED_DEMO_VIDEO', dest, full.length);
 					res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
 					res.end(JSON.stringify({ ok: true, path: dest, bytes: full.length }));
@@ -245,15 +249,44 @@ async function handleRequest(req, res) {
 			return;
 		}
 
-		// Serve recorded video or dubbing studio from OUT_DIR if requested
+		// Serve recorded video or dubbing studio from OUT_DIR with full HTTP 206 Range seeking support!
 		if (pathname.startsWith('/out/')) {
 			const outRel = pathname.slice(5);
 			const outFile = path.resolve(OUT_DIR, outRel);
 			if (outFile.startsWith(path.resolve(OUT_DIR)) && fs.existsSync(outFile) && fs.statSync(outFile).isFile()) {
 				const ext = path.extname(outFile).toLowerCase();
 				const stat = fs.statSync(outFile);
-				res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': stat.size, 'Cache-Control': 'no-store' });
-				fs.createReadStream(outFile).pipe(res);
+				const mime = MIME[ext] || 'application/octet-stream';
+				const range = req.headers.range;
+				if (range) {
+					const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+					if (m) {
+						const start = m[1] ? parseInt(m[1], 10) : 0;
+						const end = m[2] ? Math.min(stat.size - 1, parseInt(m[2], 10)) : stat.size - 1;
+						if (start <= end && start < stat.size) {
+							res.writeHead(206, {
+								'Content-Type': mime,
+								'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+								'Accept-Ranges': 'bytes',
+								'Content-Length': end - start + 1,
+								'Cache-Control': 'no-store',
+							});
+							const rs = fs.createReadStream(outFile, { start, end });
+							req.on('close', () => rs.destroy());
+							rs.pipe(res);
+							return;
+						}
+					}
+				}
+				res.writeHead(200, {
+					'Content-Type': mime,
+					'Accept-Ranges': 'bytes',
+					'Content-Length': stat.size,
+					'Cache-Control': 'no-store',
+				});
+				const rs = fs.createReadStream(outFile);
+				req.on('close', () => rs.destroy());
+				rs.pipe(res);
 				return;
 			}
 		}
