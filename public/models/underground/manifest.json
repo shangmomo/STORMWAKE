@@ -1,13 +1,12 @@
 {
-  "schema": 1,
-  "description": "STORMWAKE underground monster CC0 open-source rigged GLB assets",
+  "schema": 2,
+  "description": "STORMWAKE V87 open-source CC0 rigged monster, boss, weapon, and dungeon 3D GLB manifest",
   "actors": {
     "spider": {
       "file": "spider.glb",
       "collection": "underground",
       "license": "CC0",
       "attribution": "Quaternius, Easy Enemies Pack (Spider.glb), https://quaternius.com",
-      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/easy_enemies_pack/Spider.glb",
       "roles": ["织影蜘蛛", "织影蛛后"],
       "clips": [
         "SpiderArmature|Spider_Attack",
@@ -21,9 +20,8 @@
       "file": "scorpion.glb",
       "collection": "underground",
       "license": "CC0",
-      "attribution": "Quaternius, Platformer Game Pack (Crab.glb, crystal-tinted cave arthropod), https://quaternius.com",
-      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/platformer_game_pack/Crab.glb",
-      "roles": ["晶甲毒蝎", "晶甲蝎王"],
+      "attribution": "Quaternius, Platformer Game Pack (Crab.glb, crystal/tidal carapace), https://quaternius.com",
+      "roles": ["晶甲毒蝎", "晶甲蝎王", "潮蚀寄居兽"],
       "clips": [
         "MonsterArmature|Bite_Front",
         "MonsterArmature|Bite_InPlace",
@@ -34,30 +32,27 @@
         "MonsterArmature|Walk"
       ]
     },
+    "sentinel": {
+      "file": "quaternius_characters_skeleton.glb",
+      "collection": "stormwake_v47",
+      "license": "CC0",
+      "attribution": "Quaternius, Pirate Kit (Skeleton + Spear/Dagger), https://quaternius.com",
+      "roles": ["失落石卫"],
+      "clips": ["Death", "Duck", "HitReact", "Idle", "Jump", "Punch", "Run", "Sword", "Walk"]
+    },
     "golem": {
       "file": "warden.glb",
       "collection": "land",
       "license": "CC0",
-      "attribution": "Quaternius, Ultimate Monsters (shared bundled warden.glb, obsidian-amethyst tinted), https://quaternius.com/packs/ultimatemonsters.html",
-      "roles": ["失落石卫", "深渊岩王"],
-      "clips": [
-        "Death",
-        "Duck",
-        "HitReact",
-        "Idle",
-        "Jump",
-        "Punch",
-        "Run",
-        "Walk",
-        "Weapon"
-      ]
+      "attribution": "Quaternius, Ultimate Monsters (obsidian-amethyst runic titan), https://quaternius.com/packs/ultimatemonsters.html",
+      "roles": ["深渊岩王"],
+      "clips": ["Death", "Duck", "HitReact", "Idle", "Jump", "Punch", "Run", "Walk", "Weapon"]
     },
     "serpent": {
       "file": "serpent.glb",
       "collection": "underground",
       "license": "CC0",
       "attribution": "Quaternius, Easy Enemies Pack (Snake_angry.glb), https://quaternius.com",
-      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/easy_enemies_pack/Snake_angry.glb",
       "roles": ["晶岩巨蛇"],
       "clips": [
         "SnakeArmature|Snake_Attack",
@@ -70,15 +65,42 @@
       "file": "lurker.glb",
       "collection": "underground",
       "license": "CC0",
-      "attribution": "Quaternius, Easy Enemies Pack (Frog.glb, cave-moss tinted), https://quaternius.com",
-      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/easy_enemies_pack/Frog.glb",
+      "attribution": "Quaternius, Dinosaurs Pack (Velociraptor.glb, abyssal cave stalker), https://quaternius.com",
       "roles": ["岩湖潜伏者"],
       "clips": [
-        "FrogArmature|Frog_Attack",
-        "FrogArmature|Frog_Death",
-        "FrogArmature|Frog_Idle",
-        "FrogArmature|Frog_Jump"
+        "Armature|Velociraptor_Attack",
+        "Armature|Velociraptor_Death",
+        "Armature|Velociraptor_Idle",
+        "Armature|Velociraptor_Jump",
+        "Armature|Velociraptor_Run",
+        "Armature|Velociraptor_Walk"
       ]
+    },
+    "corsair": {
+      "file": "quaternius_characters_captain_barbarossa.glb",
+      "collection": "stormwake_v47",
+      "license": "CC0",
+      "attribution": "Quaternius, Pirate Kit (Captain Barbarossa + Parrot + Cutlass), https://quaternius.com",
+      "roles": ["荒潮船长 · 巴尔博萨"],
+      "clips": ["Death", "Duck", "HitReact", "Idle", "Jump", "Punch", "Run", "Sword", "Walk"]
+    },
+    "skeleton": {
+      "file": "quaternius_characters_skeleton.glb",
+      "collection": "stormwake_v47",
+      "license": "CC0",
+      "attribution": "Quaternius, Pirate Kit (Cursed Skeleton Raider + Cutlass/Dagger), https://quaternius.com",
+      "roles": ["潮蚀骸骨水手"],
+      "clips": ["Death", "Duck", "HitReact", "Idle", "Jump", "Punch", "Run", "Sword", "Walk"]
     }
+  },
+  "props": {
+    "arch": { "file": "arch.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "column": { "file": "column.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "column_broken": { "file": "column_broken.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "chest_gold": { "file": "chest_gold.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "candelabrum": { "file": "candelabrum.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "potion": { "file": "potion.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "bones": { "file": "bones.glb", "license": "CC0", "attribution": "Quaternius Modular Dungeon Pack" },
+    "spear": { "file": "spear.glb", "license": "CC0", "attribution": "Quaternius Medieval Weapons Pack" }
   }
 }

@@ -238,7 +238,7 @@ export function createCorruptionMote() {
 	return group;
 }
 
-const creatureColors = { crab: 0x314f55, hound: 0x344252, wraith: 0x576a7e, warden: 0x55676d, corsair: 0x364655 };
+const creatureColors = { crab: 0x314f55, hound: 0x344252, wraith: 0x576a7e, warden: 0x55676d, corsair: 0x364655, skeleton: 0x45585e };
 export function createLandCreature( type ) {
 	const group = new Group(); group.name = `V31 ${type}`;
 	const body = new Group(); group.add( body );

@@ -146,9 +146,11 @@ test( 'Stage 2-3: Space closes catch card; finished victory airlock unlocks even
 } );
 
 test( 'Underground CC0 GLB models parse cleanly with single skin and mapped actions', async () => {
+	delete globalThis.document;
+	delete globalThis.window;
 	const dir = path.resolve( 'public/models/underground' );
 	const manifest = JSON.parse( fs.readFileSync( path.join( dir, 'manifest.json' ), 'utf8' ) );
-	assert.deepEqual( Object.keys( manifest.actors ).sort(), [ 'golem', 'lurker', 'scorpion', 'serpent', 'spider' ] );
+	assert.deepEqual( Object.keys( manifest.actors ).sort(), [ 'corsair', 'golem', 'lurker', 'scorpion', 'sentinel', 'serpent', 'skeleton', 'spider' ] );
 	for ( const [ kind, entry ] of Object.entries( manifest.actors ) ) {
 		assert.equal( entry.license, 'CC0', `${ kind } must be CC0` );
 		assert.ok( UNDERGROUND_SPECS[ kind ], `${ kind } spec registered` );
@@ -166,6 +168,12 @@ test( 'Underground CC0 GLB models parse cleanly with single skin and mapped acti
 			const actions = assignUndergroundActions( entry.clips );
 			assert.ok( actions.idle && actions.attack && actions.death, `${ kind } missing expected actions` );
 		}
+	}
+	for ( const [ propKey, prop ] of Object.entries( manifest.props ) ) {
+		assert.equal( prop.license, 'CC0', `${ propKey } must be CC0` );
+		const buf = fs.readFileSync( path.join( dir, prop.file ) );
+		const gltf = parseGLB( buf.buffer.slice( buf.byteOffset, buf.byteOffset + buf.byteLength ) );
+		assert.ok( gltf.meshes.length >= 1, `${ prop.file } must contain meshes` );
 	}
 	assert.equal( await loadUndergroundActor( 'spider' ), null, 'headless Node returns null cleanly' );
 	const played = [];

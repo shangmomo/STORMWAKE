@@ -141,7 +141,6 @@ export class App {
 			// Start downloading cloud noise in parallel while CPU island terrain/village build.
 			this.clouds = qs.has( 'oldClouds' ) ? new Clouds( renderer, this.atmosphere ) : new SkyProClouds( renderer, this.atmosphere );
 			if ( this.clouds.ready ) cloudsReady = this.clouds.ready;
-			this.sky.clouds = this.clouds;
 
 		}
 
@@ -151,8 +150,6 @@ export class App {
 		// Shadows come from the opaque and the late (transparent-pass) layers.
 		this.csm = this.shadows = new SunShadows( { size: 2048, splits: [ 10, 60, 400 ], lightMargin: 200, normalBias: [ 0.015, 0.06, 0.3 ], bias: 0.00002 } );
 		this.shadows.layerMask = ( 1 << LAYERS.OPAQUE ) | ( 1 << LAYERS.TRANSPARENT );
-
-		this.environment = new Environment( renderer, scene, this.sky );
 
 		// ---------------------------------------------------------------- island
 		await progress( 0.06, 'Shaping the island…' );
@@ -209,11 +206,12 @@ export class App {
 
 				console.warn( '[STORMWAKE] SkyProClouds unavailable, falling back to procedural Clouds:', e?.message || e );
 				this.clouds = new Clouds( renderer, this.atmosphere );
-				this.sky.clouds = this.clouds;
 
 			}
 
 		}
+		if ( this.clouds ) this.sky.clouds = this.clouds;
+		this.environment = new Environment( renderer, scene, this.sky );
 		await progress( 0.3, 'Simulating the ocean…' );
 		this.fft = new OceanFFT( renderer );
 		if ( this.reef.setOcean ) this.reef.setOcean( this.fft ); // coral / sea fan sway follows the simulated swell

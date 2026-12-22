@@ -26,7 +26,8 @@ export const LAND_SPECIES = Object.freeze( {
 	hound: { name: '夜影猎犬', hp: 52, speed: 3.6, sight: 24, reach: 1.9, windup: .48, recovery: .72, damage: 10, reward: 11 },
 	wraith: { name: '失落水手', hp: 92, speed: 2.3, sight: 22, reach: 2.5, windup: .95, recovery: 1.05, damage: 16, reward: 17 },
 	warden: { name: '灯塔守望者', hp: 520, speed: 2.75, sight: 36, reach: 3.65, windup: 1.26, recovery: 1.05, damage: 22, reward: 250 },
-	corsair: { name: '荒潮掠影 · 凯洛', hp: CORSAIR.hp, speed: CORSAIR.speed, sight: 26, reach: CORSAIR.reach, windup: .72, recovery: .8, damage: 17, reward: 180 },
+	corsair: { name: '荒潮船长 · 巴尔博萨', hp: CORSAIR.hp, speed: CORSAIR.speed, sight: 26, reach: CORSAIR.reach, windup: .72, recovery: .8, damage: 17, reward: 180 },
+	skeleton: { name: '潮蚀骸骨水手', hp: 115, speed: 3.1, sight: 24, reach: 2.35, windup: .68, recovery: .88, damage: 15, reward: 24 },
 } );
 
 export function restoreLandSave( raw ) {

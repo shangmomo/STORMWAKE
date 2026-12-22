@@ -3,7 +3,7 @@ import {UndergroundAdventureV85} from './UndergroundAdventureV85.js';
 import {LAKE_LOOKOUT} from './UndergroundHallV84.js';
 import {bossGuide,landObserver,landDistance,corsairAvailable} from './LandEncounterGuideV832.js';
 import {LURKER,lurkerEnabled,createLurkerModel,poseLurker,lurkerFacing} from './LurkerV83.js';
-import {loadUndergroundActor} from './UndergroundRigsV86.js';
+import {loadUndergroundActor,loadDungeonProp,syncRigAttachments} from './UndergroundRigsV86.js';
 import {LandRewardOutbox} from './LandRewardOutboxV79.js';
 import {ExpeditionServicesV77} from './ExpeditionServicesV77.js';
 import {forgedDamage} from '../game/LandForge.js';
@@ -19,7 +19,7 @@ import {corsairAttackFacing} from "./LandCorsairBrain.js";
 import {buildExpeditionCave,buildHarborRoom} from './ExpeditionSites.js';
 import {EXPEDITION_ROUTES,CAVE,caveProfile,DEEP_SURVEY} from './ExpeditionTerrain.js';
 import {canPersonal,personalSelection,controlContext} from '../core/ControlPolicy.js';
-import {PERSONAL_WEAPONS,personalStrike,createPersonalWeapon,updateHeldWeapon} from './PersonalWeapons.js';
+import {PERSONAL_WEAPONS,personalStrike,createPersonalWeapon,updateHeldWeapon,upgradeWeaponArt} from './PersonalWeapons.js';
 import { Vector3, Color } from '../engine/index.js';
 import { WORLD } from '../world/WorldLayout.js';
 import { LAND_SAVE_KEY, LAND_SITES, LAND_SPECIES, landPhase, restoreLandSave,
@@ -138,7 +138,7 @@ export class LandAdventure {
 		} );
 		this.attackArc = createSlashArc(); scene.add( this.attackArc );
 		this.combatFX = new LandCombatFX( scene );
-		this.tideBlade = createTideBlade(); this.tideBlade.visible = false; scene.add( this.tideBlade );
+		this.tideBlade = createTideBlade(); this.tideBlade.visible = false; upgradeWeaponArt( this.tideBlade, 'cutlass' ); scene.add( this.tideBlade );
         this.weaponViews={cutlass:this.tideBlade,polearm:createPersonalWeapon('polearm'),rod:createPersonalWeapon('rod')};scene.add(this.weaponViews.polearm,this.weaponViews.rod);this.heldWeapons=Object.fromEntries(Object.keys(PERSONAL_WEAPONS).map(id=>[id,createPersonalWeapon(id)]));
 		this.motes = [];
 		for ( let i = 0; i < 8; i ++ ) {
@@ -157,8 +157,11 @@ export class LandAdventure {
 		this._addEnemy( 'forest-crab', 'crab', -28, -159 );
 		this._addEnemy( 'forest-hound', 'hound', -65, -192 );
 		this._addEnemy( 'marsh-wraith', 'wraith', -104, -223 );
+		this._addEnemy( 'ruin-skeleton-a', 'skeleton', -76, -214 );
+		this._addEnemy( 'ruin-skeleton-b', 'skeleton', -122, -244 );
 		this._addEnemy( 'lighthouse-warden', 'warden', -143, -275, { persistent: true } );
 		this.expeditionCave=buildExpeditionCave(scene,terrain,app.colliders);
+		this._installCorsairCamp();
         this.lurker=this._addEnemy('v83-lurker','lurker',LURKER.x,LURKER.z,{persistent:true});
         this.deepSurvey=makeRegionWaypoint(DEEP_SURVEY,terrain);this.deepSurvey.name='V78 deep survey marker';scene.add(this.deepSurvey);
         const dp=this.deepSurvey.position;app.colliders.addCylinder(dp.x,dp.z,1.30,dp.y,dp.y+.23,{tag:'v78:deep-survey',walkable:true});app.colliders.addCylinder(dp.x,dp.z,.74,dp.y+.23,dp.y+.65,{tag:'v78:deep-survey'});app.colliders.addBox(new Vector3(dp.x,dp.y+1.95,dp.z),new Vector3(.10,1.6,.10),0,{tag:'v78:deep-survey'});
@@ -199,6 +202,7 @@ export class LandAdventure {
 			for(const z of [-451,-470,-489,-521])for(const side of [-1,1]){const x=CAVE.x+side*8;app.localLights.add({position:new Vector3(x,terrain.heightAt(CAVE.x,z)+2.8,z),color:new Color(0xffae62),intensity:3.7,range:18,kind:"lantern",flicker:.12});}
 			for(const z of [-545,-565,-584,-595,-606,-623]){const cp=caveProfile(z);for(const sign of [-1,1]){const x=cp.x+sign*cp.width*.65;app.localLights.add({position:new Vector3(x,terrain.heightAt(x,z)+2.8,z),color:new Color(0xffb273),intensity:4,range:15,kind:'lantern',flicker:.08});}}
             for(const [x,z] of [[365,-549],[351,-538],[338,-550],[351,-564]])app.localLights.add({position:new Vector3(x,terrain.heightAt(x,z)+3.2,z),color:new Color(0x83dfc8),intensity:3.5,range:17,kind:'lantern',flicker:.035});
+            for(const [x,z,col,inten] of [[337.2,-613.2,0xffba75,5.6],[339.6,-616.5,0x6ef0d8,5.2],[335.0,-615.8,0xffae66,4.8],[CAVE.x-7.8,-457,0xffb469,5.0],[CAVE.x+7.8,-457,0xffb469,5.0]])app.localLights.add({position:new Vector3(x,terrain.heightAt(x,z)+2.9,z),color:new Color(col),intensity:inten,range:18,kind:'lantern',flicker:.05});
             this.lighthouseLight = app.localLights.add( { position: new Vector3( tower.x, this.tower.group.position.y + this.tower.beaconHeight, tower.z ),
 				color: new Color( 0x56decf ), intensity: 6.4, range: 35, kind: 'beacon', flicker: .14 } );
 		}
@@ -237,14 +241,20 @@ export class LandAdventure {
 		this.enemies.push( enemy );
 		if(type==='lurker'){enemy.bodyCollider=this.app.colliders.addCylinder(x,z,LURKER.radius,model.group.position.y,model.group.position.y+LURKER.height,{tag:'v83:lurker',solid:false});}
 		if ( typeof document !== 'undefined' ) {
-          enemy.assetAttempts=0;enemy.retryAsset=()=>{enemy.assetAttempts++;enemy.assetState='loading';return (type==='bear'?loadBearActor():type==='lurker'?loadUndergroundActor('lurker',{targetHeight:LURKER.height,targetRadius:LURKER.radius,boss:true}):loadLandRig(type)).then( actor => {
+          const ugSpec = {
+            lurker: { targetHeight: 1.85, targetRadius: LURKER.radius, boss: true },
+            corsair: { targetHeight: 1.98, targetRadius: .95, boss: true },
+            crab: { targetHeight: 1.15, targetRadius: .75, boss: false },
+            skeleton: { targetHeight: 1.78, targetRadius: .65, boss: false },
+          }[ type ];
+          enemy.assetAttempts=0;enemy.retryAsset=()=>{enemy.assetAttempts++;enemy.assetState='loading';return (type==='bear'?loadBearActor():ugSpec?loadUndergroundActor(type,ugSpec):loadLandRig(type)).then( actor => {
 			if(enemy.dead)return;if(!actor)throw Error('No actor returned');
 			// Keep the procedural silhouette until the fully loaded animated body
 			// and ground-contact correction are ready (no invisible boss on load).
 			model.group.add( actor.rig.group );
 			enemy.actor = actor;
 			if(type==='bear'){enemy.bodyCollider=this.app.colliders.addCylinder(x,z,.82,model.group.position.y,model.group.position.y+2.1,{tag:'v73:bear-body',solid:false});}
-            if(type!=='bear'&&type!=='lurker'){enemy.footPlant = new LandFootPlant(actor.rig,{clearance:.018});
+            if(type!=='bear'&&!ugSpec){enemy.footPlant = new LandFootPlant(actor.rig,{clearance:.018});
 			enemy.footPlant.update(0,{root:model.group.position});}
 			model.body.visible = false;
 			// Keep the original pirate GLB; omit legacy uncalibrated coat/hat/weapon props.
@@ -252,6 +262,50 @@ export class LandAdventure {
 		} ).catch(error=>{enemy.assetState='failed';enemy.assetRetryAt=this.time+8;console.warn('Land actor failed',type,error);});};enemy.retryAsset();
         }
 		return enemy;
+	}
+
+	_installCorsairCamp() {
+		const t = this.app.terrainData, scene = this.app.scene;
+		const cx = CORSAIR.arena.x, cz = CORSAIR.arena.z;
+		const chestPos = new Vector3( cx + 7.2, t.heightAt( cx + 7.2, cz - 3.5 ), cz - 3.5 );
+		const chestGroup = new Group();
+		chestGroup.position.copy( chestPos );
+		chestGroup.rotation.y = -Math.PI * .72;
+		scene.add( chestGroup );
+		this.corsairChest = { pos: chestPos, group: chestGroup, lid: null, opened: false };
+		if ( this.app.localLights ) {
+			this.app.localLights.add( { position: new Vector3( chestPos.x, chestPos.y + 1.4, chestPos.z ), color: new Color( 0xffca68 ), intensity: 4.2, range: 9, kind: 'lantern', flicker: .05 } );
+		}
+		if ( typeof document === 'undefined' ) return;
+		const v47 = ( import.meta.env?.BASE_URL || '/' ) + 'models/stormwake_v47/';
+		loadDungeonProp( 'chest_gold.glb' ).then( art => {
+			if ( !art ) return;
+			art.scale.setScalar( .88 );
+			art.position.y = .16;
+			chestGroup.add( art );
+			art.traverse?.( o => { if ( o.name === 'ChestTop' ) this.corsairChest.lid = o; } );
+		} ).catch( () => {} );
+		const campProps = [
+			[ 'quaternius_prop_cannon.glb', v47, CAVE.x - 5.4, -456, .22, 1.35 ],
+			[ 'quaternius_prop_cannon.glb', v47, CAVE.x + 5.4, -456, -.22, 1.35 ],
+			[ 'kenney_flag-pirate.glb', v47, CAVE.x - 6.2, -453, .3, 2.1 ],
+			[ 'kenney_flag-pirate.glb', v47, CAVE.x + 6.2, -453, -.3, 2.1 ],
+			[ 'quaternius_prop_anchor.glb', v47, cx - 8.6, cz + 5.5, .8, 1.45 ],
+			[ 'quaternius_prop_barrel.glb', v47, cx + 8.5, cz - 1.8, .2, 1.25 ],
+			[ 'quaternius_prop_barrel.glb', v47, cx + 9.3, cz - 2.7, 1.1, 1.2 ],
+			[ 'candelabrum.glb', undefined, cx - 6.8, cz - 4.2, .4, 1.0 ],
+			[ 'candelabrum.glb', undefined, cx + 6.4, cz - 4.8, -.4, 1.0 ],
+			[ 'bones.glb', undefined, cx - 8.2, cz - 2.2, .6, .9 ],
+		];
+		for ( const [ file, root, x, z, ry, sc ] of campProps ) {
+			loadDungeonProp( file, root ? { root } : {} ).then( art => {
+				if ( !art ) return;
+				art.position.set( x, t.heightAt( x, z ), z );
+				art.rotation.y = ry;
+				art.scale.setScalar( sc );
+				scene.add( art );
+			} ).catch( () => {} );
+		}
 	}
 
 	_createHUD() {
@@ -485,8 +539,9 @@ export class LandAdventure {
 		if ( e.type === 'corsair' ) {
 			this.progress.corsairDefeated=true;(this.eastQuest??={}).completed=true;this._saveEast();
 			this._save();
-			this._companion('他刚才竟然绕过了你的正面！趁收招的间隙才能安全反击。');
-            this._reward(180,'land:v37:corsair','荒潮掠影已击败！获得 180 金币，沉岩洞营地恢复安全。');
+			for ( const g of this.enemies ) if ( g.corsairGuard && !g.dead ) { g.dead = true; if ( g.bodyCollider ) g.bodyCollider.solid = false; g.model.group.visible = false; }
+			this._companion('荒潮船长倒下了！营地后方的秘宝金箱已经可以打开了！');
+            this._reward(180,'land:v37:corsair','荒潮船长·巴尔博萨已击败！获得 180 金币，营地秘宝金箱已解封！');
 			return;
 		}
 		if ( e.type === 'warden' ) {
@@ -526,6 +581,17 @@ export class LandAdventure {
         this.fossilSurvey?.register(director,player);
         this.expeditionCave?.lift?.register(director,player,this);
         this.undergroundV85?.register(director,player);
+        if(this.corsairChest&&dist(p,this.corsairChest.pos)<3.0&&Math.abs(p.y-this.corsairChest.pos.y)<2.0){
+          const unlocked=!!this.progress.corsairDefeated,receipt='land:v87:corsair-plunder',paid=!!this.app.game?.state?.rewardReceipts?.includes(receipt);
+          director.add({id:'v87:corsair-chest',position:this.corsairChest.pos,range:3.0,heightRange:2.0,priority:96,label:!unlocked?'🔒 荒潮船长秘宝箱 · 击败荒潮船长后开启':this.corsairChest.opened||paid?'荒潮船长秘宝箱 · 已开启':'✦ 荒潮船长秘宝箱 · E 开启夺取秘宝',perform:()=>{
+            if(!unlocked){this._message('秘宝箱被海盗铁锁封死，先击败洞内的荒潮船长·巴尔博萨！',4);return;}
+            if(this.stance)this.sheathe?.(true);
+            this.corsairChest.opened=true;if(this.corsairChest.lid)this.corsairChest.lid.rotation.z=1.02;
+            this.hp=100;this.stamina=100;
+            if(paid){this._message('秘宝箱已搜刮过，箱中朗姆补给为你恢复了满生命与体力。',4);return;}
+            this._reward(120,receipt,'✦ 开启荒潮船长秘宝箱！获得 120 金币，生命与体力已完全恢复！');
+          }},player);
+        }
         if(this.deepSurvey&&this.progress.corsairDefeated){const dp=this.deepSurvey.position;if(!strikeLineBlocked(this.app.colliders,{x:p.x,y:p.y+1.2,z:p.z},{x:dp.x,y:dp.y+1.2,z:dp.z},.85))director.add({id:'v78:deep-survey',position:dp,range:3.4,heightRange:1.8,priority:94,label:'深层岩心 · E 记录地下地层',perform:()=>{const wallet=this.app.game?.state,id='land:v78:deep-survey';if(wallet?.rewardReceipts?.includes(id))this._message('岩心已记录。从灯火引导的原路返回。',5);else this._reward(95,id,'地下岩心调查完成，获得95金币；沿灯火继续深入或返回洞口。');}},player);}
         const sample=this.expeditionCave?.sample;if(sample&&dist(p,sample)<3&&Math.abs(p.y-sample.y)<1.8&&!strikeLineBlocked(this.app.colliders,{x:p.x,y:p.y+1.35,z:p.z},{x:sample.x,y:sample.y+1.35,z:sample.z},.2)){director.add({id:'v80:mine-sample',position:sample,range:3,heightRange:1.8,priority:95,label:'废弃采掘站 · E 调查矿样',perform:()=>{const wallet=this.app.game?.state,id='land:v80:mine-sample';if(!this.progress.corsairDefeated||!wallet?.rewardReceipts?.includes('land:v78:deep-survey'))return this._message('先击败荒潮船长并调查深层岩心。',5);if(wallet.rewardReceipts.includes(id))return this._message('矿样已登记；沿木梁灯火返回。',5);this._reward(120,id,'矿样登记完成，获得120金币。西侧干路可原路返回。');}},player);}
         if(this.eastQuest.accepted&&!this.eastQuest.completed){
@@ -651,8 +717,8 @@ export class LandAdventure {
 		this._save();
 		this._addEnemy( `raid-${day}-a`, 'crab', 17, -68, { raid: true } );
 		this._addEnemy( `raid-${day}-b`, 'hound', -8, -81, { raid: true } );
-		this._addEnemy( `raid-${day}-c`, 'crab', 89, -77, { raid: true } );
-		this._message( '⚠ 港口警钟：潮蚀生物正在登陆！105 秒内消灭三只入侵者。', 8 );
+		this._addEnemy( `raid-${day}-c`, 'skeleton', 89, -77, { raid: true } );
+		this._message( '⚠ 潮蚀之夜警钟：潮蚀骸骨水手与海兽正在登陆！105 秒内肃清三名入侵者。', 8 );
 	}
 
 	_updateRaid( dt ) {
@@ -687,11 +753,12 @@ export class LandAdventure {
 				e.deathVisualRemaining = Math.max( 0, e.deathVisualRemaining - dt );
 				e.model.group.visible = e.deathVisualRemaining > 0;
 				e.actor.rig.update( dt );
+				syncRigAttachments( e.actor );
 			} else e.model.group.visible = false;
 			return;
 		}
 		const enabled = (e.type !== 'corsair' || corsairAvailable(this.progress.stage,this.app)) &&
-			( e.type !== 'wraith' || phase === 'invasion' || this.progress.stage >= 2 ) &&
+			( ( e.type !== 'wraith' && !e.id?.startsWith('ruin-skeleton') ) || phase === 'invasion' || phase === 'warning' || this.progress.stage >= 2 ) &&
 			( !e.raid || this.raidActive );
 		const visible = enabled && Math.min(d,visibleDistance) < 130;
 		e.model.group.visible = visible;
@@ -705,6 +772,12 @@ export class LandAdventure {
 			bright = _view.dot( _tmp ) > .72;
 		}
 		const result = advanceLandEnemy( e, p, dt, { active: interactive && d < 66 && (e.type!=='lurker'||Math.abs(p.y-this.app.terrainData.heightAt(e.x,e.z))<2.0), illuminated: bright } );
+		if ( e.type === 'corsair' && e.phase === 2 && !e.summonedGuards && interactive && d < 24 && !( this.app.crew?.connected || this.app.voyageM1?.net?.connected || this.servicesV77?.coop ) ) {
+			e.summonedGuards = true;
+			this._addEnemy( 'corsair-guard-a', 'skeleton', CORSAIR.arena.x - 4.2, CORSAIR.arena.z + 3.6, { corsairGuard: true } );
+			this._addEnemy( 'corsair-guard-b', 'skeleton', CORSAIR.arena.x + 4.2, CORSAIR.arena.z + 3.6, { corsairGuard: true } );
+			this._message( '⚠ 荒潮船长吹响海妖骨哨，两名潮蚀骸骨护卫拔刀参战！', 5 );
+		}
 		if ( e.actor ) {
 			e.reactionRemaining = Math.max( 0, ( e.reactionRemaining || 0 ) - dt );
 			if ( e.state==='telegraph' && e.actor.actions.attack && e.lastAnimatedSerial !== e.attackSerial+1 ) {
@@ -722,6 +795,7 @@ export class LandAdventure {
 			// ground-relative so it still takes hits and cannot phase through walls.
 			if ( e.type === 'wraith' ) e.actor.rig.group.position.y = .18 + Math.sin( this.time * 2.35 + e.x ) * .16;
 			e.actor.rig.update( dt );
+			syncRigAttachments( e.actor );
             if(e.type==='bear'&&result.strike){const l=e.actor.rig.layers.find(l=>l.clip.name===e.actor.actions.attack&&l.target>0);if(l){l.time=BEAR_CONTACT;e.actor.rig.update(0);}}
 			if(e.footPlant) e.footPlant.update(dt,{moving:result.moving,
 				root:e.model.group.position,yaw:e.yaw,

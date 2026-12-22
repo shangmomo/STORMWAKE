@@ -56,9 +56,9 @@ export class PirateHands {
    this.models.set(name,mesh);this.pose.add(mesh);
   }scene.add(this.root);this.equipped=null;this.time=0;}
  update(dt,{player,camera,equipment,carrying=false,freeCam=false,thirdPerson=false,landSword=false,supply=null}={}){
-  const show=!landSword&&!freeCam&&!thirdPerson&&['walk','deck'].includes(player?.mode);
+  const gear=carrying?'chest':supply&&this.models.has(supply)?supply:player?.stationId?(this.models.has(player.stationId)?player.stationId:'hands'):(landSword?'cutlass':equipment?.active||'hands');
+  const show=!landSword&&!freeCam&&!thirdPerson&&['walk','deck'].includes(player?.mode)&&(gear!=='hands'||!!player?.stationId);
   this.root.visible=show;if(!show)return;
-  const gear=carrying?'chest':supply&&this.models.has(supply)?supply:player.stationId?(this.models.has(player.stationId)?player.stationId:'hands'):(landSword?'cutlass':equipment.active);
   if(gear!==this.equipped){for(const m of this.models.values())m.visible=false;this.models.get(gear).visible=true;this.equipped=gear;}
   this.time+=dt;const bucket=this.models.get('bucket');
   if(bucket?.userData?.waterSurface)bucket.userData.waterSurface.visible=!!equipment.bucketFull;
