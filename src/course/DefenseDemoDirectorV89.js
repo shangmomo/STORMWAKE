@@ -1,9 +1,18 @@
-// V89: 5m48s (348s) 10-Act Full-Model & Full-System Automated Defense Demo Director
-// + Invisible On-Screen Karaoke Teleprompter (never burned into exported video!)
-// + Built-in 60fps WebGPU Compositor Video + Microphone + Pirates-of-the-Caribbean BGM Recorder.
+// V89.2: 7m36s (456s) 14-Act Complete All-Models & All-Systems Automated Defense Demo Director
+// Covers: WebGPU FFT Ocean & ShoreSim, Village & Xiaoxi, 22m 3D Dutch Ship + Cabin + Lower Hold,
+// Level-5 Storm Zone & 235m Volumetric Waterspout Vortex, 10-Ship 3D Ghost Fleet Broadside Battle,
+// ALL 4 Sea Titans individually (1. Great White Shark, 2. Ancient Sea Turtle + Whale,
+// 3. Giant Squid Kraken grapple+ink, 4. 3-Headed Abyssal Leviathan triple_bite+maelstrom),
+// Deep-Sea Submarine vs Colossal Sea-God Leviathan (Interior + Exterior Torpedo/Counter-Sonar Battle),
+// All Land Wildlife + Brown Bear + 12m T-Rex, Optical Lighthouse + Warden + Tidal Night FOV Stealth,
+// Sunken Cave Captain Barbarossa Phase-2 Duel + Golden Chest, Mine Lift + Crystal Serpent + Lurker,
+// and 3-Hall Deep Underground Kingdom (WGSL Crystal Veins + Spiders + Scorpions + Spear Sentinels + Abyssal Titan).
 
-import { Euler, Quaternion, Vector3 } from '../engine/index.js';
+import { Euler, Vector3 } from '../engine/index.js';
+import { G } from '../engine/render/Frame.js';
 import { WORLD } from '../world/WorldLayout.js';
+import { vortexCenter } from '../offshore/OffshoreField.js';
+import { provokeTitan } from '../oceanhunt/TitanAI.js';
 import { CORSAIR } from '../land/LandCorsairBrain.js';
 import { LURKER } from '../land/LurkerV83.js';
 import { REX } from '../land/RexBrain.js';
@@ -20,109 +29,143 @@ const clamp = ( v, a, b ) => Math.max( a, Math.min( b, v ) );
 const lerp = ( a, b, t ) => a + ( b - a ) * t;
 const smooth = t => { t = clamp( t, 0, 1 ); return t * t * ( 3 - 2 * t ); };
 
-// Complete 10-Act Timeline (348 seconds = 5 min 48 sec) with synchronized team-leader script
 export const DEFENSE_DEMO_ACTS = Object.freeze( [
 	{
-		id: 1, start: 0, end: 32,
+		id: 1, start: 0, end: 32, badge: '1幕·海洋引擎&海风镇伙伴',
 		title: '第一幕 · WebGPU 频谱海洋引擎、海风镇居民与 AI 伙伴小汐',
-		subtitle: 'WGSL 海洋频谱 / 浅滩碎浪 / 大气散射 / 村庄 NPC / 智能伙伴与海钓经济',
+		subtitle: 'WGSL FFT 海浪 / 浅滩碎浪泡沫 / 大气散射 / 村庄作息 NPC / 智能伙伴小汐与海钓经济',
 		lines: [
-			[ 0, 11, '各位老师好！下面由我作为组长，为大家演示我们小组基于 Three.js 架构思想与原生 WebGPU 开发的 3D 海洋冒险项目《STORMWAKE 怒潮航迹》。' ],
-			[ 11, 22, '大家现在看到的是实时渲染的潮汐港与海风镇：海面采用 GPU FFT 频谱海浪与浅滩碎浪模拟，镇上有按昼夜作息巡逻的居民模型，以及具备状态记忆的 AI 伙伴小汐。' ],
-			[ 22, 32, '玩家可以在码头抛竿海钓、打开航海图与海岛背包形成经济闭环；我的两位队友也重点参与了这套生活交互与新手引导体验的测试优化。' ],
+			[ 0, 11, '各位老师好！下面由我作为组长，为大家完整演示我们基于 Three.js 架构思想与原生 WebGPU 开发的 3D 海洋冒险项目《STORMWAKE 怒潮航迹》。' ],
+			[ 11, 22, '首先看到的是实时物理海洋与海风镇：海面由 GPU FFT 频谱与浅滩碎浪着色器驱动，镇上有昼夜作息的居民模型，以及具备状态记忆的 AI 伙伴小汐。' ],
+			[ 22, 32, '玩家可在栈桥抛竿海钓、查看全域航海图与背包形成经济闭环；我的两位队友也重点参与了海岛生活交互与引导体验的打磨。' ],
 		],
 	},
 	{
-		id: 2, start: 32, end: 70,
-		title: '第二幕 · 22 米真实 3D 荷兰大帆船、船长室内舱与幽灵舰队海战',
-		subtitle: '高精度帆船模型 / 干舱水密遮罩 / 底舱结构 / 起锚扬帆与 3D 舷炮齐射',
+		id: 2, start: 32, end: 66, badge: '2幕·22米3D大帆船&船长室',
+		title: '第二幕 · 22 米真实 3D 荷兰大帆船、可步入船长室内舱与底舱',
+		subtitle: '高精度双桅 3D 大帆船 / 干舱水密遮罩 HullMask / 海图桌 / 下层货舱 / 起锚扬帆推进',
 		lines: [
-			[ 0, 12, '停泊在码头的是我们集成的 22 米高精度 3D 大帆船模型，包含双桅瞭望台、索具绳梯、船锚绞盘以及甲板船员系统。' ],
-			[ 12, 22, '推门步入 3D 船长室内舱与下层货舱，我们实现了船体水密遮罩渲染与移动表面碰撞，即使外海波浪起伏，海水也不会穿模进船舱。' ],
-			[ 22, 38, '现在起锚扬帆驶向外海！面对远洋水龙卷与十艘 3D 幽灵战船组成的幽灵舰队，我们可以操控船舷两侧的可动 3D 火炮进行抛物线弹道齐射。' ],
+			[ 0, 12, '停泊在码头的是我们集成的 22 米高精度 3D 荷兰大帆船模型，包含双桅瞭望台、索具绳梯、船锚绞盘以及甲板船员系统。' ],
+			[ 12, 23, '推门进入 3D 船长室内舱与下层底舱，我们编写了船体水密遮罩与移动表面碰撞，即使外海波浪起伏，海水也绝不会穿模进干舱内部。' ],
+			[ 23, 34, '现在收起铁锚、展开满帆驶向远洋！船体受多采样点阿基米德浮力与风向推力共同驱动，航行姿态自然真实。' ],
 		],
 	},
 	{
-		id: 3, start: 70, end: 102,
-		title: '第三幕 · 海洋生态巡礼：座头鲸、大白鲨冲锋与远古巨龟旋涡攻击',
-		subtitle: '猎兽军械台 / 远洋座头鲸 / 大白鲨「深蓝破浪冲锋」/ 玄武巨龟「旋涡壁垒」',
+		id: 3, start: 66, end: 98, badge: '3幕·风暴区巨型水龙卷',
+		title: '第三幕 · 外海五级风暴系统、动态暴雨闪电与 235 米体积水龙卷',
+		subtitle: '空间连续气象场 / 五级狂浪与暴雨粒子 / WGSL 三维光线步进体积水龙卷旋涡力场',
 		lines: [
-			[ 0, 10, '在远洋生态设计上，海面有巡游喷水的座头鲸，甲板还设有猎兽军械台，用于锻造鱼叉与风暴重炮。' ],
-			[ 10, 21, '所有海洋巨兽都拥有独立的领地巡航物理。大家看这头大白鲨模型，它会压低身姿发动招牌的「深蓝破浪冲锋」高速突袭船舷！' ],
-			[ 21, 32, '而远古玄武巨龟则会蓄力掀起大范围的「旋涡壁垒」水旋涡攻击，迫使玩家及时转向机动规避。' ],
+			[ 0, 16, '驶入外海风暴走廊，我们的海洋气象系统会随空间坐标平滑升级为五级巨浪，天空乌云密布并伴随暴雨粒子与实时雷电高光。' ],
+			[ 16, 32, '前方海面耸立的是高达 235 米的三维光线步进体积水龙卷！它不仅没有使用廉价贴图，还会对船体施加真实的切向旋涡吸力与阻尼力场。' ],
 		],
 	},
 	{
-		id: 4, start: 102, end: 142,
-		title: '第四幕 · 大王乌贼（Kraken）触手喷墨演出 & 三首海龙·利维坦决战',
-		subtitle: '大王乌贼「腕足绞杀 + 黑潮喷墨」/ 三首利维坦「三首狂噬 + 灭港海啸」',
+		id: 4, start: 98, end: 130, badge: '4幕·幽灵舰队十舰海战',
+		title: '第四幕 · 幽灯之夜与十艘 3D 幽灵舰队侧舷火炮海战',
+		subtitle: '十艘独立血量 3D 幽焰战船 / 菲涅尔幽灵着色器 / 船舷可动 3D 火炮抛物线齐射与损管',
 		lines: [
-			[ 0, 20, '进入核心海怪战！眼前破浪而出的是带骨骼驱动的大王乌贼 Kraken：它既能挥舞巨型触手发动「深渊腕足绞杀」，也会释放「黑潮喷墨」遮蔽视野，我们可用甲板重武器反击。' ],
-			[ 20, 40, '继续深入禁区，便是海上霸主三首海龙·利维坦！它的三颗头颅会协同发动「三首狂噬」，并在狂暴阶段掀起百米级的「灭港海啸」元素巨浪。' ],
+			[ 0, 16, '穿过风暴进入幽焰海域，海面上游弋着由旗舰与护卫舰组成的十艘 3D 幽灵舰队，船体采用自定义菲涅尔幽焰发光着色器，在夜海极具辨识度。' ],
+			[ 16, 32, '敌舰采用惯性操舵与侧舷齐射战术；我们也操控甲板两侧的可动 3D 火炮装填实弹开火，炮弹遵循重力抛物线弹道并带有真实后坐力。' ],
 		],
 	},
 	{
-		id: 5, start: 142, end: 186,
-		title: '第五幕 · 深海魔鲸号潜艇大战终极深渊利维坦海神',
-		subtitle: '潜艇内舱驾驶台与水压损管 / 六自由度深潜 / 声呐制导鱼雷 vs 深渊利维坦水炮',
+		id: 5, start: 130, end: 160, badge: '5幕·巨兽①大白鲨冲锋',
+		title: '第五幕 · 四大海怪之一：猎兽军械台与大白鲨「深蓝破浪冲锋」',
+		subtitle: '甲板 F3 猎兽军械锻造台 / 骨骼驱动大白鲨领地巡航 / 招牌攻击「深蓝破浪冲锋」',
 		lines: [
-			[ 0, 12, '除了海面航行，我们还设计了完整的深海潜艇副本！这是潜艇第一人称驾驶舱内部，包含声呐台、分舱水压监测与气闸舱门。' ],
-			[ 12, 28, '切到深海追尾视角，探照灯前方正是终极深渊利维坦巨兽！我们锁定目标连续发射声呐制导鱼雷、电磁鱼叉与深水炸弹。' ],
-			[ 28, 44, '当深渊利维坦张开巨口喷射高压水炮攻击时，潜艇可以释放反相声波脉冲环将其精准拦截，实现立体水下空战般的交互体验。' ],
+			[ 0, 11, '接下来逐一展示我们设计的四头远洋巨兽！在甲板打开猎兽军械台，可以锻造鱼叉与风暴重炮，并查看四大巨兽的领地分布。' ],
+			[ 11, 30, '第一头巨兽是深海掠食者「大白鲨」！它在水中高速游弋，锁定船只后会压低背鳍发动招牌的「深蓝破浪冲锋」，猛烈撞击船舷掀起浪花！' ],
 		],
 	},
 	{
-		id: 6, start: 186, end: 224,
-		title: '第六幕 · 海岛陆地野生动物全图鉴、灰苔棕熊扑击与 12 米暴龙撕咬战',
-		subtitle: '鹿/狐/野猪/灰狼/翼龙/魔鬼鱼/远征会馆 / 灰苔棕熊立姿扑击 / 化石谷暴龙撕咬',
+		id: 6, start: 160, end: 190, badge: '6幕·巨兽②玄武巨龟&座头鲸',
+		title: '第六幕 · 四大海怪之二：远洋座头鲸生态与远古玄武巨龟「旋涡壁垒」',
+		subtitle: '远洋座头鲸伴游喷水 / 远古玄武巨龟 3D 模型 / 范围控场攻击「旋涡壁垒」',
 		lines: [
-			[ 0, 13, '返航登陆海岛东部古道，陆地上分布着梅花鹿、赤狐、野猪、灰狼群、高空盘旋的无齿翼龙、近海魔鬼鱼以及古道远征会馆与船长 NPC。' ],
-			[ 13, 24, '在灰苔密林中，灰苔棕熊模型会人立而起发动凶猛的拍击；它的转向与加减速完全遵循惯性运动规律。' ],
-			[ 24, 38, '抵达北部化石谷，12 米长的巨型暴龙正在领地巡逻！可以看到它转弯半径随速度自然变化，并蓄力发动真实的颌骨撕咬攻击。' ],
+			[ 0, 11, '除了凶猛海怪，外海还生活着体型庞大的座头鲸生态模型，会在船只附近伴游换气、激起海面泡沫。' ],
+			[ 11, 30, '第二头巨兽是盘踞礁盘的「远古玄武巨龟」！它体魄厚重，蓄力时会引动周身海水旋转，释放大范围的「旋涡壁垒」推转船身。' ],
 		],
 	},
 	{
-		id: 7, start: 224, end: 256,
-		title: '第七幕 · 断崖光学灯塔解谜、守望者震荡波与「潮蚀之夜」视野潜行',
-		subtitle: '三面反光镜光路校准 / 灯塔守望者 Boss / 幽魂·猎犬·寄居兽·骸骨水手与盲区潜行',
+		id: 7, start: 190, end: 224, badge: '7幕·巨兽③大王乌贼锁船喷墨',
+		title: '第七幕 · 四大海怪之三：大王乌贼（Kraken）触手锁船与黑潮喷墨',
+		subtitle: '骨骼触手实时攀附船舷 / 招式一「深渊腕足绞杀」/ 招式二「黑潮喷墨」与重炮反击',
 		lines: [
-			[ 0, 13, '来到西北断崖的 27 米砌石灯塔，通过旋转三面光学反光镜接力折射光束点亮灯塔，即可唤醒灯塔守望者，演示横扫与范围震荡波攻击。' ],
-			[ 13, 32, '当夜幕降临进入「潮蚀之夜」，海岸会出现幽魂水手、夜影猎犬、潮蚀寄居兽与持刀骸骨水手。我们为所有生物设计了真实前向视野锥与背后盲区，潜行到身后不会凭空触发瞬转闪现。' ],
+			[ 0, 17, '第三头巨兽是大家最期待的「大王乌贼 Kraken」！它拥有独立骨骼驱动的六条巨型触手，发动「深渊腕足绞杀」时会真实攀附锁住船舷并拖拽船只！' ],
+			[ 17, 34, '进入狂暴后，大王乌贼还会喷发大范围「黑潮喷墨」干扰视线，玩家可以发射甲板鱼叉与舷炮轰击触手将其击退。' ],
 		],
 	},
 	{
-		id: 8, start: 256, end: 290,
-		title: '第八幕 · 沉岩洞海盗营地、第一人称 3D 刀枪弹反与荒潮船长二阶段战',
-		subtitle: '空手无遮挡视野 / 3D 弯刀与骑士长枪切换 / 荒潮船长旋风斩·冲刺·二阶段召唤与开秘宝箱',
+		id: 8, start: 224, end: 258, badge: '8幕·巨兽④三首海龙利维坦',
+		title: '第八幕 · 四大海怪之四：三首深渊海龙·利维坦「三首狂噬 & 灭港海啸」',
+		subtitle: '巨型三首海龙骨骼模型 / 招式一「三首狂噬」三头协同撕咬 / 招式二「灭港海啸」',
 		lines: [
-			[ 0, 10, '深入沉岩洞海盗走私营地，第一人称空手视野清爽无遮挡，按 1、2 键可丝滑拔出真实 3D 海盗弯刀与骑士长枪。' ],
-			[ 10, 27, '迎战头戴三角帽、肩停鹦鹉的荒潮船长·巴尔博萨！他会施展旋风斩与钟形加减速突刺，我们用完美弹反化解，将其打入二阶段后，外侧长廊会有两名骷髅亲卫冲入增援。' ],
-			[ 27, 34, '击败船长后，洞内封印解除，上前按 E 即可掀开 3D 黄金秘宝箱盖领取赏金并恢复状态。' ],
+			[ 0, 17, '第四头海上巨兽是禁区霸主「三首深渊海龙·利维坦」！三颗龙首由骨骼链独立驱动，近身时会同时扑向甲板发动高伤害的「三首狂噬」！' ],
+			[ 17, 34, '在半血狂暴阶段，三首利维坦更会引爆深海能量，掀起半径百米级的「灭港海啸」环形冲击波，展现极具压迫感的海战演出。' ],
 		],
 	},
 	{
-		id: 9, start: 290, end: 314,
-		title: '第九幕 · 矿井升降梯、地下晶岩湖采矿潜泳与晶岩巨蛇 / 岩湖潜伏者',
-		subtitle: '机械矿井升降梯 / 矿脉采掘与水下遗物 / 晶岩巨蛇突刺 & 洞穴潜伏者扇形伏击',
+		id: 9, start: 258, end: 302, badge: '9幕·深海潜艇大战利维坦',
+		title: '第九幕 · 深海魔鲸号潜艇大战终极深渊利维坦海神',
+		subtitle: '潜艇第一人称内舱与水压损管 / 深海追尾视角 / 制导鱼雷·电磁鱼叉·深水炸弹 vs 高压水炮声波拦截',
 		lines: [
-			[ 0, 12, '穿过船长营地后方，可以搭乘机械矿井升降梯深入西侧晶岩湖，敲击矿脉、潜入湖底回收遗物，并迎战翡翠鳞片的晶岩巨蛇 Boss！' ],
-			[ 12, 24, '在西侧灯火照亮的干燥洞穴巢穴中，还盘踞着洞穴掠食兽「岩湖潜伏者」，攻击前会投射清晰的扇形蓄力预警区。' ],
+			[ 0, 12, '从海面潜入千米海沟，我们设计了完整的深海潜艇战！这是潜艇第一人称内舱，设有驾驶台、分舱水压监测仪与气闸舱门。' ],
+			[ 12, 28, '切到深海外部追尾视角，六万流明探照灯正前方就是终极深渊利维坦巨兽！我们锁定目标连续齐射声呐制导鱼雷、电磁鱼叉与深水炸弹。' ],
+			[ 28, 44, '当深渊利维坦张开巨口喷射高压水炮时，潜艇立即释放反相声波脉冲环将其精准引爆拦截，构成完整的立体深海战斗闭环。' ],
 		],
 	},
 	{
-		id: 10, start: 314, end: 348,
-		title: '第十幕 · 深层地下王国三大厅全首领、WGSL 晶脉着色器与朝霞收官',
-		subtitle: 'WGSL 分形发光晶脉岩壁 / 织影蛛后 / 灵药圣坛 / 晶甲蝎王 / 王座战意与深渊岩王',
+		id: 10, start: 302, end: 338, badge: '10幕·全陆地生态&棕熊&暴龙',
+		title: '第十幕 · 海岛陆地全野生动物图鉴、灰苔棕熊扑击与 12 米暴龙撕咬战',
+		subtitle: '鹿/狐/野猪/灰狼/高空翼龙/魔鬼鱼/远征会馆 / 灰苔棕熊立姿拍击 / 化石谷 12 米暴龙撕咬',
 		lines: [
-			[ 0, 10, '最后进入三层递进的「深层地下王国」！洞壁采用纯 WGSL 编写的三维分形岩层与发光晶脉着色器，第一厅由织影巨蛛群与织影蛛后镇守。' ],
-			[ 10, 19, '沿坡道在深渊灵药祭坛饮药续航后，进入第二厅迎战青色发光甲壳的晶甲毒蝎与晶甲蝎王震荡重击。' ],
-			[ 19, 28, '抵达终焉失落王庭，在古王座铭刻深渊战意提升伤害，对决持长枪的失落石卫与 4.7 米巨型双翼深渊岩王，开启终极黄金秘宝箱！' ],
-			[ 28, 34, '以上就是《STORMWAKE》全部 3D 模型、物理系统与海陆深海四维玩法的实机演示，感谢各位老师指导！' ],
+			[ 0, 12, '返航登陆东部古道，岛上栖息着梅花鹿、赤狐、野猪、灰狼群、高空盘旋的无齿翼龙、近海魔鬼鱼，并建有古道远征会馆与船长 NPC。' ],
+			[ 12, 23, '穿过密林遇到灰苔棕熊，它会人立而起发动怒拍；所有生物的转弯和加减速都遵循真实物理惯性。' ],
+			[ 23, 36, '深入北部化石谷，12 米巨型暴龙正在巡逻！它的转弯半径随奔跑速度自然变化，近身蓄力后会发动精准的颌骨撕咬攻击。' ],
+		],
+	},
+	{
+		id: 11, start: 338, end: 368, badge: '11幕·灯塔守望者&潮蚀潜行',
+		title: '第十一幕 · 断崖光学灯塔解谜、守望者震荡波与「潮蚀之夜」盲区潜行',
+		subtitle: '27 米砌石灯塔三镜光路校准 / 灯塔守望者震荡波 / 幽魂·猎犬·寄居兽·骸骨水手与视野锥潜行',
+		lines: [
+			[ 0, 13, '在西北断崖的 27 米砌石灯塔，校准三面光学反光镜折射光束点亮信标，即可迎战灯塔守望者，演示横扫与范围震荡波。' ],
+			[ 13, 30, '入夜后的「潮蚀之夜」会出现幽魂水手、猎犬、寄居兽与持刀骸骨水手。我们实现了真实前向视野锥与背后盲区，绕后潜行绝不会触发瞬转闪现。' ],
+		],
+	},
+	{
+		id: 12, start: 368, end: 400, badge: '12幕·沉岩洞荒潮船长二阶段',
+		title: '第十二幕 · 沉岩洞海盗营地、手持 3D 刀枪弹反与荒潮船长二阶段战',
+		subtitle: '空手无遮挡视野 / 3D 弯刀与长枪丝滑拔收 / 荒潮船长旋风斩·冲刺·二阶段亲卫增援与开金箱',
+		lines: [
+			[ 0, 9, '来到沉岩洞海盗火炮营地，空手视野清爽无遮挡，按 1、2 键可随时拔出真实 3D 海盗弯刀与骑士长枪。' ],
+			[ 9, 25, '对决肩停鹦鹉、手持弯刀的荒潮船长·巴尔博萨！用完美弹反化解他的旋风斩与钟形冲刺，打入二阶段后洞口长廊会有两名骷髅亲卫冲入增援。' ],
+			[ 25, 32, '击败船长后封印解除，上前按 E 掀开 3D 黄金秘宝箱盖即可领取赏金并回满状态。' ],
+		],
+	},
+	{
+		id: 13, start: 400, end: 422, badge: '13幕·升降梯&晶岩巨蛇&潜伏者',
+		title: '第十三幕 · 机械矿井升降梯、西侧晶岩湖采矿潜泳与双首领伏击演出',
+		subtitle: '矿井升降梯与矿脉采掘 / 翡翠晶岩巨蛇突刺 / 西侧洞穴掠食兽「岩湖潜伏者」扇形蓄力扑击',
+		lines: [
+			[ 0, 11, '从营地后方搭乘矿井升降梯深入地下晶岩湖，可采掘矿石、潜泳打捞遗物，并迎战翡翠晶鳞的晶岩巨蛇首领！' ],
+			[ 11, 22, '西侧灯火通明的洞穴巢穴中还盘踞着掠食兽「岩湖潜伏者」，蓄力时会投射醒目的橙色扇形攻击预警区。' ],
+		],
+	},
+	{
+		id: 14, start: 422, end: 456, badge: '14幕·地下王国三厅&朝霞收官',
+		title: '第十四幕 · 深层地下王国三大厅全首领、WGSL 晶脉着色器与海上日出收官',
+		subtitle: 'WGSL 分形发光晶脉岩壁 / 织影蛛后 / 灵药圣坛 / 晶甲蝎王 / 王座战意·枪卫与 4.7 米深渊岩王',
+		lines: [
+			[ 0, 9, '最后踏入三层递进的「深层地下王国」！洞壁采用纯 WGSL 分形岩层与深度渐变发光晶脉着色器，第一厅由织影巨蛛与蛛后把守。' ],
+			[ 9, 18, '在坡道灵药祭坛饮药补给后，闯入第二厅迎战青色发光甲壳的晶甲毒蝎与晶甲蝎王震荡重击。' ],
+			[ 18, 27, '在终焉王庭古王座觉醒深渊战意，击败持长枪的失落石卫与 4.7 米双翼深渊岩王，开启三厅首领秘宝金箱！' ],
+			[ 27, 34, '伴随海上朝霞与 22 米大帆船远景，我们完成了海面、风暴、四巨兽、深潜、陆地与地下王国的全部实机展示，谢谢各位老师！' ],
 		],
 	},
 ] );
 
-export const TOTAL_DEMO_SECONDS = 348;
+export const TOTAL_DEMO_SECONDS = 456;
 
 export class DefenseDemoDirectorV89 {
 	constructor( app ) {
@@ -134,8 +177,7 @@ export class DefenseDemoDirectorV89 {
 		this.elapsed = 0;
 		this.currentActId = 0;
 		this.showPrompter = true;
-		this.showDock = true;
-		this._cameraOverride = null; // { pos: Vector3, look: Vector3, fov?: number }
+		this._cameraOverride = null;
 		this._triggered = new Set();
 		this._recorder = null;
 		this._recordedChunks = [];
@@ -146,7 +188,6 @@ export class DefenseDemoDirectorV89 {
 
 		if ( typeof document !== 'undefined' ) {
 			this._buildUI();
-			// Auto-open dock whenever ?demo=1 or via top-right pill button
 			const autoOpen = new URLSearchParams( location.search ).has( 'demo' );
 			this.dock.hidden = !autoOpen;
 			this.prompter.hidden = !autoOpen;
@@ -158,19 +199,20 @@ export class DefenseDemoDirectorV89 {
 		style.textContent = `
 			.sw-demo-pill { position:fixed; top:10px; right:215px; z-index:99998; background:linear-gradient(135deg,#123d4a,#1b5b6c); color:#ecfffc; border:1px solid #59e3cf; border-radius:999px; padding:5px 13px; font:600 12px/1.2 system-ui,sans-serif; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.38); }
 			.sw-demo-pill:hover { filter:brightness(1.12); }
-			.sw-demo-dock { position:fixed; top:44px; left:50%; transform:translateX(-50%); z-index:99998; width:min(940px,95vw); background:rgba(6,18,28,.92); backdrop-filter:blur(12px); border:1px solid rgba(89,227,207,.55); border-radius:14px; padding:10px 14px; color:#e6fffb; font:12px/1.4 system-ui,sans-serif; box-shadow:0 12px 36px rgba(0,0,0,.55); }
+			.sw-demo-dock { position:fixed; top:42px; left:50%; transform:translateX(-50%); z-index:99998; width:min(1040px,96vw); background:rgba(6,18,28,.92); backdrop-filter:blur(12px); border:1px solid rgba(89,227,207,.55); border-radius:14px; padding:10px 14px; color:#e6fffb; font:12px/1.4 system-ui,sans-serif; box-shadow:0 12px 36px rgba(0,0,0,.55); }
 			.sw-demo-row { display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:space-between; }
 			.sw-demo-btns { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 			.sw-demo-btn { background:#133e4c; color:#ebfffc; border:1px solid #44bba9; border-radius:8px; padding:5px 10px; font:600 12px system-ui,sans-serif; cursor:pointer; }
 			.sw-demo-btn:hover { background:#1b5568; }
 			.sw-demo-btn.is-rec { background:linear-gradient(135deg,#9b1c31,#d6324a); border-color:#ff8a9b; }
 			.sw-demo-btn.is-gold { background:linear-gradient(135deg,#6b4c12,#9c711c); border-color:#f5cc73; color:#fff8e6; }
-			.sw-demo-acts { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; }
-			.sw-demo-act { background:rgba(18,52,66,.78); color:#bcebe4; border:1px solid rgba(75,180,166,.35); border-radius:6px; padding:3px 7px; font:11px system-ui,sans-serif; cursor:pointer; }
-			.sw-demo-act.is-on { background:#1f7282; color:#fff; border-color:#7bf7e4; font-weight:700; }
-			.sw-demo-prog { width:100%; height:5px; background:rgba(255,255,255,.12); border-radius:4px; margin-top:7px; overflow:hidden; }
+			.sw-demo-acts { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+			.sw-demo-act { background:rgba(18,52,66,.82); color:#c8f2ec; border:1px solid rgba(75,180,166,.38); border-radius:6px; padding:3.5px 8px; font:11.5px/1.25 "Microsoft YaHei",system-ui,sans-serif; cursor:pointer; white-space:nowrap; }
+			.sw-demo-act:hover { background:#195466; }
+			.sw-demo-act.is-on { background:#1f7688; color:#fff; border-color:#7bf7e4; font-weight:700; box-shadow:0 0 8px rgba(89,227,207,.35); }
+			.sw-demo-prog { width:100%; height:5px; background:rgba(255,255,255,.12); border-radius:4px; margin-top:8px; overflow:hidden; }
 			.sw-demo-prog > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#47dec9,#f5c76b); transition:width .2s linear; }
-			.sw-demo-prompter { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:99998; width:min(880px,93vw); background:rgba(4,14,22,.90); backdrop-filter:blur(10px); border:1.5px solid rgba(104,238,218,.62); border-radius:14px; padding:12px 18px; color:#f2fffd; box-shadow:0 10px 32px rgba(0,0,0,.55); pointer-events:none; }
+			.sw-demo-prompter { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:99998; width:min(900px,94vw); background:rgba(4,14,22,.91); backdrop-filter:blur(10px); border:1.5px solid rgba(104,238,218,.62); border-radius:14px; padding:12px 18px; color:#f2fffd; box-shadow:0 10px 32px rgba(0,0,0,.55); pointer-events:none; }
 			.sw-demo-prompter-tag { display:flex; justify-content:space-between; font:600 12px system-ui,sans-serif; color:#7ef2df; margin-bottom:5px; }
 			.sw-demo-prompter-line { font:600 18px/1.55 "Microsoft YaHei",system-ui,sans-serif; color:#ffffff; letter-spacing:.3px; text-shadow:0 1px 3px rgba(0,0,0,.7); }
 			.sw-demo-prompter-next { font:13px/1.4 system-ui,sans-serif; color:#9ec7c0; margin-top:5px; }
@@ -179,11 +221,10 @@ export class DefenseDemoDirectorV89 {
 		`;
 		document.head.appendChild( style );
 
-		// Top-right toggle pill
 		this.pill = document.createElement( 'button' );
 		this.pill.type = 'button';
 		this.pill.className = 'sw-demo-pill';
-		this.pill.textContent = '🎬 答辩全模型演示录制';
+		this.pill.textContent = '🎬 答辩14幕全模型录制';
 		this.pill.onclick = () => {
 			const show = this.dock.hidden;
 			this.dock.hidden = !show;
@@ -191,13 +232,12 @@ export class DefenseDemoDirectorV89 {
 		};
 		document.body.appendChild( this.pill );
 
-		// Director Dock
 		this.dock = document.createElement( 'section' );
 		this.dock.className = 'sw-demo-dock';
 		this.dock.innerHTML = `
 			<div class="sw-demo-row">
 				<div class="sw-demo-btns">
-					<b style="color:#7ef2df;font-size:13px">🎬 答辩全模型导演台（5:48）</b>
+					<b style="color:#7ef2df;font-size:13px">🎬 答辩全模型导演台（14幕完整版 · 7:36）</b>
 					<button type="button" class="sw-demo-btn is-rec" data-act="rec-mic">🎙️ 一键自动演示 + 麦克风与海盗配乐直录</button>
 					<button type="button" class="sw-demo-btn is-gold" data-act="rec-bgm">🎬 录制纯净视频 + 海盗主题曲（免麦/后期剪映配音）</button>
 					<button type="button" class="sw-demo-btn" data-act="preview">▶ 仅预览演示</button>
@@ -219,8 +259,8 @@ export class DefenseDemoDirectorV89 {
 			<div class="sw-demo-acts" data-demo-acts></div>
 			<div class="sw-demo-prog"><i data-demo-bar></i></div>
 			<div style="display:flex;justify-content:space-between;margin-top:4px;color:#99cbc4;font-size:11px">
-				<span data-demo-status>提示：内置隐形提词器仅在你屏幕上显示，不会录进导出的视频文件！</span>
-				<span data-demo-clock>00:00 / 05:48</span>
+				<span data-demo-status>已收录：风暴水龙卷 + 幽灵舰队10舰 + 四大海怪(鲨/龟/大王乌贼/三首利维坦) + 深海潜艇战 + 全陆地与地下三厅（提词框不会录进视频）</span>
+				<span data-demo-clock>00:00 / 07:36</span>
 			</div>
 		`;
 		document.body.appendChild( this.dock );
@@ -231,21 +271,21 @@ export class DefenseDemoDirectorV89 {
 			b.type = 'button';
 			b.className = 'sw-demo-act';
 			b.dataset.jumpAct = String( act.id );
-			b.textContent = `${ act.id }幕·${ act.title.split( '·' )[ 1 ]?.trim().slice( 0, 7 ) || '' }`;
+			b.textContent = act.badge;
+			b.title = `${ act.title }\n${ act.subtitle }`;
 			b.onclick = () => this.jumpToAct( act.id );
 			actsWrap.appendChild( b );
 		}
 
-		// Invisible-to-Video Karaoke Teleprompter
 		this.prompter = document.createElement( 'aside' );
 		this.prompter.className = 'sw-demo-prompter';
 		this.prompter.innerHTML = `
 			<div class="sw-demo-prompter-tag">
-				<span data-prompter-act>准备就绪 · 点击上方按钮一键开拍（本提词框不会录进导出视频）</span>
-				<span data-prompter-remain>共 10 幕 · 05:48</span>
+				<span data-prompter-act>准备就绪 · 点击上方任意幕次可秒切预览，点击录制一键成片（本提词框不会录进导出视频）</span>
+				<span data-prompter-remain>共 14 幕 · 07:36</span>
 			</div>
-			<div class="sw-demo-prompter-line" data-prompter-cur>「各位老师好！下面由我作为组长，为大家演示我们基于 WebGPU 开发的 3D 海洋冒险项目《STORMWAKE 怒潮航迹》……」</div>
-			<div class="sw-demo-prompter-next" data-prompter-next>下一句提示将在此同步滚动显示，语速自然即可。</div>
+			<div class="sw-demo-prompter-line" data-prompter-cur>「各位老师好！下面由我作为组长，为大家完整演示我们基于 WebGPU 开发的 3D 海洋冒险项目《STORMWAKE 怒潮航迹》……」</div>
+			<div class="sw-demo-prompter-next" data-prompter-next>包含：WebGPU海洋、22米大帆船、风暴水龙卷、幽灵舰队、大白鲨、玄武巨龟、大王乌贼、三首利维坦、深海潜艇、暴龙、荒潮船长、地下王国三大厅。</div>
 		`;
 		document.body.appendChild( this.prompter );
 
@@ -311,17 +351,14 @@ export class DefenseDemoDirectorV89 {
 	async preloadAllModels() {
 		const app = this.app;
 		const tasks = [];
-		// 1. Preload all 4 offshore Sea Titans (Shark, Turtle, Giant Squid Kraken, 3-Headed Leviathan)
 		if ( app.hunt?.bosses ) {
 			for ( const b of app.hunt.bosses.entities.values() ) {
 				tasks.push( app.hunt.bosses.loadDetailed( b ).catch( () => {} ) );
 			}
 		}
-		// 2. Preload Deep-Sea Submarine + Sea-God Leviathan
 		if ( app.hunt?.abyss ) {
 			tasks.push( app.hunt.abyss.ensureAssets().catch( () => {} ) );
 		}
-		// 3. Preload Eastern Expedition Wildlife (Pteranodon, Wolf, Manta Ray, Grotto)
 		const eco = app.landAdventure?.ecologyV74;
 		if ( eco ) {
 			for ( const k of [ 'ptero', 'wolf', 'ray' ] ) {
@@ -330,16 +367,15 @@ export class DefenseDemoDirectorV89 {
 				}
 			}
 		}
-		this._setStatus( '正在预载全图鉴 3D 模型（大帆船/四大海怪/深海潜艇/利维坦/暴龙/地下城）…' );
+		this._setStatus( '正在预载 14 幕全部 3D 模型（大帆船/水龙卷/幽灵舰队/鲨/龟/大王乌贼/三首利维坦/深海潜艇/暴龙/地下三厅）…' );
 		await Promise.race( [
 			Promise.allSettled( tasks ),
-			new Promise( r => setTimeout( r, 14000 ) ),
+			new Promise( r => setTimeout( r, 15000 ) ),
 		] );
 	}
 
 	async startRecordingFlow( { withMic = true } = {} ) {
 		if ( this.playing ) this.stopAll( false );
-		// Dismiss start overlay if still on title screen
 		const startOverlay = document.querySelector( '.start-overlay, #start-overlay, [data-start-overlay]' );
 		if ( startOverlay && !startOverlay.hidden ) startOverlay.click();
 		if ( document.pointerLockElement ) document.exitPointerLock?.();
@@ -353,19 +389,18 @@ export class DefenseDemoDirectorV89 {
 					video: false,
 				} );
 				this._micStream = micStream;
-			} catch ( err ) {
+			} catch {
 				this._setStatus( '⚠ 未检测到可用麦克风，已自动切换为「纯净实机画面 + 海盗主题曲」录制（可导去剪映配音）' );
 			}
 		}
 
 		await this.preloadAllModels();
 
-		// 3-2-1 visual countdown before rolling camera & recorder
 		const cd = document.createElement( 'div' );
 		cd.className = 'sw-demo-countdown';
 		document.body.appendChild( cd );
 		for ( let n = 3; n >= 1; n -- ) {
-			cd.innerHTML = `${ n }<small>${ micStream ? '🎙️ 麦克风已就绪 · 准备按下方提词器自然讲解' : '🎬 即将开始录制高清实机画面 + 加勒比海盗配乐' }（提词器不会录进视频）</small>`;
+			cd.innerHTML = `${ n }<small>${ micStream ? '🎙️ 麦克风已就绪 · 准备按下方隐形提词器自然讲解' : '🎬 即将开始录制 14 幕高清实机画面 + 加勒比海盗主题曲' }</small>`;
 			await new Promise( r => setTimeout( r, 900 ) );
 		}
 		cd.remove();
@@ -423,13 +458,13 @@ export class DefenseDemoDirectorV89 {
 		const url = URL.createObjectURL( blob );
 		const a = document.createElement( 'a' );
 		a.href = url;
-		a.download = `STORMWAKE_答辩全模型实机演示.${ this._recordExt }`;
+		a.download = `STORMWAKE_14幕全模型答辩实机演示.${ this._recordExt }`;
 		document.body.appendChild( a );
 		a.click();
 		a.remove();
 		setTimeout( () => URL.revokeObjectURL( url ), 25000 );
 		const mb = ( blob.size / ( 1024 * 1024 ) ).toFixed( 1 );
-		this._setStatus( `✓ 视频已自动导出下载：STORMWAKE_答辩全模型实机演示.${ this._recordExt }（${ mb } MB）！` );
+		this._setStatus( `✓ 视频已自动导出下载：STORMWAKE_14幕全模型答辩实机演示.${ this._recordExt }（${ mb } MB）！` );
 	}
 
 	startPlayback( { record = false } = {} ) {
@@ -452,7 +487,7 @@ export class DefenseDemoDirectorV89 {
 			stopBtn.hidden = false;
 			stopBtn.textContent = record ? '⏹ 结束并下载视频' : '⏹ 停止预览';
 		}
-		this._setStatus( record ? '🔴 正在全自动运镜录制中… 请对照底部提词器自然讲解' : '▶ 正在全自动预览十幕全模型演示…' );
+		this._setStatus( record ? '🔴 正在全自动运镜录制 14 幕大片中… 请对照底部隐形提词器讲解' : '▶ 正在全自动预览 14 幕全模型与海洋巨兽演示…' );
 	}
 
 	stopAll( saveVideo = true ) {
@@ -461,6 +496,7 @@ export class DefenseDemoDirectorV89 {
 		this._cameraOverride = null;
 		this.bgm.stop();
 		this._closeTransientModals();
+		if ( this.app.hunt?.ink ) this.app.hunt.ink.hidden = true;
 		if ( this.app.hunt?.abyss?.active ) this.app.hunt.abyss.exit();
 		if ( this.app.landAdventure?.deepRealmV86?.active ) this.app.landAdventure.deepRealmV86.detach();
 
@@ -484,8 +520,9 @@ export class DefenseDemoDirectorV89 {
 		if ( !act ) return;
 		if ( !this.playing ) this.startPlayback( { record: false } );
 		this._closeTransientModals();
-		if ( this.app.hunt?.abyss?.active && actId !== 5 ) this.app.hunt.abyss.exit();
-		if ( this.app.landAdventure?.deepRealmV86?.active && actId !== 10 ) this.app.landAdventure.deepRealmV86.detach();
+		if ( this.app.hunt?.ink ) this.app.hunt.ink.hidden = true;
+		if ( this.app.hunt?.abyss?.active && actId !== 9 ) this.app.hunt.abyss.exit();
+		if ( this.app.landAdventure?.deepRealmV86?.active && actId !== 14 ) this.app.landAdventure.deepRealmV86.detach();
 		this.elapsed = act.start + 0.01;
 		this.currentActId = 0;
 		for ( const key of [ ...this._triggered ] ) {
@@ -539,25 +576,32 @@ export class DefenseDemoDirectorV89 {
 		p._lastSafeLand = p.position.clone();
 	}
 
-	beforeRender( dt ) {
+	// Stage 1 of frame: advance clock and prepare ship / ghost-fleet / boss simulation targets BEFORE physics & SeaBosses.update(dt)
+	beforeSim( dt ) {
 		if ( !this.playing || this.paused ) return;
 		this.elapsed += Math.min( dt, 0.05 );
 		if ( this.elapsed >= TOTAL_DEMO_SECONDS ) {
 			this.stopAll( true );
 			return;
 		}
-
 		const act = DEFENSE_DEMO_ACTS.find( a => this.elapsed >= a.start && this.elapsed < a.end ) || DEFENSE_DEMO_ACTS[ DEFENSE_DEMO_ACTS.length - 1 ];
 		const localT = this.elapsed - act.start;
-		const actDur = act.end - act.start;
-
 		if ( this.currentActId !== act.id ) {
 			this.currentActId = act.id;
 			this._onEnterAct( act.id );
 		}
+		this._simAct( act.id, localT, dt );
+	}
+
+	// Stage 2 of frame: runs AFTER SeaBosses.update(dt) & Boat.update(dt) and RIGHT BEFORE WebGPU render!
+	// Locks exact Titan surface heights and sets smooth camera poses with zero 1-frame lag!
+	beforeRender( dt ) {
+		if ( !this.playing || this.paused || this.elapsed >= TOTAL_DEMO_SECONDS ) return;
+		const act = DEFENSE_DEMO_ACTS.find( a => this.elapsed >= a.start && this.elapsed < a.end ) || DEFENSE_DEMO_ACTS[ DEFENSE_DEMO_ACTS.length - 1 ];
+		const localT = this.elapsed - act.start;
 
 		this._cameraOverride = null;
-		this._stepAct( act.id, localT, actDur, dt );
+		this._renderAct( act.id, localT, dt );
 
 		if ( this._cameraOverride ) {
 			const cam = this.app.camera;
@@ -570,7 +614,6 @@ export class DefenseDemoDirectorV89 {
 			cam.quaternion.setFromEuler( _euler );
 			cam.updateMatrixWorld?.( true );
 		}
-
 		this._updateHUDAndPrompter( act, localT );
 	}
 
@@ -578,32 +621,145 @@ export class DefenseDemoDirectorV89 {
 		const app = this.app;
 		const la = app.landAdventure;
 		this._closeTransientModals();
-		if ( id !== 5 && app.hunt?.abyss?.active ) app.hunt.abyss.exit();
-		if ( id !== 10 && la?.deepRealmV86?.active ) la.deepRealmV86.detach();
-		if ( la?.stance && id < 6 ) la.sheathe?.( true );
+		if ( app.hunt?.ink ) app.hunt.ink.hidden = true;
+		if ( id !== 9 && app.hunt?.abyss?.active ) app.hunt.abyss.exit();
+		if ( id !== 14 && la?.deepRealmV86?.active ) la.deepRealmV86.detach();
+		if ( la?.stance && id < 10 ) la.sheathe?.( true );
 		if ( app.game?.rod?.equipped && id !== 1 ) app.game.rod.equip?.( false );
 
-		// Highlight current act button
 		const btns = this.dock?.querySelectorAll( '[data-jump-act]' ) || [];
 		for ( const b of btns ) b.classList.toggle( 'is-on', Number( b.dataset.jumpAct ) === id );
 	}
 
-	_stepAct( id, t, dur, dt ) {
+	_fireDeckCannonToward( targetPos ) {
+		const app = this.app;
+		const v = app.voyageM1, b = app.boatCtl;
+		if ( !v || !b ) return;
+		const muzzle = b.position.clone().add( new Vector3( 0, 2.6, 0 ) );
+		const dir = targetPos.clone().sub( muzzle );
+		const dist = Math.max( 1, Math.hypot( dir.x, dir.z ) );
+		dir.normalize();
+		const speed = 56;
+		const flight = dist / speed;
+		v._spawnBall( {
+			x: muzzle.x, y: muzzle.y, z: muzzle.z,
+			vx: dir.x * speed,
+			vy: clamp( ( targetPos.y - muzzle.y ) / flight + 0.5 * 9.81 * flight, 2.5, 16 ),
+			vz: dir.z * speed,
+			source: 'player', ammoType: 'cannonball',
+		} );
+		v.cannonRecoil = v.cannonRecoil || {};
+		v.cannonRecoil.cannon_starboard = 0.48;
+		v.cannonRecoil.cannon_port = 0.48;
+	}
+
+	_simAct( id, t ) {
+		const app = this.app;
+		const b = app.boatCtl;
+		const v = app.voyageM1;
+
+		if ( id === 2 && t >= 23 ) {
+			this._once( 'act2:sailStart', () => {
+				app.player.mode = 'deck';
+				app.player.deckLayer = 'deck';
+				b.moored = false;
+				b.position.set( 110, 0, 260 );
+				b.velocity.set( 0, 0, 6.2 );
+				if ( v ) { v.stations.anchorDown = false; v.stations.sail = 1.0; }
+			} );
+		} else if ( id === 3 ) {
+			// Act 3: Level-5 Storm Zone & 235m Volumetric Waterspout Vortex!
+			const vc = vortexCenter( G.time.value );
+			this._once( 'act3:stormWarp', () => {
+				app.player.mode = 'deck';
+				app.player.deckLayer = 'deck';
+				b.moored = false;
+				// Position ship 175m south-west of the 235m Waterspout Vortex core inside Maelstrom Reach!
+				b.position.set( vc.x - 75, 0, vc.z - 168 );
+				b.velocity.set( 1.5, 0, 4.2 );
+				if ( v ) { v.stations.anchorDown = false; v.stations.sail = 0.85; }
+			} );
+		} else if ( id === 4 ) {
+			// Act 4: 10-Ship 3D Ghost Fleet Broadside Battle!
+			this._once( 'act4:ghostWarp', () => {
+				app.player.mode = 'deck';
+				app.player.deckLayer = 'deck';
+				b.moored = false;
+				b.position.set( -610, 0, 2365 );
+				b.velocity.set( 0, 0, 4.5 );
+				if ( v ) {
+					v.stations.anchorDown = false;
+					v.stations.sail = 0.8;
+					// Arrange 6 Ghost Fleet warships in a dramatic 55..135m crescent engagement around our ship!
+					const gf = v.ghostFleet?.ships || [];
+					const offsets = [ [ 52, 24 ], [ -56, 32 ], [ 78, 68 ], [ -82, 74 ], [ 36, 98 ], [ -38, 108 ] ];
+					for ( let i = 0; i < Math.min( offsets.length, gf.length ); i ++ ) {
+						const s = gf[ i ];
+						s.down = false;
+						if ( s.controller ) {
+							s.controller.hp = 160;
+							s.controller.state = 'engage';
+							s.controller.x = b.position.x + offsets[ i ][ 0 ];
+							s.controller.z = b.position.z + offsets[ i ][ 1 ];
+							s.controller.yaw = Math.atan2( -offsets[ i ][ 0 ], -offsets[ i ][ 1 ] ) + Math.PI * 0.42;
+						}
+						s.x = b.position.x + offsets[ i ][ 0 ];
+						s.z = b.position.z + offsets[ i ][ 1 ];
+					}
+				}
+			} );
+		} else if ( id >= 5 && id <= 8 ) {
+			// Acts 5..8: All 4 Offshore Sea Titans (5=shark, 6=turtle, 7=squid Kraken, 8=leviathan 3-Headed Hydra)
+			const titanId = [ 'shark', 'turtle', 'squid', 'leviathan' ][ id - 5 ];
+			const boss = app.hunt?.bosses?.get( titanId );
+			if ( id === 6 && t < 11 ) {
+				this._once( 'act6:whale', () => {
+					app.player.mode = 'deck';
+					b.moored = false;
+					b.position.set( 320, 0, 520 );
+					b.velocity.set( 0, 0, 2.8 );
+				} );
+				return;
+			}
+			this._once( `act${ id }:tp:${ titanId }`, () => {
+				app.hunt?.close?.();
+				app.player.mode = 'deck';
+				app.player.deckLayer = 'deck';
+				b.moored = false;
+				app.hunt?.teleportToBoss?.( titanId );
+				if ( boss ) {
+					app.hunt.bosses.loadDetailed( boss ).catch( () => {} );
+					if ( boss.health <= 0 || boss.deadUntil ) app.hunt.bosses.respawn( boss );
+					provokeTitan( boss.brain, 'local' );
+				}
+			} );
+			// Keep Titan near the ship & provoked in beforeSim so updateTitanSkeleton animates tentacles/heads onto our hull!
+			if ( boss ) {
+				const dist = titanId === 'squid' ? 24 : titanId === 'leviathan' ? 40 : 26;
+				const orb = t * 0.16;
+				boss.brain.x = b.position.x + Math.cos( orb ) * dist;
+				boss.brain.z = b.position.z + Math.sin( orb ) * dist;
+				boss.brain.y = titanId === 'leviathan' ? -1.2 : -0.7;
+				boss.brain.heading = Math.atan2( b.position.x - boss.brain.x, b.position.z - boss.brain.z );
+				provokeTitan( boss.brain, 'local' );
+			}
+		}
+	}
+
+	_renderAct( id, t ) {
 		const app = this.app;
 		const la = app.landAdventure;
 		const td = app.terrainData;
+		const b = app.boatCtl;
 
 		if ( id === 1 ) {
-			// Act 1: WebGPU Ocean & Sunset Scattering -> Village Residents & Xiaoxi -> Fishing & OceanChart
 			app.settings.timeSpeed = 0;
 			if ( t < 11 ) {
 				const u = smooth( t / 11 );
 				app.settings.timeOfDay = lerp( 15.4, 17.65, u );
 				const angle = lerp( 0.55, -0.25, u );
 				const rad = lerp( 72, 34, u );
-				const cx = 42 + Math.sin( angle ) * rad;
-				const cz = 18 - Math.cos( angle ) * rad;
-				this._setDroneCam( cx, lerp( 24, 7.5, u ), cz, 45, 2.2, 26 );
+				this._setDroneCam( 42 + Math.sin( angle ) * rad, lerp( 24, 7.5, u ), 18 - Math.cos( angle ) * rad, 45, 2.2, 26 );
 			} else if ( t < 22 ) {
 				app.settings.timeOfDay = 10.6;
 				this._once( 'act1:xiaoxi', () => {
@@ -625,16 +781,12 @@ export class DefenseDemoDirectorV89 {
 					this._placePlayerWalk( WORLD.pier.x, WORLD.pier.zEnd - 3, WORLD.pier.x, WORLD.pier.zEnd + 18, -0.05 );
 					app.game?.rod?.equip?.( true );
 				} );
-				if ( t > 26 && t < 29.5 ) {
-					this._once( 'act1:chartOpen', () => app.oceanChart?.open?.() );
-				} else if ( t >= 29.5 ) {
-					this._once( 'act1:chartClose', () => app.oceanChart?.close?.() );
-				}
+				if ( t > 26 && t < 29.5 ) this._once( 'act1:chartOpen', () => app.oceanChart?.open?.() );
+				else if ( t >= 29.5 ) this._once( 'act1:chartClose', () => app.oceanChart?.close?.() );
 			}
 		} else if ( id === 2 ) {
-			// Act 2: 22m 3D Dutch Ship Exterior -> Walk-in 3D Captain's Cabin & Lower Hold -> Sailing & 3D Cannon Broadside vs Ghost Fleet
+			// Act 2: 22m 3D Dutch Ship Exterior -> Walk-in 3D Captain's Cabin & Lower Hold -> Weighing Anchor & Sailing Out
 			app.settings.timeOfDay = 10.8;
-			const b = app.boatCtl;
 			if ( t < 12 ) {
 				this._once( 'act2:dockShip', () => {
 					b.position.copy( WORLD.boatDock.position );
@@ -642,169 +794,171 @@ export class DefenseDemoDirectorV89 {
 					b.moored = true;
 					if ( app.voyageM1 ) app.voyageM1.stations.anchorDown = true;
 				} );
-				const a = lerp( -0.9, 1.35, smooth( t / 12 ) );
-				const shipP = b.position;
-				this._setDroneCam(
-					shipP.x + Math.cos( a ) * 23,
-					shipP.y + lerp( 5.5, 9.5, smooth( t / 12 ) ),
-					shipP.z + Math.sin( a ) * 23,
-					shipP.x, shipP.y + 3.8, shipP.z,
-				);
-			} else if ( t < 22 ) {
-				// Inside the 3D Captain's Cabin (12..18s) & Lower Hold (18..22s)
-				const inLower = t >= 18;
+				const a = lerp( -0.95, 1.45, smooth( t / 12 ) );
+				const sp = b.position;
+				this._setDroneCam( sp.x + Math.cos( a ) * 23, sp.y + lerp( 5.2, 9.8, smooth( t / 12 ) ), sp.z + Math.sin( a ) * 23, sp.x, sp.y + 3.8, sp.z );
+			} else if ( t < 23 ) {
+				const inLower = t >= 18.2;
 				app.player.mode = 'deck';
 				app.player.deckLayer = inLower ? 'lowerHold' : 'hold';
 				const localPos = inLower
-					? new Vector3( 0, -1.35, lerp( -1.5, 2.2, smooth( ( t - 18 ) / 4 ) ) )
-					: new Vector3( Math.sin( ( t - 12 ) * 0.4 ) * 0.65, 1.55, lerp( -4.6, -6.4, smooth( ( t - 12 ) / 6 ) ) );
-				const localLook = inLower
-					? new Vector3( 0, -1.45, 4.8 )
-					: new Vector3( 0, 1.32, -7.8 );
+					? new Vector3( 0, -1.35, lerp( -1.5, 2.4, smooth( ( t - 18.2 ) / 4.8 ) ) )
+					: new Vector3( Math.sin( ( t - 12 ) * 0.4 ) * 0.65, 1.55, lerp( -4.6, -6.4, smooth( ( t - 12 ) / 6.2 ) ) );
+				const localLook = inLower ? new Vector3( 0, -1.45, 4.8 ) : new Vector3( 0, 1.32, -7.8 );
 				const wp = b.toWorld( localPos, new Vector3() );
 				const wl = b.toWorld( localLook, new Vector3() );
 				this._setDroneCam( wp.x, wp.y, wp.z, wl.x, wl.y, wl.z );
 			} else {
-				// Offshore Sailing + Ghost Fleet + Broadside 3D Cannons!
-				this._once( 'act2:sailOffshore', () => {
-					app.player.mode = 'deck';
-					app.player.deckLayer = 'deck';
-					b.moored = false;
-					b.position.set( -480, 0, 2180 );
-					b.velocity.set( 0, 0, 5.8 );
-					if ( app.voyageM1 ) {
-						app.voyageM1.stations.anchorDown = false;
-						app.voyageM1.stations.sail = 1.0;
-						// Bring 3 Ghost Ships into dramatic broadside range so their 3D spectral hulls are crystal clear!
-						const gf = app.voyageM1.ghostFleet?.ships || [];
-						for ( let i = 0; i < Math.min( 3, gf.length ); i ++ ) {
-							gf[ i ].x = b.position.x + 52 + i * 24;
-							gf[ i ].z = b.position.z + 18 + i * 32;
-							gf[ i ].model.position.set( gf[ i ].x, 0, gf[ i ].z );
-							gf[ i ].model.visible = true;
-						}
-					}
-				} );
-				// Fire broadside cannon volleys every 3.2s!
-				const shotIdx = Math.floor( ( t - 22 ) / 3.0 );
-				this._once( `act2:cannon:${ shotIdx }`, () => {
-					const v = app.voyageM1;
-					if ( !v ) return;
-					const muzzle = b.toWorld( new Vector3( 1.9, 1.45, 0.5 ), new Vector3() );
-					const dir = b.toWorld( new Vector3( 12, 1.8, 2.5 ), new Vector3() ).sub( muzzle ).normalize();
-					v._spawnBall( { x: muzzle.x, y: muzzle.y, z: muzzle.z, vx: dir.x * 54, vy: 5.5, vz: dir.z * 54, source: 'player', ammoType: 'cannonball' } );
-					v.cannonRecoil = v.cannonRecoil || {};
-					v.cannonRecoil.cannon_starboard = 0.48;
-					app.audio?.thunder?.( 0.4 );
-				} );
-				const shipP = b.position;
-				const u = smooth( ( t - 22 ) / 16 );
-				this._setDroneCam(
-					shipP.x - 16 + u * 6,
-					shipP.y + 6.8,
-					shipP.z - 18 + u * 14,
-					shipP.x + 36, shipP.y + 2.6, shipP.z + 16,
-				);
+				const sp = b.position;
+				const u = smooth( ( t - 23 ) / 11 );
+				this._setDroneCam( sp.x - 18 + u * 8, sp.y + 7.5, sp.z - 20 + u * 12, sp.x, sp.y + 4.2, sp.z + 10 );
 			}
 		} else if ( id === 3 ) {
-			// Act 3: Whale + Armory F3 + Great White Shark ('charge') + Ancient Sea Turtle ('vortex')
+			// Act 3: Level-5 Storm Zone & 235m Volumetric Ray-Marched Waterspout Vortex!
+			app.settings.timeOfDay = 16.4;
+			const vc = vortexCenter( G.time.value );
+			app.voyageM1?.vortexVisuals?.update?.( G.time.value, b.position );
+			const sp = b.position;
+			const u = smooth( t / 32 );
+			// Dramatic camera behind & beside our 22m Dutch Ship looking directly past our rigging at the towering 235m Waterspout Tornado!
+			const dirX = vc.x - sp.x, dirZ = vc.z - sp.z;
+			const len = Math.hypot( dirX, dirZ ) || 1;
+			const nx = dirX / len, nz = dirZ / len;
+			const sideX = -nz, sideZ = nx;
+			const sway = Math.sin( t * 0.25 ) * 14;
+			this._setDroneCam(
+				sp.x - nx * 24 + sideX * ( 10 + sway ),
+				sp.y + lerp( 8.5, 16.0, u ),
+				sp.z - nz * 24 + sideZ * ( 10 + sway ),
+				vc.x, lerp( 38, 72, u ), vc.z,
+			);
+		} else if ( id === 4 ) {
+			// Act 4: Twilight / Night 10-Ship 3D Ghost Fleet Broadside Cannon Battle!
+			app.settings.timeOfDay = 20.55;
+			const sp = b.position;
+			const gf = app.voyageM1?.ghostFleet?.ships || [];
+			const targetShip = gf[ 0 ] || { x: sp.x + 52, z: sp.z + 24 };
+			const shotIdx = Math.floor( t / 3.2 );
+			this._once( `act4:shot:${ shotIdx }`, () => {
+				this._fireDeckCannonToward( new Vector3( targetShip.x, 1.5, targetShip.z ) );
+			} );
+			const a = ( t / 32 ) * 1.1 - 0.35;
+			this._setDroneCam(
+				sp.x - 19 * Math.cos( a ),
+				sp.y + 8.2,
+				sp.z - 19 * Math.sin( a ) - 10,
+				targetShip.x, 3.2, targetShip.z,
+			);
+		} else if ( id === 5 ) {
+			// Act 5: Sea Titan #1 —Hunt Armory F3 + Great White Shark ('charge' 深蓝破浪冲锋)!
 			app.settings.timeOfDay = 11.2;
-			const b = app.boatCtl;
-			if ( t < 10 ) {
-				this._once( 'act3:whale', () => {
-					b.position.set( 260, 0, 420 );
-					b.velocity.set( 0, 0, 2.5 );
-					if ( app.whale?.group ) {
-						app.whale.group.position.set( 286, -0.6, 448 );
-						app.whale.group.visible = true;
-					}
+			if ( t < 4.5 ) {
+				this._once( 'act5:armoryOpen', () => app.hunt?.open?.() );
+			} else {
+				this._once( 'act5:armoryClose', () => app.hunt?.close?.() );
+			}
+			const shark = app.hunt?.bosses?.get( 'shark' );
+			if ( shark ) {
+				// Force surface visibility AFTER SeaBosses.update(dt) so the 3D Great White Shark leaps/cruises right at the waterline!
+				shark.brain.y = -0.45;
+				shark.pos.set( shark.brain.x, -0.45, shark.brain.z );
+				shark.root.position.copy( shark.pos );
+				shark.root.visible = true;
+				if ( t > 7.5 ) this._once( 'act5:sharkCharge1', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
+				if ( t > 16.0 ) this._once( 'act5:sharkCharge2', () => {
+					app.hunt?.previewBossAttack?.( 'shark', 'charge' );
+					this._fireDeckCannonToward( shark.pos );
 				} );
-				if ( t > 5.2 && t < 8.6 ) this._once( 'act3:armoryOpen', () => app.hunt?.open?.() );
-				else if ( t >= 8.6 ) this._once( 'act3:armoryClose', () => app.hunt?.close?.() );
-				this._setDroneCam( b.position.x - 10, 7.2, b.position.z - 12, b.position.x + 24, 0.5, b.position.z + 26 );
-			} else if ( t < 21 ) {
-				const shark = app.hunt?.bosses?.get( 'shark' );
-				this._once( 'act3:sharkTp', () => {
-					app.hunt?.close?.();
-					app.hunt?.teleportToBoss?.( 'shark' );
-				} );
-				if ( shark ) {
-					shark.root.visible = true;
-					shark.brain.x = b.position.x + 24 - ( t - 10 ) * 1.1;
-					shark.brain.z = b.position.z + 26 - ( t - 10 ) * 1.2;
-					shark.brain.y = -0.75;
-					shark.brain.heading = Math.atan2( b.position.x - shark.brain.x, b.position.z - shark.brain.z );
-					shark.pos.set( shark.brain.x, shark.brain.y, shark.brain.z );
+				if ( t > 23.0 ) this._once( 'act5:sharkCharge3', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
+				const midX = ( b.position.x + shark.pos.x ) * 0.5;
+				const midZ = ( b.position.z + shark.pos.z ) * 0.5;
+				const dx = shark.pos.x - b.position.x, dz = shark.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
+				this._setDroneCam( b.position.x - ( dx / L ) * 14 - ( dz / L ) * 10, 6.8, b.position.z - ( dz / L ) * 14 + ( dx / L ) * 10, midX + ( dx / L ) * 6, 0.4, midZ + ( dz / L ) * 6 );
+			}
+		} else if ( id === 6 ) {
+			// Act 6: Sea Titan #2 — Humpback Whale Ecology + Ancient Sea Turtle ('vortex' 旋涡壁垒)!
+			app.settings.timeOfDay = 11.4;
+			if ( t < 11 ) {
+				if ( app.whale?.group ) {
+					app.whale.group.position.set( b.position.x + 24, -0.35, b.position.z + 26 );
+					app.whale.group.rotation.y = t * 0.15;
+					app.whale.group.visible = true;
 				}
-				if ( t > 12.2 ) this._once( 'act3:sharkAtk', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
-				if ( t > 16.5 ) this._once( 'act3:sharkAtk2', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
-				this._setDroneCam( b.position.x - 9, 6.4, b.position.z - 8, b.position.x + 16, -0.2, b.position.z + 18 );
+				this._setDroneCam( b.position.x - 10, 7.2, b.position.z - 10, b.position.x + 22, 0.5, b.position.z + 24 );
 			} else {
 				const turtle = app.hunt?.bosses?.get( 'turtle' );
-				this._once( 'act3:turtleTp', () => app.hunt?.teleportToBoss?.( 'turtle' ) );
 				if ( turtle ) {
+					turtle.brain.y = -0.55;
+					turtle.pos.set( turtle.brain.x, -0.55, turtle.brain.z );
+					turtle.root.position.copy( turtle.pos );
 					turtle.root.visible = true;
-					turtle.brain.x = b.position.x + 28;
-					turtle.brain.z = b.position.z + 30;
-					turtle.brain.y = -0.9;
-					turtle.pos.set( turtle.brain.x, turtle.brain.y, turtle.brain.z );
+					if ( t > 13.5 ) this._once( 'act6:turtleVortex1', () => app.hunt?.previewBossAttack?.( 'turtle', 'vortex' ) );
+					if ( t > 21.5 ) this._once( 'act6:turtleVortex2', () => {
+						app.hunt?.previewBossAttack?.( 'turtle', 'vortex' );
+						this._fireDeckCannonToward( turtle.pos );
+					} );
+					const dx = turtle.pos.x - b.position.x, dz = turtle.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
+					this._setDroneCam( b.position.x - ( dx / L ) * 14 - ( dz / L ) * 12, 8.6, b.position.z - ( dz / L ) * 14 + ( dx / L ) * 12, turtle.pos.x, 0.6, turtle.pos.z );
 				}
-				if ( t > 23.0 ) this._once( 'act3:turtleVortex', () => app.hunt?.previewBossAttack?.( 'turtle', 'vortex' ) );
-				const a = ( t - 21 ) * 0.18;
-				this._setDroneCam( b.position.x - 10 + Math.sin( a ) * 6, 8.5, b.position.z - 10, b.position.x + 26, 0.2, b.position.z + 28 );
 			}
-		} else if ( id === 4 ) {
-			// Act 4: Giant Squid Kraken ('grapple' + 'ink') & Three-Headed Leviathan ('triple_bite' + 'maelstrom')
-			app.settings.timeOfDay = 11.5;
-			const b = app.boatCtl;
-			if ( t < 20 ) {
-				const squid = app.hunt?.bosses?.get( 'squid' );
-				this._once( 'act4:squidTp', () => app.hunt?.teleportToBoss?.( 'squid' ) );
-				if ( squid ) {
-					squid.root.visible = true;
-					squid.brain.x = b.position.x + 32;
-					squid.brain.z = b.position.z + 34;
-					squid.brain.y = -0.8;
-					squid.brain.heading = Math.atan2( b.position.x - squid.brain.x, b.position.z - squid.brain.z );
-					squid.pos.set( squid.brain.x, squid.brain.y, squid.brain.z );
-				}
-				if ( t > 2.2 ) this._once( 'act4:squidGrapple', () => app.hunt?.previewBossAttack?.( 'squid', 'grapple' ) );
-				if ( t > 10.5 ) this._once( 'act4:squidInk', () => {
+		} else if ( id === 7 ) {
+			// Act 7: Sea Titan #3 — Giant Squid / Kraken ('grapple' 深渊腕足绞杀 + 'ink' 黑潮喷墨)!
+			app.settings.timeOfDay = 11.6;
+			const squid = app.hunt?.bosses?.get( 'squid' );
+			if ( squid ) {
+				squid.brain.y = -0.65;
+				squid.pos.set( squid.brain.x, -0.65, squid.brain.z );
+				squid.root.position.copy( squid.pos );
+				squid.root.visible = true;
+				if ( t > 2.5 ) this._once( 'act7:grapple1', () => app.hunt?.previewBossAttack?.( 'squid', 'grapple' ) );
+				if ( t > 9.5 ) this._once( 'act7:fire1', () => this._fireDeckCannonToward( squid.pos.clone().add( new Vector3( 0, 3, 0 ) ) ) );
+				if ( t > 17.5 ) this._once( 'act7:ink1', () => {
 					app.hunt?.previewBossAttack?.( 'squid', 'ink' );
-					if ( app.hunt?.ink ) setTimeout( () => { if ( app.hunt?.ink ) app.hunt.ink.hidden = true; }, 2400 );
+					if ( app.hunt?.ink ) setTimeout( () => { if ( app.hunt?.ink ) app.hunt.ink.hidden = true; }, 2200 );
 				} );
-				if ( t > 6.5 ) this._once( 'act4:fireKraken', () => {
-					if ( squid && app.voyageM1 ) {
-						const m = b.position.clone().add( new Vector3( 0, 3, 0 ) );
-						const d = squid.pos.clone().sub( m ).normalize();
-						app.voyageM1._spawnBall( { x: m.x, y: m.y, z: m.z, vx: d.x * 55, vy: 4.5, vz: d.z * 55, source: 'player', ammoType: 'cannonball' } );
-					}
+				if ( t > 24.5 ) this._once( 'act7:grapple2', () => {
+					app.hunt?.previewBossAttack?.( 'squid', 'grapple' );
+					this._fireDeckCannonToward( squid.pos.clone().add( new Vector3( 0, 3, 0 ) ) );
 				} );
-				const a = ( t / 20 ) * 0.75;
-				this._setDroneCam( b.position.x - 8 + Math.sin( a ) * 12, 8.2, b.position.z - 6 + Math.cos( a ) * 4, b.position.x + 30, 2.5, b.position.z + 32 );
-			} else {
-				const lev = app.hunt?.bosses?.get( 'leviathan' );
-				this._once( 'act4:levTp', () => {
-					if ( app.hunt?.ink ) app.hunt.ink.hidden = true;
-					app.hunt?.teleportToBoss?.( 'leviathan' );
-				} );
-				if ( lev ) {
-					lev.root.visible = true;
-					lev.brain.x = b.position.x + 44;
-					lev.brain.z = b.position.z + 46;
-					lev.brain.y = -1.1;
-					lev.brain.heading = Math.atan2( b.position.x - lev.brain.x, b.position.z - lev.brain.z );
-					lev.pos.set( lev.brain.x, lev.brain.y, lev.brain.z );
-				}
-				if ( t > 22.5 ) this._once( 'act4:levBite', () => app.hunt?.previewBossAttack?.( 'leviathan', 'triple_bite' ) );
-				if ( t > 30.5 ) this._once( 'act4:levTsunami', () => app.hunt?.previewBossAttack?.( 'leviathan', 'maelstrom' ) );
-				const u = smooth( ( t - 20 ) / 20 );
-				this._setDroneCam( b.position.x - 10 + u * 12, lerp( 9.5, 13.5, u ), b.position.z - 8 + u * 8, b.position.x + 42, 4.0, b.position.z + 44 );
+				const dx = squid.pos.x - b.position.x, dz = squid.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
+				const sway = Math.sin( t * 0.28 ) * 10;
+				this._setDroneCam(
+					b.position.x - ( dx / L ) * 15 - ( dz / L ) * ( 11 + sway ),
+					9.2,
+					b.position.z - ( dz / L ) * 15 + ( dx / L ) * ( 11 + sway ),
+					( b.position.x + squid.pos.x ) * 0.5 + ( dx / L ) * 5, 2.8, ( b.position.z + squid.pos.z ) * 0.5 + ( dz / L ) * 5,
+				);
 			}
-		} else if ( id === 5 ) {
-			// Act 5: Deep-Sea Demon Whale Submarine Battle vs Colossal Abyssal Leviathan Sea-God!
+		} else if ( id === 8 ) {
+			// Act 8: Sea Titan #4 — Three-Headed Abyssal Hydra / Leviathan ('triple_bite' 三首狂噬 + 'maelstrom' 灭港海啸)!
+			app.settings.timeOfDay = 15.8;
+			if ( app.hunt?.ink ) app.hunt.ink.hidden = true;
+			const lev = app.hunt?.bosses?.get( 'leviathan' );
+			if ( lev ) {
+				lev.brain.y = -0.85;
+				lev.pos.set( lev.brain.x, -0.85, lev.brain.z );
+				lev.root.position.copy( lev.pos );
+				lev.root.visible = true;
+				if ( t > 2.5 ) this._once( 'act8:bite1', () => app.hunt?.previewBossAttack?.( 'leviathan', 'triple_bite' ) );
+				if ( t > 10.5 ) this._once( 'act8:fireLev', () => this._fireDeckCannonToward( lev.pos.clone().add( new Vector3( 0, 5, 0 ) ) ) );
+				if ( t > 18.0 ) this._once( 'act8:maelstrom', () => app.hunt?.previewBossAttack?.( 'leviathan', 'maelstrom' ) );
+				if ( t > 26.0 ) this._once( 'act8:bite2', () => {
+					app.hunt?.previewBossAttack?.( 'leviathan', 'triple_bite' );
+					this._fireDeckCannonToward( lev.pos.clone().add( new Vector3( 0, 5, 0 ) ) );
+				} );
+				const dx = lev.pos.x - b.position.x, dz = lev.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
+				const u = smooth( t / 34 );
+				this._setDroneCam(
+					b.position.x - ( dx / L ) * 18 - ( dz / L ) * lerp( 16, -12, u ),
+					lerp( 10.5, 14.5, u ),
+					b.position.z - ( dz / L ) * 18 + ( dx / L ) * lerp( 16, -12, u ),
+					lev.pos.x, 4.5, lev.pos.z,
+				);
+			}
+		} else if ( id === 9 ) {
+			// Act 9: Deep-Sea Demon Whale Submarine Battle vs Colossal Abyssal Leviathan Sea-God!
 			const abyss = app.hunt?.abyss;
-			this._once( 'act5:enterAbyss', () => {
+			this._once( 'act9:enterAbyss', () => {
 				if ( abyss && !abyss.active && !this._abyssEntering ) {
 					this._abyssEntering = true;
 					abyss.enter().finally( () => { this._abyssEntering = false; } );
@@ -812,15 +966,11 @@ export class DefenseDemoDirectorV89 {
 			} );
 			if ( abyss?.active ) {
 				if ( t < 11 ) {
-					// First-person submarine interior bridge & pressure gauges!
 					abyss.setCabin?.( true );
 					abyss.cameraMode = 'interior';
-					if ( abyss.interior?.p ) {
-						abyss.interior.p.yaw = Math.sin( t * 0.45 ) * 0.55;
-					}
+					if ( abyss.interior?.p ) abyss.interior.p.yaw = Math.sin( t * 0.45 ) * 0.55;
 				} else {
-					// Exterior Deep-Sea Submarine vs Colossal Leviathan Boss Battle!
-					this._once( 'act5:chaseMode', () => {
+					this._once( 'act9:chaseMode', () => {
 						abyss.setCabin?.( false );
 						abyss.cameraMode = 'chase';
 						abyss.bossLock = true;
@@ -828,58 +978,52 @@ export class DefenseDemoDirectorV89 {
 					} );
 					abyss.bossLock = true;
 					abyss.throttleHold = 0.65;
-					// Keep Colossal Sea-God Leviathan dramatically lit in the submarine's 64,000-lumen spotlight!
 					const fwdX = Math.sin( abyss.yaw ), fwdZ = Math.cos( abyss.yaw );
-					const sway = Math.sin( t * 0.55 ) * 16;
+					const sway = Math.sin( t * 0.55 ) * 15;
 					abyss.godPos.set(
-						abyss.pos.x + fwdX * 74 - fwdZ * sway,
-						abyss.pos.y - 4 + Math.sin( t * 0.7 ) * 5,
-						abyss.pos.z + fwdZ * 74 + fwdX * sway,
+						abyss.pos.x + fwdX * 72 - fwdZ * sway,
+						abyss.pos.y - 3 + Math.sin( t * 0.7 ) * 4,
+						abyss.pos.z + fwdZ * 72 + fwdX * sway,
 					);
 					abyss.godYaw = Math.atan2( abyss.pos.x - abyss.godPos.x, abyss.pos.z - abyss.godPos.z );
 					if ( abyss.god ) {
 						abyss.god.visible = true;
 						abyss.god.position.copy( abyss.godPos );
 					}
-					// Automated Torpedo, Rail Harpoon, Depth Charge, Boss Hydro-Jet Attack & Counter-Sonar Intercept!
-					if ( t > 13.5 ) this._once( 'act5:torp1', () => { abyss.fireCooldown = 0; abyss.fire?.(); } );
-					if ( t > 17.5 ) this._once( 'act5:harp1', () => { abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
-					if ( t > 22.0 ) this._once( 'act5:depth1', () => { abyss.chargeCooldown = 0; abyss.dropDepthCharge?.(); abyss.fireCooldown = 0; abyss.fire?.(); } );
-					if ( t > 27.5 ) this._once( 'act5:bossJet', () => { abyss.launchWaterJet?.( 2 ); abyss.launchWaterJet?.( 3 ); } );
-					if ( t > 29.2 ) this._once( 'act5:counterPulse', () => { abyss.counterPulseCooldown = 0; abyss.counterPulse?.(); } );
-					if ( t > 34.5 ) this._once( 'act5:torp2', () => { abyss.fireCooldown = 0; abyss.fire?.(); abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
+					if ( t > 13.0 ) this._once( 'act9:torp1', () => { abyss.fireCooldown = 0; abyss.fire?.(); } );
+					if ( t > 17.0 ) this._once( 'act9:harp1', () => { abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
+					if ( t > 21.5 ) this._once( 'act9:depth1', () => { abyss.chargeCooldown = 0; abyss.dropDepthCharge?.(); abyss.fireCooldown = 0; abyss.fire?.(); } );
+					if ( t > 27.5 ) this._once( 'act9:bossJet', () => { abyss.launchWaterJet?.( 2 ); abyss.launchWaterJet?.( 3 ); } );
+					if ( t > 29.2 ) this._once( 'act9:counterPulse', () => { abyss.counterPulseCooldown = 0; abyss.counterPulse?.(); } );
+					if ( t > 35.0 ) this._once( 'act9:torp2', () => { abyss.fireCooldown = 0; abyss.fire?.(); abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
 				}
 				if ( t > 42.5 ) {
-					this._once( 'act5:exitAbyss', () => {
+					this._once( 'act9:exitAbyss', () => {
 						abyss.exit();
-						app.boatCtl.position.copy( WORLD.boatDock.position );
-						app.boatCtl.velocity.set( 0, 0, 0 );
-						app.boatCtl.moored = true;
+						b.position.copy( WORLD.boatDock.position );
+						b.velocity.set( 0, 0, 0 );
+						b.moored = true;
 					} );
 				}
 			}
-		} else if ( id === 6 ) {
-			// Act 6: Land Wildlife Montage (Deer, Fox, Boar, Wolf, Pteranodon, Manta Ray, Expedition Captain) -> Bear Claw Attack -> 12m T-Rex Jaw Bite Duel!
+		} else if ( id === 10 ) {
+			// Act 10: All Land Wildlife + Expedition Captain -> Moss Brown Bear Swipe -> 12m T-Rex Jaw Bite Duel!
 			app.settings.timeOfDay = 10.4;
-			if ( t < 13 ) {
-				if ( t < 4.5 ) {
-					// Deer, Fox, Boar grazing/trotting together on emerald meadow
+			if ( t < 12 ) {
+				if ( t < 4.0 ) {
 					const a0 = la?.animals?.[ 0 ];
 					if ( a0 ) {
 						const ay = td.heightAt( a0.x, a0.z );
 						this._setDroneCam( a0.x + 3.6, ay + 1.5, a0.z + 3.6, a0.x, ay + 0.8, a0.z );
 					}
-				} else if ( t < 9.0 ) {
-					// Expedition Guild Hall & Expedition Captain + soaring Pteranodon overhead
+				} else if ( t < 8.0 ) {
 					const cap = la?.artistSites?.captain;
-					if ( cap ) {
-						this._setDroneCam( cap.p.x - 3.2, cap.p.y + 1.65, cap.p.z + 3.2, cap.p.x, cap.p.y + 1.1, cap.p.z );
-					} else {
+					if ( cap ) this._setDroneCam( cap.p.x - 3.2, cap.p.y + 1.65, cap.p.z + 3.2, cap.p.x, cap.p.y + 1.1, cap.p.z );
+					else {
 						const hy = td.heightAt( 175, -187 );
 						this._setDroneCam( 171, hy + 2.2, -183, 190, hy + 3.0, -190 );
 					}
 				} else {
-					// Wolf pack / Pteranodon canyon flyover
 					const ptero = la?.ecologyV74?.actors?.find( x => x.key === 'ptero' );
 					const wolf = la?.ecologyV74?.actors?.find( x => x.key === 'wolf' );
 					const focus = wolf || ptero;
@@ -891,66 +1035,42 @@ export class DefenseDemoDirectorV89 {
 						this._setDroneCam( 345, cy + 16, -615, 349, cy + 12, -630 );
 					}
 				}
-			} else if ( t < 24 ) {
-				// Moss Brown Bear Close Encounter & Stand-Angry Swipe Attack!
+			} else if ( t < 23 ) {
 				const bear = la?.enemies?.find( e => e.type === 'bear' );
-				this._once( 'act6:bear', () => {
-					if ( bear ) {
-						bear.dead = false;
-						bear.hp = bear.maxHp;
-						bear.x = BEAR_HOME.x;
-						bear.z = BEAR_HOME.z;
-						bear.alert = 8;
-					}
+				this._once( 'act10:bear', () => {
+					if ( bear ) { bear.dead = false; bear.hp = bear.maxHp; bear.x = BEAR_HOME.x; bear.z = BEAR_HOME.z; bear.alert = 8; }
 					this._placePlayerWalk( BEAR_HOME.x, BEAR_HOME.z + 3.1, BEAR_HOME.x, BEAR_HOME.z, -0.05 );
 					la?.selectWeapon?.( 'cutlass' );
 				} );
-				if ( bear ) {
-					this._placePlayerWalk( bear.x + Math.sin( t * 0.6 ) * 1.4, bear.z + 2.55, bear.x, bear.z, -0.06 );
-				}
-				if ( t > 16.5 ) this._once( 'act6:bearSwing', () => { la.hp = 100; la.stamina = 100; la?._swing?.( false ); } );
-				if ( t > 20.5 ) this._once( 'act6:bearHeavy', () => { la.hp = 100; la.stamina = 100; la?._swing?.( true ); } );
+				if ( bear ) this._placePlayerWalk( bear.x + Math.sin( t * 0.6 ) * 1.4, bear.z + 2.55, bear.x, bear.z, -0.06 );
+				if ( t > 15.5 ) this._once( 'act10:bearSwing', () => { la.hp = 100; la.stamina = 100; la?._swing?.( false ); } );
+				if ( t > 19.5 ) this._once( 'act10:bearHeavy', () => { la.hp = 100; la.stamina = 100; la?._swing?.( true ); } );
 			} else {
-				// 12-Meter Tyrannosaurus Rex Duel & Authored Jaw Bite Attack in Fossil Valley!
 				const rex = la?.rex;
-				this._once( 'act6:rex', () => {
-					if ( rex?.e ) {
-						rex.e.dead = false;
-						rex.e.hp = REX.hp;
-						rex.e.x = REX.home.x;
-						rex.e.z = REX.home.z;
-						rex.e.alert = 10;
-					}
+				this._once( 'act10:rex', () => {
+					if ( rex?.e ) { rex.e.dead = false; rex.e.hp = REX.hp; rex.e.x = REX.home.x; rex.e.z = REX.home.z; rex.e.alert = 10; }
 					this._placePlayerWalk( REX.home.x, REX.home.z + 7.2, REX.home.x, REX.home.z, 0.08 );
 					la?.selectWeapon?.( 'polearm' );
 				} );
 				if ( rex?.e ) {
-					la.hp = 100;
-					la.stamina = 100;
-					const d = lerp( 7.5, 4.9, smooth( ( t - 24 ) / 10 ) );
-					const ang = ( t - 24 ) * 0.22;
+					la.hp = 100; la.stamina = 100;
+					const d = lerp( 7.5, 4.9, smooth( ( t - 23 ) / 10 ) );
+					const ang = ( t - 23 ) * 0.22;
 					this._placePlayerWalk( rex.e.x + Math.sin( ang ) * d, rex.e.z + Math.cos( ang ) * d, rex.e.x, rex.e.z, 0.10 );
-					if ( t > 31.0 ) this._once( 'act6:rexHit', () => la?._swing?.( true ) );
+					if ( t > 30.0 ) this._once( 'act10:rexHit', () => la?._swing?.( true ) );
 				}
 			}
-		} else if ( id === 7 ) {
-			// Act 7: 27m Optical Lighthouse Mirrors & Warden Shockwave Boss -> Tidal Night Wraith/Hound/Crab/Skeleton Stealth FOV Cone!
+		} else if ( id === 11 ) {
+			// Act 11: Optical Lighthouse 3 Mirrors + Warden Boss -> Tidal Night Wraith/Hound/Crab/Skeleton Rear-Blindspot FOV Stealth!
 			if ( t < 13 ) {
 				app.settings.timeOfDay = 17.8;
-				this._once( 'act7:lighthouse', () => {
+				this._once( 'act11:lighthouse', () => {
 					if ( la ) {
 						la.progress.stage = 3;
 						la.progress.mirrors = [ 2, 1, 3 ];
 						la._syncQuestVisuals?.();
 						const warden = la.enemies.find( e => e.type === 'warden' );
-						if ( warden ) {
-							warden.dead = false;
-							warden.hp = warden.maxHp;
-							warden.x = -143;
-							warden.z = -271;
-							warden.alert = 8;
-							warden.model.group.visible = true;
-						}
+						if ( warden ) { warden.dead = false; warden.hp = warden.maxHp; warden.x = -143; warden.z = -271; warden.alert = 8; warden.model.group.visible = true; }
 					}
 				} );
 				const warden = la?.enemies?.find( e => e.type === 'warden' );
@@ -960,20 +1080,16 @@ export class DefenseDemoDirectorV89 {
 				} else if ( warden ) {
 					la.hp = 100;
 					this._placePlayerWalk( warden.x + 2.2, warden.z + 4.4, warden.x, warden.z, 0.06 );
-					if ( t > 8.5 ) this._once( 'act7:wardenSwing', () => { la?.selectWeapon?.( 'cutlass' ); la?._swing?.( false ); } );
+					if ( t > 8.5 ) this._once( 'act11:wardenSwing', () => { la?.selectWeapon?.( 'cutlass' ); la?._swing?.( false ); } );
 				}
 			} else {
-				// Tidal Night: Flashlight Wraith + Hound + Coastal Carapace Crab + Skeleton Rear-Blindspot Stealth & Smooth Inertial Turn!
 				app.settings.timeOfDay = 21.4;
-				this._once( 'act7:nightSquad', () => {
+				this._once( 'act11:nightSquad', () => {
 					if ( app.localLights?.flashlight ) app.localLights.flashlight.on = true;
 					la?.selectWeapon?.( 'cutlass' );
 					let sk = la?.enemies?.find( e => e.id === 'demo-stealth-skeleton' );
 					if ( !sk && la ) sk = la._addEnemy( 'demo-stealth-skeleton', 'skeleton', 74, -84, {} );
-					if ( sk ) {
-						sk.dead = false; sk.hp = sk.maxHp;
-						sk.x = 74; sk.z = -84; sk.yaw = Math.PI; sk.yawRate = 0; sk.alert = 0; sk.state = 'idle';
-					}
+					if ( sk ) { sk.dead = false; sk.hp = sk.maxHp; sk.x = 74; sk.z = -84; sk.yaw = Math.PI; sk.yawRate = 0; sk.alert = 0; sk.state = 'idle'; }
 					const wr = la?.enemies?.find( e => e.type === 'wraith' );
 					if ( wr ) { wr.dead = false; wr.x = 70.5; wr.z = -87.5; wr.model.group.visible = true; }
 					const cr = la?.enemies?.find( e => e.type === 'crab' );
@@ -981,18 +1097,17 @@ export class DefenseDemoDirectorV89 {
 				} );
 				const sk = la?.enemies?.find( e => e.id === 'demo-stealth-skeleton' );
 				if ( sk ) {
-					// Sneak smoothly behind Skeleton's rear blindspot (-Z -> +Z) from 8.5m down to 2.6m so he hears footsteps at ~t=23s and turns smoothly!
-					const d = lerp( 8.2, 2.4, smooth( ( t - 13 ) / 12 ) );
+					const d = lerp( 8.2, 2.4, smooth( ( t - 13 ) / 11 ) );
 					this._placePlayerWalk( sk.x, sk.z + d, sk.x, sk.z, -0.05 );
-					if ( t > 26.5 ) this._once( 'act7:backstab', () => la?._swing?.( true ) );
+					if ( t > 25.5 ) this._once( 'act11:backstab', () => la?._swing?.( true ) );
 				}
 			}
-		} else if ( id === 8 ) {
-			// Act 8: Sunken Cave Pirate Camp, Empty-Hand -> 3D Cutlass -> 3D Spear, Captain Barbarossa Phase 1 & Phase 2 Guards + Golden Plunder Chest!
+		} else if ( id === 12 ) {
+			// Act 12: Sunken Cave Pirate Camp, Empty-Hand -> 3D Cutlass -> 3D Spear, Captain Barbarossa Phase 1 & 2 + Golden Plunder Chest!
 			app.settings.timeOfDay = 11.0;
 			if ( app.localLights?.flashlight ) app.localLights.flashlight.on = false;
 			if ( t < 9 ) {
-				this._once( 'act8:camp', () => {
+				this._once( 'act12:camp', () => {
 					la?.sheathe?.( true );
 					la.progress.corsairDefeated = false;
 					let cor = la.enemies.find( e => e.type === 'corsair' );
@@ -1000,37 +1115,27 @@ export class DefenseDemoDirectorV89 {
 					cor.dead = false; cor.hp = cor.maxHp; cor.x = CORSAIR.arena.x; cor.z = CORSAIR.arena.z; cor.summonedGuards = false;
 					this._placePlayerWalk( 390, -450, 390, -464, -0.04 );
 				} );
-				const zWalk = lerp( -449, -462, smooth( t / 9 ) );
-				this._placePlayerWalk( 390, zWalk, 390, -475, -0.04 );
-				if ( t > 3.0 ) this._once( 'act8:draw1', () => la?.selectWeapon?.( 'cutlass' ) );
-				if ( t > 6.0 ) this._once( 'act8:draw2', () => la?.selectWeapon?.( 'polearm' ) );
-			} else if ( t < 27 ) {
+				this._placePlayerWalk( 390, lerp( -449, -462, smooth( t / 9 ) ), 390, -475, -0.04 );
+				if ( t > 3.0 ) this._once( 'act12:draw1', () => la?.selectWeapon?.( 'cutlass' ) );
+				if ( t > 6.0 ) this._once( 'act12:draw2', () => la?.selectWeapon?.( 'polearm' ) );
+			} else if ( t < 25 ) {
 				const cor = la?.enemies?.find( e => e.type === 'corsair' );
-				this._once( 'act8:duelStart', () => {
-					la?.selectWeapon?.( 'cutlass' );
-					if ( cor ) { cor.alert = 10; }
-				} );
+				this._once( 'act12:duelStart', () => { la?.selectWeapon?.( 'cutlass' ); if ( cor ) cor.alert = 10; } );
 				if ( cor && !cor.dead ) {
 					la.hp = 100; la.stamina = 100;
 					const ang = ( t - 9 ) * 0.35;
 					this._placePlayerWalk( cor.x + Math.sin( ang ) * 2.55, cor.z + Math.cos( ang ) * 2.55, cor.x, cor.z, -0.05 );
-					if ( t > 12.0 ) this._once( 'act8:hit1', () => la?._swing?.( false ) );
-					if ( t > 15.5 ) this._once( 'act8:phase2', () => {
-						cor.hp = Math.min( cor.hp, Math.floor( cor.maxHp * 0.36 ) ); // Triggers Phase-2 outer corridor Skeleton Guards!
-						la?._swing?.( true );
-					} );
-					if ( t > 20.0 ) this._once( 'act8:guardBlock', () => { app.input.rightDown = true; la.guardPressedAt = la.time; } );
-					if ( t > 22.2 ) this._once( 'act8:guardRelease', () => { app.input.rightDown = false; la?._swing?.( true ); } );
-					if ( t > 25.2 ) this._once( 'act8:finishBoss', () => {
-						cor.hp = 10;
-						la.attackCooldown = 0;
-						la?._swing?.( true );
+					if ( t > 11.5 ) this._once( 'act12:hit1', () => la?._swing?.( false ) );
+					if ( t > 14.8 ) this._once( 'act12:phase2', () => { cor.hp = Math.min( cor.hp, Math.floor( cor.maxHp * 0.36 ) ); la?._swing?.( true ); } );
+					if ( t > 18.8 ) this._once( 'act12:guardBlock', () => { app.input.rightDown = true; la.guardPressedAt = la.time; } );
+					if ( t > 20.8 ) this._once( 'act12:guardRelease', () => { app.input.rightDown = false; la?._swing?.( true ); } );
+					if ( t > 23.5 ) this._once( 'act12:finishBoss', () => {
+						cor.hp = 10; la.attackCooldown = 0; la?._swing?.( true );
 						if ( !cor.dead ) { cor.hp = 0; cor.dead = true; la._defeated( cor ); }
 					} );
 				}
 			} else {
-				// Open Captain Barbarossa's 3D Golden Plunder Chest!
-				this._once( 'act8:faceChest', () => {
+				this._once( 'act12:faceChest', () => {
 					app.input.rightDown = false;
 					if ( la?.corsairChest ) {
 						la.corsairChest.opened = false;
@@ -1039,7 +1144,7 @@ export class DefenseDemoDirectorV89 {
 						this._placePlayerWalk( cp.x - 1.7, cp.z + 1.7, cp.x, cp.z, -0.18 );
 					}
 				} );
-				if ( t > 29.2 ) this._once( 'act8:openChest', () => {
+				if ( t > 27.2 ) this._once( 'act12:openChest', () => {
 					if ( la?.corsairChest ) {
 						la.sheathe?.( true );
 						la.corsairChest.opened = true;
@@ -1048,62 +1153,49 @@ export class DefenseDemoDirectorV89 {
 					}
 				} );
 			}
-		} else if ( id === 9 ) {
-			// Act 9: Mine Shaft Lift + West Crystal Lake Emerald Serpent Attack + Cave Raptor Lurker Ambush Attack!
+		} else if ( id === 13 ) {
+			// Act 13: Mine Shaft Lift + West Crystal Lake Emerald Serpent + Cave Raptor Lurker Ambush!
 			app.settings.timeOfDay = 20.8;
-			if ( t < 12 ) {
+			if ( t < 11 ) {
 				const ug = la?.undergroundV85;
-				this._once( 'act9:serpent', () => {
+				this._once( 'act13:serpent', () => {
 					const w = app.game?.state;
 					if ( w ) {
 						for ( const r of [ 'relic1', 'relic2', 'relic3' ] ) collectDeposit( w, r );
 						const gi = w.underground?.collected?.indexOf( 'guardian' );
 						if ( gi >= 0 ) w.underground.collected.splice( gi, 1 );
 					}
-					if ( ug?.guard ) {
-						ug.guard.hp = ug.guard.maxHp;
-						ug.guard.g.visible = true;
-						ug.guard.alert = 8;
-					}
+					if ( ug?.guard ) { ug.guard.hp = ug.guard.maxHp; ug.guard.g.visible = true; ug.guard.alert = 8; }
 					la?.selectWeapon?.( 'polearm' );
 				} );
-				if ( t < 4.2 ) {
-					// Show Mine Shaft Lift & subterranean cavern vista
+				if ( t < 3.8 ) {
 					const lift = la?.expeditionCave?.lift;
-					if ( lift ) {
-						this._placePlayerWalk( lift.upper.x + 2.8, lift.upper.z + 2.8, lift.upper.x, lift.upper.z, -0.12 );
-					}
+					if ( lift ) this._placePlayerWalk( lift.upper.x + 2.8, lift.upper.z + 2.8, lift.upper.x, lift.upper.z, -0.12 );
 				} else if ( ug?.guard ) {
 					la.hp = 100;
 					this._placePlayerWalk( GUARDIAN.x - 2.6, GUARDIAN.z - 2.6, GUARDIAN.x, GUARDIAN.z, -0.08 );
-					if ( t > 8.5 ) this._once( 'act9:serpHit', () => la?._swing?.( true ) );
+					if ( t > 7.8 ) this._once( 'act13:serpHit', () => la?._swing?.( true ) );
 				}
 			} else {
-				// West Cave Nest: Cave Raptor Lurker Boss with Orange Directional Telegraph Sector!
-				this._once( 'act9:lurker', () => {
+				this._once( 'act13:lurker', () => {
 					const rec = app.game?.state?.rewardReceipts;
 					if ( rec ) {
 						if ( !rec.includes( LURKER.prerequisite ) ) rec.push( LURKER.prerequisite );
 						const li = rec.indexOf( LURKER.receipt );
 						if ( li >= 0 ) rec.splice( li, 1 );
 					}
-					if ( la?.lurker ) {
-						la.lurker.dead = false;
-						la.lurker.hp = LURKER.hp;
-						la.lurker.alert = 8;
-					}
+					if ( la?.lurker ) { la.lurker.dead = false; la.lurker.hp = LURKER.hp; la.lurker.alert = 8; }
 					la?.selectWeapon?.( 'cutlass' );
 				} );
 				la.hp = 100;
-				const sway = Math.sin( ( t - 12 ) * 0.5 ) * 1.1;
-				this._placePlayerWalk( LURKER.x + sway, LURKER.z + 3.2, LURKER.x, LURKER.z, -0.10 );
-				if ( t > 18.5 ) this._once( 'act9:lurkHit', () => la?._swing?.( true ) );
+				this._placePlayerWalk( LURKER.x + Math.sin( ( t - 11 ) * 0.5 ) * 1.1, LURKER.z + 3.2, LURKER.x, LURKER.z, -0.10 );
+				if ( t > 17.5 ) this._once( 'act13:lurkHit', () => la?._swing?.( true ) );
 			}
-		} else if ( id === 10 ) {
-			// Act 10: Deep Underground Kingdom 3 Halls (Spiders/Matriarch -> Elixir -> Scorpions/King -> Throne Blessing + Spear Sentinels & 4.7m Abyssal Titan) -> Sunrise Finale!
+		} else if ( id === 14 ) {
+			// Act 14: Deep Underground Kingdom 3 Halls + WGSL Crystal Veins + Sunrise Finale!
 			const realm = la?.deepRealmV86;
-			if ( t < 28 && realm ) {
-				this._once( 'act10:enterRealm', () => {
+			if ( t < 27 && realm ) {
+				this._once( 'act14:enterRealm', () => {
 					la.battleTimer = 0; la.hp = 100; la.stamina = 100;
 					this._placePlayerWalk( 350, -585.5, 350, -586, 0 );
 					realm.transition( true );
@@ -1111,60 +1203,48 @@ export class DefenseDemoDirectorV89 {
 				} );
 				la.hp = 100; la.stamina = 100;
 				const placeInRealm = ( xOff, d, lookX, lookD, pitch = -0.05 ) => {
-					const py = realmProfile( d ).y;
-					this._placePlayerWalk( REALM.x + xOff, REALM.z - d, REALM.x + lookX, REALM.z - lookD, pitch, py );
+					this._placePlayerWalk( REALM.x + xOff, REALM.z - d, REALM.x + lookX, REALM.z - lookD, pitch, realmProfile( d ).y );
 				};
 				if ( t < 9 ) {
-					// Hall 1: WGSL Crystal Vein Cavern, 3D Stone Arch, Shadow Spiders & Spider Matriarch
-					const d = lerp( 8.5, 19.5, smooth( t / 9 ) );
-					placeInRealm( Math.sin( t * 0.5 ) * 1.2, d, 0, 23.5, -0.05 );
-					if ( t > 5.5 ) this._once( 'act10:h1Hit', () => la?._swing?.( true ) );
+					placeInRealm( Math.sin( t * 0.5 ) * 1.2, lerp( 8.5, 19.5, smooth( t / 9 ) ), 0, 23.5, -0.05 );
+					if ( t > 5.5 ) this._once( 'act14:h1Hit', () => la?._swing?.( true ) );
 				} else if ( t < 18 ) {
-					// Ramp Elixir Shrine Drink (9..12s) -> Hall 2: Crystal Scorpions & Scorpion King (12..18s)
 					if ( t < 12 ) {
 						placeInRealm( -0.8, 33.8, -2.3, 35.5, -0.10 );
-						this._once( 'act10:elixir', () => {
+						this._once( 'act14:elixir', () => {
 							if ( realm.elixirs?.[ 0 ] ) realm.elixirs[ 0 ].usedAt = realm.time;
 							la._message( '✦ 饮下深渊灵药：生命恢复 +65，体力已回满！', 3.5 );
 						} );
 					} else {
-						const d = lerp( 47, 60.5, smooth( ( t - 12 ) / 6 ) );
-						placeInRealm( Math.cos( t * 0.6 ) * 1.4, d, 0, 64, -0.05 );
-						if ( t > 15.5 ) this._once( 'act10:h2Hit', () => { la?.selectWeapon?.( 'polearm' ); la?._swing?.( true ); } );
+						placeInRealm( Math.cos( t * 0.6 ) * 1.4, lerp( 47, 60.5, smooth( ( t - 12 ) / 6 ) ), 0, 64, -0.05 );
+						if ( t > 15.5 ) this._once( 'act14:h2Hit', () => { la?.selectWeapon?.( 'polearm' ); la?._swing?.( true ); } );
 					}
 				} else {
-					// Hall 3: Royal Throne Blessing + Skeleton Spear Sentinels & 4.7m Winged Abyssal Rock King + Golden Boss Chest!
-					if ( t < 21.5 ) {
+					if ( t < 21 ) {
 						placeInRealm( 0, 125.8, 0, 129, -0.06 );
-						this._once( 'act10:throne', () => {
+						this._once( 'act14:throne', () => {
 							realm.blessingTimer = 180;
 							la._message( '✦ 古王战意觉醒：180秒内深渊近战伤害提升 25%！', 4 );
 						} );
 					} else {
 						placeInRealm( Math.sin( t * 0.5 ) * 2.0, 113.5, 0, 120, 0.04 );
-						if ( t > 24.0 ) this._once( 'act10:h3Hit', () => {
+						if ( t > 23.5 ) this._once( 'act14:h3Hit', () => {
 							la?._swing?.( true );
 							if ( realm.chests?.[ 2 ]?.lid ) realm.chests[ 2 ].lid.rotation.z = 1.02;
 						} );
 					}
 				}
 			} else {
-				// 28..34s: Grand Golden Sunrise Aerial Finale over the 22m 3D Dutch Ship & Tidewater Harbor!
-				this._once( 'act10:sunrise', () => {
+				this._once( 'act14:sunrise', () => {
 					if ( realm?.active ) realm.detach();
 					la?.sheathe?.( true );
-					app.boatCtl.position.copy( WORLD.boatDock.position );
-					app.boatCtl.moored = true;
+					b.position.copy( WORLD.boatDock.position );
+					b.moored = true;
 				} );
-				const u = smooth( ( t - 28 ) / 6 );
+				const u = smooth( ( t - 27 ) / 7 );
 				app.settings.timeOfDay = lerp( 6.35, 7.15, u );
-				const shipP = app.boatCtl.position;
-				this._setDroneCam(
-					shipP.x - lerp( 18, 42, u ),
-					lerp( 8, 22, u ),
-					shipP.z - lerp( 16, 36, u ),
-					shipP.x + 6, 4.0, shipP.z + 4,
-				);
+				const sp = b.position;
+				this._setDroneCam( sp.x - lerp( 18, 42, u ), lerp( 8, 22, u ), sp.z - lerp( 16, 36, u ), sp.x + 6, 4.0, sp.z + 4 );
 			}
 		}
 	}
@@ -1176,7 +1256,6 @@ export class DefenseDemoDirectorV89 {
 		const clk = this.dock?.querySelector( '[data-demo-clock]' );
 		if ( clk ) clk.textContent = `${ fmt( this.elapsed ) } / ${ fmt( TOTAL_DEMO_SECONDS ) }`;
 
-		// Find active & next spoken sentence in act.lines
 		let curIdx = act.lines.findIndex( l => localT >= l[ 0 ] && localT < l[ 1 ] );
 		if ( curIdx < 0 ) curIdx = act.lines.length - 1;
 		const curLine = act.lines[ curIdx ];
@@ -1193,7 +1272,6 @@ export class DefenseDemoDirectorV89 {
 		if ( nxtEl ) nxtEl.textContent = nextLine ? `下一句预告：${ nextLine[ 2 ] }` : '（最后一幕收尾致谢）';
 	}
 
-	// Runs synchronously right after GPU.submit() while the WebGPU swapchain frame is fresh!
 	afterSubmit() {
 		if ( !this.recording || !this._compCtx || !this._compCanvas || this.paused ) return;
 		const src = this.app.engine?.canvas;
@@ -1204,16 +1282,14 @@ export class DefenseDemoDirectorV89 {
 		const h = this._compCanvas.height;
 		ctx.drawImage( src, 0, 0, w, h );
 
-		// Broadcast-clean top-left tech pill & bottom-left chapter card burned into exported video (NO teleprompter!)
 		const act = DEFENSE_DEMO_ACTS.find( a => this.elapsed >= a.start && this.elapsed < a.end ) || DEFENSE_DEMO_ACTS[ DEFENSE_DEMO_ACTS.length - 1 ];
 		const scale = w / 1280;
 
-		// Top-left WebGPU badge
 		ctx.save();
 		ctx.fillStyle = 'rgba(6, 20, 30, 0.76)';
 		ctx.strokeStyle = 'rgba(89, 227, 207, 0.65)';
 		ctx.lineWidth = 1.2 * scale;
-		const pillW = 290 * scale, pillH = 30 * scale, px = 20 * scale, py = 18 * scale;
+		const pillW = 300 * scale, pillH = 30 * scale, px = 20 * scale, py = 18 * scale;
 		ctx.beginPath();
 		ctx.roundRect( px, py, pillW, pillH, 15 * scale );
 		ctx.fill();
@@ -1223,9 +1299,8 @@ export class DefenseDemoDirectorV89 {
 		const fps = Math.round( this.app.fps || 60 );
 		ctx.fillText( `STORMWAKE · WebGPU 实时渲染 · ${ fps } FPS`, px + 14 * scale, py + 19.5 * scale );
 
-		// Bottom-left Chapter Lower-Third Banner
-		const cardW = 540 * scale, cardH = 56 * scale, cx = 20 * scale, cy = h - cardH - 20 * scale;
-		ctx.fillStyle = 'rgba(5, 17, 27, 0.80)';
+		const cardW = 580 * scale, cardH = 56 * scale, cx = 20 * scale, cy = h - cardH - 20 * scale;
+		ctx.fillStyle = 'rgba(5, 17, 27, 0.82)';
 		ctx.beginPath();
 		ctx.roundRect( cx, cy, cardW, cardH, 10 * scale );
 		ctx.fill();
@@ -1235,11 +1310,11 @@ export class DefenseDemoDirectorV89 {
 		ctx.fillRect( cx, cy + 8 * scale, 4 * scale, cardH - 16 * scale );
 
 		ctx.fillStyle = '#ffffff';
-		ctx.font = `700 ${ Math.round( 15 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
+		ctx.font = `700 ${ Math.round( 14.5 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
 		ctx.fillText( act.title, cx + 14 * scale, cy + 24 * scale );
 
 		ctx.fillStyle = '#a8dcd4';
-		ctx.font = `500 ${ Math.round( 11.5 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
+		ctx.font = `500 ${ Math.round( 11.2 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
 		ctx.fillText( act.subtitle, cx + 14 * scale, cy + 44 * scale );
 		ctx.restore();
 	}

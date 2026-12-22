@@ -222,12 +222,14 @@ test( 'V88: default heritage 3D Dutch ship enabled; creatures obey FOV cone, LOS
 
 import { DEFENSE_DEMO_ACTS, TOTAL_DEMO_SECONDS } from '../src/course/DefenseDemoDirectorV89.js';
 import { PirateThemeSynthV89 } from '../src/course/PirateThemeSynthV89.js';
-test( 'V89: 10-act defense demo director timeline covers 348s contiguously and PirateThemeSynth score builds 36 bars', () => {
-	assert.equal( DEFENSE_DEMO_ACTS.length, 10 );
+test( 'V89: 14-act defense demo director timeline covers 456s contiguously and PirateThemeSynth score builds 36 bars', () => {
+	assert.equal( DEFENSE_DEMO_ACTS.length, 14 );
+	assert.equal( TOTAL_DEMO_SECONDS, 456 );
 	assert.equal( DEFENSE_DEMO_ACTS[ 0 ].start, 0 );
 	assert.equal( DEFENSE_DEMO_ACTS.at( -1 ).end, TOTAL_DEMO_SECONDS );
 	for ( let i = 0; i < DEFENSE_DEMO_ACTS.length; i ++ ) {
 		const act = DEFENSE_DEMO_ACTS[ i ];
+		assert.ok( act.badge && act.badge.length >= 8, `Act ${ act.id } must have a clear untruncated badge` );
 		if ( i > 0 ) assert.equal( act.start, DEFENSE_DEMO_ACTS[ i - 1 ].end, `Act ${ act.id } must follow previous act contiguously` );
 		assert.ok( act.lines.length >= 2, `Act ${ act.id } must have synchronized teleprompter lines` );
 	}

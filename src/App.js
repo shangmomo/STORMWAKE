@@ -687,6 +687,7 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		}
 		// The abyss is a separate controllable vehicle. Preserve the surface
 		// ship's pose, throttle, fuel and wake until the captain returns.
+		this.demoDirector?.beforeSim?.( dt );
 		if ( !this.hunt?.abyss?.active ) {
 			// A single spatial weather sample drives sails and camera-side wind VFX.
 			// Spectrum stays fixed to avoid FFT discontinuities in older water code.
@@ -725,7 +726,6 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		if ( this.crew ) this.crew.update( dt );
 		if ( this.oceanChart ) this.oceanChart.update( dt );
 		if ( this.boatRecovery ) this.boatRecovery.update( dt );
-		this.demoDirector?.beforeRender?.( dt );
 		if(this.voyageM1){
 			const w=weatherAt(this.camera.position.x,this.camera.position.z,G.time.value);
 			const a=Math.min(1,Math.max(0,dt)*.8);
@@ -820,6 +820,7 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		if ( this.hunt ) this.hunt.bosses.update( dt );
 		this.boat.update( dt );
 		this.wildlife.update( dt, this.camera, this.freeCam ? null : this.player );
+		this.demoDirector?.beforeRender?.( dt );
 		this.localLights.update( this.camera, dt );
 
 		// ---- render
