@@ -219,3 +219,19 @@ test( 'V88: default heritage 3D Dutch ship enabled; creatures obey FOV cone, LOS
 	const spd1 = stepInertialVelocity( guard, 0, 4.0, 1 / 60, { accel: 9.0, brake: 12.0 } );
 	assert.ok( spd1 > 0 && spd1 < 0.25, `Velocity must ramp smoothly without blinking, got ${ spd1 }` );
 } );
+
+import { DEFENSE_DEMO_ACTS, TOTAL_DEMO_SECONDS } from '../src/course/DefenseDemoDirectorV89.js';
+import { PirateThemeSynthV89 } from '../src/course/PirateThemeSynthV89.js';
+test( 'V89: 10-act defense demo director timeline covers 348s contiguously and PirateThemeSynth score builds 36 bars', () => {
+	assert.equal( DEFENSE_DEMO_ACTS.length, 10 );
+	assert.equal( DEFENSE_DEMO_ACTS[ 0 ].start, 0 );
+	assert.equal( DEFENSE_DEMO_ACTS.at( -1 ).end, TOTAL_DEMO_SECONDS );
+	for ( let i = 0; i < DEFENSE_DEMO_ACTS.length; i ++ ) {
+		const act = DEFENSE_DEMO_ACTS[ i ];
+		if ( i > 0 ) assert.equal( act.start, DEFENSE_DEMO_ACTS[ i - 1 ].end, `Act ${ act.id } must follow previous act contiguously` );
+		assert.ok( act.lines.length >= 2, `Act ${ act.id } must have synchronized teleprompter lines` );
+	}
+	const bgm = new PirateThemeSynthV89();
+	assert.equal( bgm.score.totalBars, 36 );
+	assert.ok( bgm.score.melody.length > 90, 'Pirate theme melody notes populated' );
+} );

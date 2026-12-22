@@ -22,6 +22,7 @@ import { HuntCombat } from './oceanhunt/HuntCombat.js';
 import './oceanhunt/ocean-hunt.css';
 import './oceanhunt/abyss-raid.css';
 import { CoopClient } from './oceanhunt/CoopClient.js';
+import { DefenseDemoDirectorV89 } from './course/DefenseDemoDirectorV89.js';
 import './oceanhunt/crew.css';
 import './land/land-adventure.css';
 import './voyage/voyage-m1.css';
@@ -62,6 +63,7 @@ app.init( bootProgress ).then( async () => {
 		app.oceanChart = new OceanChart( app );
 		app.boatRecovery = new BoatRecovery( app );
         app.hudMode = new HUDMode(app);
+		app.demoDirector = new DefenseDemoDirectorV89( app );
 		// Opt-in hook for the isolated browser acceptance test; never included in production builds.
 		if ( import.meta.env.DEV && app.qs.has( 'islandtest' ) ) window.__islandLifeTest = { app };
 
