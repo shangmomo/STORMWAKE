@@ -27,12 +27,33 @@ import './oceanhunt/crew.css';
 import './land/land-adventure.css';
 import './voyage/voyage-m1.css';
 
-// ?bench runs in background tabs too (automation): rAF does not fire in a hidden page
-if ( /[?&]bench\b/.test( location.search ) ) {
+// ?bench and ?demo run smoothly even when webview throttles rAF: fall back if native rAF stalls >42ms
+if ( /[?&](bench|demo)\b/.test( location.search ) ) {
 
 	const raf = window.requestAnimationFrame.bind( window ), caf = window.cancelAnimationFrame.bind( window );
-	window.requestAnimationFrame = ( cb ) => document.visibilityState === 'hidden' ? setTimeout( () => cb( performance.now() ), 16 ) : raf( cb );
-	window.cancelAnimationFrame = ( id ) => ( clearTimeout( id ), caf( id ) );
+	const timers = new Map();
+	let nextId = 900000;
+	window.requestAnimationFrame = ( cb ) => {
+		if ( document.visibilityState === 'hidden' ) return setTimeout( () => cb( performance.now() ), 16 );
+		const id = ++ nextId;
+		let fired = false;
+		const run = ( ts ) => {
+			if ( fired ) return;
+			fired = true;
+			const entry = timers.get( id );
+			if ( entry ) { clearTimeout( entry.t ); caf( entry.r ); timers.delete( id ); }
+			cb( ts );
+		};
+		const r = raf( run );
+		const t = setTimeout( () => run( performance.now() ), 34 );
+		timers.set( id, { r, t } );
+		return id;
+	};
+	window.cancelAnimationFrame = ( id ) => {
+		const entry = timers.get( id );
+		if ( entry ) { clearTimeout( entry.t ); caf( entry.r ); timers.delete( id ); }
+		else { clearTimeout( id ); caf( id ); }
+	};
 
 }
 
@@ -41,6 +62,7 @@ const ui = new UI();
 const app = new App();
 app.playState = 'loading';
 window.__ui = ui;
+window.__app = app;
 
 let bootWatchdog;
 function bootProgress(p,text,until){ui.setLoading(p,text,until);clearTimeout(bootWatchdog);bootWatchdog=setTimeout(()=>showRuntimeFailure(app,new Error('启动阶段超过180秒无进度：'+text)),180000);}

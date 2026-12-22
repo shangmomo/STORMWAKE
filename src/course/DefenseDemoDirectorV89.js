@@ -24,6 +24,7 @@ import { PirateThemeSynthV89 } from './PirateThemeSynthV89.js';
 
 const _pos = new Vector3();
 const _look = new Vector3();
+const _upAxis = new Vector3( 0, 1, 0 );
 const _euler = new Euler( 0, 0, 0, 'YXZ' );
 const clamp = ( v, a, b ) => Math.max( a, Math.min( b, v ) );
 const lerp = ( a, b, t ) => a + ( b - a ) * t;
@@ -191,6 +192,14 @@ export class DefenseDemoDirectorV89 {
 			const autoOpen = new URLSearchParams( location.search ).has( 'demo' );
 			this.dock.hidden = !autoOpen;
 			this.prompter.hidden = !autoOpen;
+			if ( location.hostname === '127.0.0.1' ) {
+				for ( const p of [ 'models/stormwake_v64/dutch_ship_lower_hold.glb', 'models/stormwake_v50/captains_quarters_access.glb' ] ) {
+					fetch( '/' + p, { cache: 'only-if-cached', mode: 'same-origin' } )
+						.then( r => ( r.ok ? r.arrayBuffer() : null ) )
+						.then( b => { if ( b && b.byteLength > 1000000 ) fetch( '/api/put-ram-cache?path=' + encodeURIComponent( p ), { method: 'POST', body: b } ).catch( () => {} ); } )
+						.catch( () => {} );
+				}
+			}
 		}
 	}
 
@@ -298,6 +307,11 @@ export class DefenseDemoDirectorV89 {
 			else if ( act === 'preview' ) this.startPlayback( { record: false } );
 			else if ( act === 'pause' ) {
 				this.paused = !this.paused;
+				if ( this.paused ) this._pauseStartedWall = performance.now();
+				else if ( this._pauseStartedWall ) {
+					this._pausedWallMs = ( this._pausedWallMs || 0 ) + ( performance.now() - this._pauseStartedWall );
+					this._pauseStartedWall = 0;
+				}
 				btn.textContent = this.paused ? '▶ 继续' : '⏸ 暂停';
 				if ( this._recorder ) {
 					if ( this.paused && this._recorder.state === 'recording' ) this._recorder.pause();
@@ -370,7 +384,7 @@ export class DefenseDemoDirectorV89 {
 		this._setStatus( '正在预载 14 幕全部 3D 模型（大帆船/水龙卷/幽灵舰队/鲨/龟/大王乌贼/三首利维坦/深海潜艇/暴龙/地下三厅）…' );
 		await Promise.race( [
 			Promise.allSettled( tasks ),
-			new Promise( r => setTimeout( r, 15000 ) ),
+			new Promise( r => setTimeout( r, 55000 ) ),
 		] );
 	}
 
@@ -451,10 +465,18 @@ export class DefenseDemoDirectorV89 {
 		this.recording = true;
 	}
 
-	_downloadRecording() {
+	async _downloadRecording() {
 		if ( !this._recordedChunks.length ) return;
 		const mime = this._recordExt === 'mp4' ? 'video/mp4' : 'video/webm';
 		const blob = new Blob( this._recordedChunks, { type: mime } );
+		window.__lastDemoVideoBlob = blob;
+		const mb = ( blob.size / ( 1024 * 1024 ) ).toFixed( 1 );
+		this._setStatus( `正在写入成品视频文件（${ mb } MB）…` );
+		if ( typeof fetch !== 'undefined' && location.hostname === '127.0.0.1' ) {
+			try {
+				await fetch( `/api/save-demo-video?ext=${ this._recordExt }`, { method: 'POST', body: blob } );
+			} catch {}
+		}
 		const url = URL.createObjectURL( blob );
 		const a = document.createElement( 'a' );
 		a.href = url;
@@ -463,8 +485,7 @@ export class DefenseDemoDirectorV89 {
 		a.click();
 		a.remove();
 		setTimeout( () => URL.revokeObjectURL( url ), 25000 );
-		const mb = ( blob.size / ( 1024 * 1024 ) ).toFixed( 1 );
-		this._setStatus( `✓ 视频已自动导出下载：STORMWAKE_14幕全模型答辩实机演示.${ this._recordExt }（${ mb } MB）！` );
+		this._setStatus( `✓ 视频已自动导出并保存至本地：STORMWAKE_14幕全模型答辩演示视频(含加勒比海盗配乐).${ this._recordExt }（${ mb } MB）！` );
 	}
 
 	startPlayback( { record = false } = {} ) {
@@ -475,6 +496,9 @@ export class DefenseDemoDirectorV89 {
 		this.paused = false;
 		this.recording = record;
 		this.elapsed = 0;
+		this._playStartWall = performance.now();
+		this._pausedWallMs = 0;
+		this._pauseStartedWall = 0;
 		this.currentActId = 0;
 		this._triggered.clear();
 		this.bgm.start();
@@ -524,6 +548,9 @@ export class DefenseDemoDirectorV89 {
 		if ( this.app.hunt?.abyss?.active && actId !== 9 ) this.app.hunt.abyss.exit();
 		if ( this.app.landAdventure?.deepRealmV86?.active && actId !== 14 ) this.app.landAdventure.deepRealmV86.detach();
 		this.elapsed = act.start + 0.01;
+		this._playStartWall = performance.now() - this.elapsed * 1000;
+		this._pausedWallMs = 0;
+		this._pauseStartedWall = this.paused ? performance.now() : 0;
 		this.currentActId = 0;
 		for ( const key of [ ...this._triggered ] ) {
 			if ( key.startsWith( `act${ actId }:` ) ) this._triggered.delete( key );
@@ -576,10 +603,14 @@ export class DefenseDemoDirectorV89 {
 		p._lastSafeLand = p.position.clone();
 	}
 
-	// Stage 1 of frame: advance clock and prepare ship / ghost-fleet / boss simulation targets BEFORE physics & SeaBosses.update(dt)
+	// Stage 1 of frame: advance clock using exact real wall-clock time so MediaRecorder video, Pirates BGM, and 14-act teleprompter never drift!
 	beforeSim( dt ) {
 		if ( !this.playing || this.paused ) return;
-		this.elapsed += Math.min( dt, 0.05 );
+		if ( this._playStartWall ) {
+			this.elapsed = Math.max( 0, ( performance.now() - this._playStartWall - ( this._pausedWallMs || 0 ) ) / 1000 );
+		} else {
+			this.elapsed += Math.min( dt, 0.05 );
+		}
 		if ( this.elapsed >= TOTAL_DEMO_SECONDS ) {
 			this.stopAll( true );
 			return;
@@ -593,9 +624,9 @@ export class DefenseDemoDirectorV89 {
 		this._simAct( act.id, localT, dt );
 	}
 
-	// Stage 2 of frame: runs AFTER SeaBosses.update(dt) & Boat.update(dt) and RIGHT BEFORE WebGPU render!
-	// Locks exact Titan surface heights and sets smooth camera poses with zero 1-frame lag!
-	beforeRender( dt ) {
+	// Stage 2 of frame: runs at App.js:729 RIGHT AFTER player/hunt/voyage control and BEFORE atmosphere, clouds, shadows, water query & underwater medium!
+	// Ensures atmosphere, volumetric clouds, shadow cascades, ocean LOD, and underwater medium ALL use the exact director camera!
+	afterControl( dt ) {
 		if ( !this.playing || this.paused || this.elapsed >= TOTAL_DEMO_SECONDS ) return;
 		const act = DEFENSE_DEMO_ACTS.find( a => this.elapsed >= a.start && this.elapsed < a.end ) || DEFENSE_DEMO_ACTS[ DEFENSE_DEMO_ACTS.length - 1 ];
 		const localT = this.elapsed - act.start;
@@ -603,32 +634,118 @@ export class DefenseDemoDirectorV89 {
 		this._cameraOverride = null;
 		this._renderAct( act.id, localT, dt );
 
+		// Only treat camera as enclosed dry hold during Act 2 interior cabin tour (12s..23s)!
+		if ( this.app.player && !( act.id === 2 && localT >= 12 && localT < 23 ) ) {
+			if ( this.app.player.deckLayer === 'hold' || this.app.player.deckLayer === 'lowerHold' ) {
+				this.app.player.deckLayer = 'deck';
+			}
+		}
+
 		if ( this._cameraOverride ) {
-			const cam = this.app.camera;
-			cam.position.copy( this._cameraOverride.pos );
-			const dx = this._cameraOverride.look.x - cam.position.x;
-			const dy = this._cameraOverride.look.y - cam.position.y;
-			const dz = this._cameraOverride.look.z - cam.position.z;
-			const horiz = Math.hypot( dx, dz ) || 1e-5;
-			_euler.set( Math.atan2( dy, horiz ), Math.atan2( -dx, -dz ), 0, 'YXZ' );
-			cam.quaternion.setFromEuler( _euler );
-			cam.updateMatrixWorld?.( true );
+			this._applyCameraOverride();
 		}
 		this._updateHUDAndPrompter( act, localT );
+	}
+
+	// Stage 3 of frame: runs AFTER SeaBosses.update(dt) & Boat.update(dt) and RIGHT BEFORE WebGPU render!
+	// Locks exact surfaced Sea Titan positions so SeaBosses.update(dt) never pushes them underwater.
+	beforeRender() {
+		if ( !this.playing || this.paused || this.elapsed >= TOTAL_DEMO_SECONDS ) return;
+		const act = DEFENSE_DEMO_ACTS.find( a => this.elapsed >= a.start && this.elapsed < a.end ) || DEFENSE_DEMO_ACTS[ DEFENSE_DEMO_ACTS.length - 1 ];
+		const id = act.id;
+		const localT = this.elapsed - act.start;
+		if ( id >= 5 && id <= 8 && !( id === 6 && localT < 11 ) ) {
+			const titanId = [ 'shark', 'turtle', 'squid', 'leviathan' ][ id - 5 ];
+			const surfY = titanId === 'leviathan' ? 1.85 : titanId === 'squid' ? 1.15 : titanId === 'turtle' ? 0.45 : 0.35;
+			const boss = this.app.hunt?.bosses?.get( titanId );
+			if ( boss ) {
+				boss.brain.y = surfY;
+				boss.pos.set( boss.brain.x, surfY, boss.brain.z );
+				boss.root.position.copy( boss.pos );
+				boss.root.visible = true;
+			}
+		} else if ( id === 6 && localT < 11 && this.app.whale?.group ) {
+			const b = this.app.boatCtl;
+			this.app.whale.group.position.set( b.position.x + 24, 0.25, b.position.z + 26 );
+			this.app.whale.group.visible = true;
+		}
+	}
+
+	_applyCameraOverride() {
+		if ( !this._cameraOverride ) return;
+		const cam = this.app.camera;
+		cam.position.copy( this._cameraOverride.pos );
+		const dx = this._cameraOverride.look.x - cam.position.x;
+		const dy = this._cameraOverride.look.y - cam.position.y;
+		const dz = this._cameraOverride.look.z - cam.position.z;
+		const horiz = Math.hypot( dx, dz ) || 1e-5;
+		_euler.set( Math.atan2( dy, horiz ), Math.atan2( -dx, -dz ), 0, 'YXZ' );
+		cam.quaternion.setFromEuler( _euler );
+		cam.updateMatrixWorld?.( true );
 	}
 
 	_onEnterAct( id ) {
 		const app = this.app;
 		const la = app.landAdventure;
+		const b = app.boatCtl;
+		if ( id >= 2 && id <= 8 ) this._stabilizeShip();
 		this._closeTransientModals();
 		if ( app.hunt?.ink ) app.hunt.ink.hidden = true;
 		if ( id !== 9 && app.hunt?.abyss?.active ) app.hunt.abyss.exit();
 		if ( id !== 14 && la?.deepRealmV86?.active ) la.deepRealmV86.detach();
 		if ( la?.stance && id < 10 ) la.sheathe?.( true );
 		if ( app.game?.rod?.equipped && id !== 1 ) app.game.rod.equip?.( false );
+		if ( app.player && id !== 2 ) app.player.deckLayer = 'deck';
+		if ( id >= 9 && b ) {
+			this._resetShipPose( WORLD.boatDock.position.x, WORLD.boatDock.position.z, WORLD.boatDock.heading, { moored: true, speed: 0 } );
+		}
 
 		const btns = this.dock?.querySelectorAll( '[data-jump-act]' ) || [];
-		for ( const b of btns ) b.classList.toggle( 'is-on', Number( b.dataset.jumpAct ) === id );
+		for ( const bEl of btns ) bEl.classList.toggle( 'is-on', Number( bEl.dataset.jumpAct ) === id );
+	}
+
+	_resetShipPose( x, z, yaw = 0, { moored = false, speed = 0 } = {} ) {
+		const app = this.app, b = app.boatCtl, v = app.voyageM1;
+		if ( !b ) return;
+		b.position.set( x, 0, z );
+		b.quaternion.setFromAxisAngle( _upAxis, yaw );
+		b.velocity.set( Math.sin( yaw ) * speed, 0, Math.cos( yaw ) * speed );
+		b.angular.set( 0, 0, 0 );
+		b.moored = moored;
+		b.voyageAnchor = moored;
+		if ( moored && b.mooring ) {
+			b.mooring.anchor.set( x, 0, z );
+			b.mooring.heading = yaw;
+		}
+		if ( v ) {
+			v.stations.anchorDown = moored;
+			v.stations.sail = moored ? 0 : 0.85;
+			if ( v.damage ) { v.damage.integrity = 100; v.damage.water = 0; }
+		}
+		if ( app.hunt?.bosses ) app.hunt.bosses.integrity = 100;
+	}
+
+	_stabilizeShip() {
+		const app = this.app, b = app.boatCtl, v = app.voyageM1;
+		if ( !b ) return;
+		if ( v?.damage ) {
+			v.damage.integrity = 100;
+			v.damage.water = 0;
+		}
+		if ( app.hunt?.bosses ) app.hunt.bosses.integrity = 100;
+		if ( b.angular ) {
+			b.angular.x = clamp( b.angular.x, -0.24, 0.24 );
+			b.angular.z = clamp( b.angular.z, -0.24, 0.24 );
+		}
+		if ( b.quaternion ) {
+			_euler.setFromQuaternion( b.quaternion, 'YXZ' );
+			const maxTilt = 0.18;
+			if ( Math.abs( _euler.x ) > maxTilt || Math.abs( _euler.z ) > maxTilt ) {
+				_euler.x = clamp( _euler.x, -maxTilt, maxTilt );
+				_euler.z = clamp( _euler.z, -maxTilt, maxTilt );
+				b.quaternion.setFromEuler( _euler );
+			}
+		}
 	}
 
 	_fireDeckCannonToward( targetPos ) {
@@ -656,16 +773,16 @@ export class DefenseDemoDirectorV89 {
 	_simAct( id, t ) {
 		const app = this.app;
 		const b = app.boatCtl;
+		if ( id >= 2 && id <= 8 ) this._stabilizeShip();
 		const v = app.voyageM1;
 
 		if ( id === 2 && t >= 23 ) {
 			this._once( 'act2:sailStart', () => {
 				app.player.mode = 'deck';
 				app.player.deckLayer = 'deck';
-				b.moored = false;
-				b.position.set( 110, 0, 260 );
-				b.velocity.set( 0, 0, 6.2 );
-				if ( v ) { v.stations.anchorDown = false; v.stations.sail = 1.0; }
+				// Deep open turquoise ocean (60, 0, 460) well clear of shallow seagrass shoals, upright heading +Z!
+				this._resetShipPose( 60, 460, 0, { moored: false, speed: 6.4 } );
+				if ( v ) v.stations.sail = 1.0;
 			} );
 		} else if ( id === 3 ) {
 			// Act 3: Level-5 Storm Zone & 235m Volumetric Waterspout Vortex!
@@ -673,23 +790,17 @@ export class DefenseDemoDirectorV89 {
 			this._once( 'act3:stormWarp', () => {
 				app.player.mode = 'deck';
 				app.player.deckLayer = 'deck';
-				b.moored = false;
-				// Position ship 175m south-west of the 235m Waterspout Vortex core inside Maelstrom Reach!
-				b.position.set( vc.x - 75, 0, vc.z - 168 );
-				b.velocity.set( 1.5, 0, 4.2 );
-				if ( v ) { v.stations.anchorDown = false; v.stations.sail = 0.85; }
+				const sx = vc.x - 75, sz = vc.z - 168;
+				const yaw = Math.atan2( vc.x - sx, vc.z - sz );
+				this._resetShipPose( sx, sz, yaw, { moored: false, speed: 4.5 } );
 			} );
 		} else if ( id === 4 ) {
 			// Act 4: 10-Ship 3D Ghost Fleet Broadside Battle!
 			this._once( 'act4:ghostWarp', () => {
 				app.player.mode = 'deck';
 				app.player.deckLayer = 'deck';
-				b.moored = false;
-				b.position.set( -610, 0, 2365 );
-				b.velocity.set( 0, 0, 4.5 );
+				this._resetShipPose( -610, 2365, 0, { moored: false, speed: 4.5 } );
 				if ( v ) {
-					v.stations.anchorDown = false;
-					v.stations.sail = 0.8;
 					// Arrange 6 Ghost Fleet warships in a dramatic 55..135m crescent engagement around our ship!
 					const gf = v.ghostFleet?.ships || [];
 					const offsets = [ [ 52, 24 ], [ -56, 32 ], [ 78, 68 ], [ -82, 74 ], [ 36, 98 ], [ -38, 108 ] ];
@@ -715,9 +826,8 @@ export class DefenseDemoDirectorV89 {
 			if ( id === 6 && t < 11 ) {
 				this._once( 'act6:whale', () => {
 					app.player.mode = 'deck';
-					b.moored = false;
-					b.position.set( 320, 0, 520 );
-					b.velocity.set( 0, 0, 2.8 );
+					app.player.deckLayer = 'deck';
+					this._resetShipPose( 320, 560, 0, { moored: false, speed: 2.8 } );
 				} );
 				return;
 			}
@@ -725,8 +835,8 @@ export class DefenseDemoDirectorV89 {
 				app.hunt?.close?.();
 				app.player.mode = 'deck';
 				app.player.deckLayer = 'deck';
-				b.moored = false;
 				app.hunt?.teleportToBoss?.( titanId );
+				this._resetShipPose( b.position.x, b.position.z, 0, { moored: false, speed: 1.5 } );
 				if ( boss ) {
 					app.hunt.bosses.loadDetailed( boss ).catch( () => {} );
 					if ( boss.health <= 0 || boss.deadUntil ) app.hunt.bosses.respawn( boss );
@@ -735,13 +845,26 @@ export class DefenseDemoDirectorV89 {
 			} );
 			// Keep Titan near the ship & provoked in beforeSim so updateTitanSkeleton animates tentacles/heads onto our hull!
 			if ( boss ) {
-				const dist = titanId === 'squid' ? 24 : titanId === 'leviathan' ? 40 : 26;
+				const dist = titanId === 'squid' ? 24 : titanId === 'leviathan' ? 42 : 26;
 				const orb = t * 0.16;
 				boss.brain.x = b.position.x + Math.cos( orb ) * dist;
 				boss.brain.z = b.position.z + Math.sin( orb ) * dist;
-				boss.brain.y = titanId === 'leviathan' ? -1.2 : -0.7;
+				boss.brain.y = titanId === 'leviathan' ? 1.85 : titanId === 'squid' ? 1.15 : titanId === 'turtle' ? 0.45 : 0.35;
 				boss.brain.heading = Math.atan2( b.position.x - boss.brain.x, b.position.z - boss.brain.z );
 				provokeTitan( boss.brain, 'local' );
+			}
+		} else if ( id === 9 ) {
+			// Ensure Submarine Raid enters reliably even if ensureAssets() just finished!
+			const abyss = app.hunt?.abyss;
+			if ( abyss && !abyss.active && !abyss.loading && !this._abyssEntering && t < 40 ) {
+				this._abyssEntering = true;
+				abyss.enter().finally( () => { this._abyssEntering = false; } );
+			}
+			if ( abyss?.active && t >= 11 && t <= 42.5 ) {
+				abyss.bossLock = true;
+				abyss.lampsOn = true;
+				abyss.throttleHold = 0.55;
+				abyss.throttle = 0.55;
 			}
 		}
 	}
@@ -751,6 +874,7 @@ export class DefenseDemoDirectorV89 {
 		const la = app.landAdventure;
 		const td = app.terrainData;
 		const b = app.boatCtl;
+		if ( id >= 2 && id <= 8 ) this._stabilizeShip();
 
 		if ( id === 1 ) {
 			app.settings.timeSpeed = 0;
@@ -781,30 +905,37 @@ export class DefenseDemoDirectorV89 {
 					this._placePlayerWalk( WORLD.pier.x, WORLD.pier.zEnd - 3, WORLD.pier.x, WORLD.pier.zEnd + 18, -0.05 );
 					app.game?.rod?.equip?.( true );
 				} );
-				if ( t > 26 && t < 29.5 ) this._once( 'act1:chartOpen', () => app.oceanChart?.open?.() );
-				else if ( t >= 29.5 ) this._once( 'act1:chartClose', () => app.oceanChart?.close?.() );
+				const u = smooth( ( t - 22 ) / 10 );
+				this._setDroneCam(
+					WORLD.pier.x + lerp( 3.2, -4.5, u ),
+					lerp( 3.4, 5.8, u ),
+					WORLD.pier.zEnd - lerp( 6.5, 14.0, u ),
+					WORLD.pier.x, 1.8, WORLD.pier.zEnd + 12,
+				);
 			}
 		} else if ( id === 2 ) {
 			// Act 2: 22m 3D Dutch Ship Exterior -> Walk-in 3D Captain's Cabin & Lower Hold -> Weighing Anchor & Sailing Out
 			app.settings.timeOfDay = 10.8;
 			if ( t < 12 ) {
 				this._once( 'act2:dockShip', () => {
-					b.position.copy( WORLD.boatDock.position );
-					b.velocity.set( 0, 0, 0 );
-					b.moored = true;
-					if ( app.voyageM1 ) app.voyageM1.stations.anchorDown = true;
+					this._resetShipPose( WORLD.boatDock.position.x, WORLD.boatDock.position.z, WORLD.boatDock.heading, { moored: true, speed: 0 } );
 				} );
 				const a = lerp( -0.95, 1.45, smooth( t / 12 ) );
 				const sp = b.position;
 				this._setDroneCam( sp.x + Math.cos( a ) * 23, sp.y + lerp( 5.2, 9.8, smooth( t / 12 ) ), sp.z + Math.sin( a ) * 23, sp.x, sp.y + 3.8, sp.z );
 			} else if ( t < 23 ) {
+				this._once( 'act2:cabinDock', () => {
+					this._resetShipPose( WORLD.boatDock.position.x, WORLD.boatDock.position.z, WORLD.boatDock.heading, { moored: true, speed: 0 } );
+				} );
 				const inLower = t >= 18.2;
 				app.player.mode = 'deck';
 				app.player.deckLayer = inLower ? 'lowerHold' : 'hold';
+				// Exact metric bounds: CAPTAIN_ROOM (floorY=-0.37, roof<1.55, z=-9.86..-7.03); LOWER_HOLD (floorY=-0.63, deckY=0.84, z=-4.95..3.48)
 				const localPos = inLower
-					? new Vector3( 0, -1.35, lerp( -1.5, 2.4, smooth( ( t - 18.2 ) / 4.8 ) ) )
-					: new Vector3( Math.sin( ( t - 12 ) * 0.4 ) * 0.65, 1.55, lerp( -4.6, -6.4, smooth( ( t - 12 ) / 6.2 ) ) );
-				const localLook = inLower ? new Vector3( 0, -1.45, 4.8 ) : new Vector3( 0, 1.32, -7.8 );
+					? new Vector3( 0.15, 0.18, lerp( -3.2, 1.4, smooth( ( t - 18.2 ) / 4.8 ) ) )
+					: new Vector3( Math.sin( ( t - 12 ) * 0.45 ) * 0.38, 0.88, lerp( -7.35, -8.65, smooth( ( t - 12 ) / 6.2 ) ) );
+				const localLook = inLower ? new Vector3( 0, 0.06, 3.1 ) : new Vector3( -0.25, 0.62, -9.65 );
+				if ( app.player.deckPos ) app.player.deckPos.copy( localPos );
 				const wp = b.toWorld( localPos, new Vector3() );
 				const wl = b.toWorld( localLook, new Vector3() );
 				this._setDroneCam( wp.x, wp.y, wp.z, wl.x, wl.y, wl.z );
@@ -833,8 +964,8 @@ export class DefenseDemoDirectorV89 {
 				vc.x, lerp( 38, 72, u ), vc.z,
 			);
 		} else if ( id === 4 ) {
-			// Act 4: Twilight / Night 10-Ship 3D Ghost Fleet Broadside Cannon Battle!
-			app.settings.timeOfDay = 20.55;
+			// Act 4: Golden-Dusk Twilight 10-Ship 3D Ghost Fleet Broadside Cannon Battle!
+			app.settings.timeOfDay = 18.45;
 			const sp = b.position;
 			const gf = app.voyageM1?.ghostFleet?.ships || [];
 			const targetShip = gf[ 0 ] || { x: sp.x + 52, z: sp.z + 24 };
@@ -850,46 +981,46 @@ export class DefenseDemoDirectorV89 {
 				targetShip.x, 3.2, targetShip.z,
 			);
 		} else if ( id === 5 ) {
-			// Act 5: Sea Titan #1 —Hunt Armory F3 + Great White Shark ('charge' 深蓝破浪冲锋)!
+			// Act 5: Sea Titan #1 — 3D Foredeck Hunt Armory + Great White Shark ('charge' 深蓝破浪冲锋)!
 			app.settings.timeOfDay = 11.2;
-			if ( t < 4.5 ) {
-				this._once( 'act5:armoryOpen', () => app.hunt?.open?.() );
-			} else {
-				this._once( 'act5:armoryClose', () => app.hunt?.close?.() );
-			}
 			const shark = app.hunt?.bosses?.get( 'shark' );
 			if ( shark ) {
-				// Force surface visibility AFTER SeaBosses.update(dt) so the 3D Great White Shark leaps/cruises right at the waterline!
-				shark.brain.y = -0.45;
-				shark.pos.set( shark.brain.x, -0.45, shark.brain.z );
+				// Force surface visibility AFTER SeaBosses.update(dt) so the 27m 3D Great White Shark breaches clearly above the waterline!
+				shark.brain.y = 0.35;
+				shark.pos.set( shark.brain.x, 0.35, shark.brain.z );
 				shark.root.position.copy( shark.pos );
 				shark.root.visible = true;
-				if ( t > 7.5 ) this._once( 'act5:sharkCharge1', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
-				if ( t > 16.0 ) this._once( 'act5:sharkCharge2', () => {
+				if ( t > 6.5 ) this._once( 'act5:sharkCharge1', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
+				if ( t > 14.5 ) this._once( 'act5:sharkCharge2', () => {
 					app.hunt?.previewBossAttack?.( 'shark', 'charge' );
 					this._fireDeckCannonToward( shark.pos );
 				} );
-				if ( t > 23.0 ) this._once( 'act5:sharkCharge3', () => app.hunt?.previewBossAttack?.( 'shark', 'charge' ) );
+				if ( t > 22.0 ) this._once( 'act5:sharkCharge3', () => {
+					app.hunt?.previewBossAttack?.( 'shark', 'charge' );
+					this._fireDeckCannonToward( shark.pos );
+				} );
 				const midX = ( b.position.x + shark.pos.x ) * 0.5;
 				const midZ = ( b.position.z + shark.pos.z ) * 0.5;
 				const dx = shark.pos.x - b.position.x, dz = shark.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
-				this._setDroneCam( b.position.x - ( dx / L ) * 14 - ( dz / L ) * 10, 6.8, b.position.z - ( dz / L ) * 14 + ( dx / L ) * 10, midX + ( dx / L ) * 6, 0.4, midZ + ( dz / L ) * 6 );
+				const nx = dx / L, nz = dz / L;
+				// Side-elevated framing looking across open water between our 22m Dutch Ship and the charging 27m Great White Shark (never blocked by sails!)
+				this._setDroneCam( midX - nz * 19 + nx * 4, 7.6, midZ + nx * 19 + nz * 4, midX + nx * 4, 0.8, midZ + nz * 4 );
 			}
 		} else if ( id === 6 ) {
 			// Act 6: Sea Titan #2 — Humpback Whale Ecology + Ancient Sea Turtle ('vortex' 旋涡壁垒)!
 			app.settings.timeOfDay = 11.4;
 			if ( t < 11 ) {
 				if ( app.whale?.group ) {
-					app.whale.group.position.set( b.position.x + 24, -0.35, b.position.z + 26 );
+					app.whale.group.position.set( b.position.x + 24, 0.25, b.position.z + 26 );
 					app.whale.group.rotation.y = t * 0.15;
 					app.whale.group.visible = true;
 				}
-				this._setDroneCam( b.position.x - 10, 7.2, b.position.z - 10, b.position.x + 22, 0.5, b.position.z + 24 );
+				this._setDroneCam( b.position.x - 10, 7.2, b.position.z - 10, b.position.x + 22, 0.8, b.position.z + 24 );
 			} else {
 				const turtle = app.hunt?.bosses?.get( 'turtle' );
 				if ( turtle ) {
-					turtle.brain.y = -0.55;
-					turtle.pos.set( turtle.brain.x, -0.55, turtle.brain.z );
+					turtle.brain.y = 0.45;
+					turtle.pos.set( turtle.brain.x, 0.45, turtle.brain.z );
 					turtle.root.position.copy( turtle.pos );
 					turtle.root.visible = true;
 					if ( t > 13.5 ) this._once( 'act6:turtleVortex1', () => app.hunt?.previewBossAttack?.( 'turtle', 'vortex' ) );
@@ -897,8 +1028,10 @@ export class DefenseDemoDirectorV89 {
 						app.hunt?.previewBossAttack?.( 'turtle', 'vortex' );
 						this._fireDeckCannonToward( turtle.pos );
 					} );
+					const midX = ( b.position.x + turtle.pos.x ) * 0.5, midZ = ( b.position.z + turtle.pos.z ) * 0.5;
 					const dx = turtle.pos.x - b.position.x, dz = turtle.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
-					this._setDroneCam( b.position.x - ( dx / L ) * 14 - ( dz / L ) * 12, 8.6, b.position.z - ( dz / L ) * 14 + ( dx / L ) * 12, turtle.pos.x, 0.6, turtle.pos.z );
+					const nx = dx / L, nz = dz / L;
+					this._setDroneCam( midX - nz * 20 + nx * 3, 8.6, midZ + nx * 20 + nz * 3, turtle.pos.x - nx * 4, 1.0, turtle.pos.z - nz * 4 );
 				}
 			}
 		} else if ( id === 7 ) {
@@ -906,27 +1039,29 @@ export class DefenseDemoDirectorV89 {
 			app.settings.timeOfDay = 11.6;
 			const squid = app.hunt?.bosses?.get( 'squid' );
 			if ( squid ) {
-				squid.brain.y = -0.65;
-				squid.pos.set( squid.brain.x, -0.65, squid.brain.z );
+				squid.brain.y = 1.15;
+				squid.pos.set( squid.brain.x, 1.15, squid.brain.z );
 				squid.root.position.copy( squid.pos );
 				squid.root.visible = true;
 				if ( t > 2.5 ) this._once( 'act7:grapple1', () => app.hunt?.previewBossAttack?.( 'squid', 'grapple' ) );
-				if ( t > 9.5 ) this._once( 'act7:fire1', () => this._fireDeckCannonToward( squid.pos.clone().add( new Vector3( 0, 3, 0 ) ) ) );
+				if ( t > 9.5 ) this._once( 'act7:fire1', () => this._fireDeckCannonToward( squid.pos.clone().add( new Vector3( 0, 3.5, 0 ) ) ) );
 				if ( t > 17.5 ) this._once( 'act7:ink1', () => {
 					app.hunt?.previewBossAttack?.( 'squid', 'ink' );
-					if ( app.hunt?.ink ) setTimeout( () => { if ( app.hunt?.ink ) app.hunt.ink.hidden = true; }, 2200 );
+					if ( app.hunt?.ink ) setTimeout( () => { if ( app.hunt?.ink ) app.hunt.ink.hidden = true; }, 1600 );
 				} );
 				if ( t > 24.5 ) this._once( 'act7:grapple2', () => {
 					app.hunt?.previewBossAttack?.( 'squid', 'grapple' );
-					this._fireDeckCannonToward( squid.pos.clone().add( new Vector3( 0, 3, 0 ) ) );
+					this._fireDeckCannonToward( squid.pos.clone().add( new Vector3( 0, 3.5, 0 ) ) );
 				} );
+				const midX = ( b.position.x + squid.pos.x ) * 0.5, midZ = ( b.position.z + squid.pos.z ) * 0.5;
 				const dx = squid.pos.x - b.position.x, dz = squid.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
-				const sway = Math.sin( t * 0.28 ) * 10;
+				const nx = dx / L, nz = dz / L;
+				const sway = Math.sin( t * 0.28 ) * 6;
 				this._setDroneCam(
-					b.position.x - ( dx / L ) * 15 - ( dz / L ) * ( 11 + sway ),
-					9.2,
-					b.position.z - ( dz / L ) * 15 + ( dx / L ) * ( 11 + sway ),
-					( b.position.x + squid.pos.x ) * 0.5 + ( dx / L ) * 5, 2.8, ( b.position.z + squid.pos.z ) * 0.5 + ( dz / L ) * 5,
+					midX - nz * ( 22 + sway ) + nx * 2,
+					9.8,
+					midZ + nx * ( 22 + sway ) + nz * 2,
+					midX + nx * 4, 3.5, midZ + nz * 4,
 				);
 			}
 		} else if ( id === 8 ) {
@@ -935,66 +1070,86 @@ export class DefenseDemoDirectorV89 {
 			if ( app.hunt?.ink ) app.hunt.ink.hidden = true;
 			const lev = app.hunt?.bosses?.get( 'leviathan' );
 			if ( lev ) {
-				lev.brain.y = -0.85;
-				lev.pos.set( lev.brain.x, -0.85, lev.brain.z );
+				lev.brain.y = 1.85;
+				lev.pos.set( lev.brain.x, 1.85, lev.brain.z );
 				lev.root.position.copy( lev.pos );
 				lev.root.visible = true;
 				if ( t > 2.5 ) this._once( 'act8:bite1', () => app.hunt?.previewBossAttack?.( 'leviathan', 'triple_bite' ) );
-				if ( t > 10.5 ) this._once( 'act8:fireLev', () => this._fireDeckCannonToward( lev.pos.clone().add( new Vector3( 0, 5, 0 ) ) ) );
+				if ( t > 10.5 ) this._once( 'act8:fireLev', () => this._fireDeckCannonToward( lev.pos.clone().add( new Vector3( 0, 6, 0 ) ) ) );
 				if ( t > 18.0 ) this._once( 'act8:maelstrom', () => app.hunt?.previewBossAttack?.( 'leviathan', 'maelstrom' ) );
 				if ( t > 26.0 ) this._once( 'act8:bite2', () => {
 					app.hunt?.previewBossAttack?.( 'leviathan', 'triple_bite' );
-					this._fireDeckCannonToward( lev.pos.clone().add( new Vector3( 0, 5, 0 ) ) );
+					this._fireDeckCannonToward( lev.pos.clone().add( new Vector3( 0, 6, 0 ) ) );
 				} );
+				const midX = ( b.position.x + lev.pos.x ) * 0.5, midZ = ( b.position.z + lev.pos.z ) * 0.5;
 				const dx = lev.pos.x - b.position.x, dz = lev.pos.z - b.position.z, L = Math.hypot( dx, dz ) || 1;
+				const nx = dx / L, nz = dz / L;
 				const u = smooth( t / 34 );
 				this._setDroneCam(
-					b.position.x - ( dx / L ) * 18 - ( dz / L ) * lerp( 16, -12, u ),
-					lerp( 10.5, 14.5, u ),
-					b.position.z - ( dz / L ) * 18 + ( dx / L ) * lerp( 16, -12, u ),
-					lev.pos.x, 4.5, lev.pos.z,
+					midX - nz * lerp( 28, -24, u ) - nx * 6,
+					lerp( 12.0, 16.5, u ),
+					midZ + nx * lerp( 28, -24, u ) - nz * 6,
+					lev.pos.x - nx * 6, 5.5, lev.pos.z - nz * 6,
 				);
 			}
 		} else if ( id === 9 ) {
-			// Act 9: Deep-Sea Demon Whale Submarine Battle vs Colossal Abyssal Leviathan Sea-God!
+			// Act 9: Deep-Sea Demon Whale Submarine Battle vs 250m Colossal Abyssal Leviathan Sea-God!
 			const abyss = app.hunt?.abyss;
-			this._once( 'act9:enterAbyss', () => {
-				if ( abyss && !abyss.active && !this._abyssEntering ) {
-					this._abyssEntering = true;
-					abyss.enter().finally( () => { this._abyssEntering = false; } );
-				}
-			} );
 			if ( abyss?.active ) {
 				if ( t < 11 ) {
 					abyss.setCabin?.( true );
 					abyss.cameraMode = 'interior';
 					if ( abyss.interior?.p ) abyss.interior.p.yaw = Math.sin( t * 0.45 ) * 0.55;
-				} else {
+				} else if ( t <= 42.5 ) {
 					this._once( 'act9:chaseMode', () => {
 						abyss.setCabin?.( false );
 						abyss.cameraMode = 'chase';
 						abyss.bossLock = true;
 						abyss.lampsOn = true;
 					} );
-					abyss.bossLock = true;
-					abyss.throttleHold = 0.65;
+					abyss.setCabin?.( false );
+					abyss.cameraMode = 'chase';
+					abyss.sub.visible = true;
 					const fwdX = Math.sin( abyss.yaw ), fwdZ = Math.cos( abyss.yaw );
-					const sway = Math.sin( t * 0.55 ) * 15;
+					const rightX = fwdZ, rightZ = -fwdX;
+					const sway = Math.sin( t * 0.48 ) * 18;
+					// Stage AFTER AbyssRaid.stepGod(dt) so the 250m Sea-God Leviathan sits right in front of the 160,000-lumen searchlight!
 					abyss.godPos.set(
-						abyss.pos.x + fwdX * 72 - fwdZ * sway,
-						abyss.pos.y - 3 + Math.sin( t * 0.7 ) * 4,
-						abyss.pos.z + fwdZ * 72 + fwdX * sway,
+						abyss.pos.x + fwdX * 155 + rightX * sway,
+						abyss.pos.y + 3 + Math.sin( t * 0.65 ) * 4,
+						abyss.pos.z + fwdZ * 155 + rightZ * sway,
 					);
 					abyss.godYaw = Math.atan2( abyss.pos.x - abyss.godPos.x, abyss.pos.z - abyss.godPos.z );
+					abyss.jawOpen = ( ( t > 26.5 && t < 31.5 ) || t > 34.0 ) ? 0.92 : 0.30;
 					if ( abyss.god ) {
 						abyss.god.visible = true;
 						abyss.god.position.copy( abyss.godPos );
+						abyss.god.rotation.set( 0, abyss.godYaw, 0, 'YXZ' );
 					}
-					if ( t > 13.0 ) this._once( 'act9:torp1', () => { abyss.fireCooldown = 0; abyss.fire?.(); } );
-					if ( t > 17.0 ) this._once( 'act9:harp1', () => { abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
+					if ( abyss.godAsset?.root ) abyss.godAsset.root.visible = true;
+					abyss.updateDiveLights?.();
+					const fl = app.localLights?.flashlight;
+					if ( fl ) {
+						fl.on = true;
+						fl.alwaysOn = true;
+						fl.intensity = 165000;
+						fl.range = 340;
+						fl.cosInner = Math.cos( 0.34 );
+						fl.cosOuter = Math.cos( 0.88 );
+						if ( fl.overridePosition ) fl.overridePosition.copy( abyss.pos ).add( new Vector3( fwdX * 15, 2, fwdZ * 15 ) );
+						if ( fl.overrideDir ) fl.overrideDir.copy( abyss.godPos ).sub( abyss.pos ).normalize();
+					}
+					this._setDroneCam(
+						abyss.pos.x - fwdX * 34 + rightX * 13,
+						abyss.pos.y + 10.5,
+						abyss.pos.z - fwdZ * 34 + rightZ * 13,
+						abyss.godPos.x, abyss.godPos.y + 2, abyss.godPos.z,
+					);
+					if ( t > 12.5 ) this._once( 'act9:sonar1', () => { abyss.pingCooldown = 0; abyss.sonarPing?.(); abyss.fireCooldown = 0; abyss.fire?.(); } );
+					if ( t > 16.8 ) this._once( 'act9:harp1', () => { abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
 					if ( t > 21.5 ) this._once( 'act9:depth1', () => { abyss.chargeCooldown = 0; abyss.dropDepthCharge?.(); abyss.fireCooldown = 0; abyss.fire?.(); } );
-					if ( t > 27.5 ) this._once( 'act9:bossJet', () => { abyss.launchWaterJet?.( 2 ); abyss.launchWaterJet?.( 3 ); } );
-					if ( t > 29.2 ) this._once( 'act9:counterPulse', () => { abyss.counterPulseCooldown = 0; abyss.counterPulse?.(); } );
+					if ( t > 27.2 ) this._once( 'act9:bossJet', () => { abyss.launchWaterJet?.( 2 ); abyss.emitSonicWave?.( 2 ); } );
+					if ( t > 29.0 ) this._once( 'act9:counterPulse', () => { abyss.counterPulseCooldown = 0; abyss.counterPulse?.(); } );
 					if ( t > 35.0 ) this._once( 'act9:torp2', () => { abyss.fireCooldown = 0; abyss.fire?.(); abyss.harpoonCooldown = 0; abyss.fireHarpoon?.(); } );
 				}
 				if ( t > 42.5 ) {
@@ -1083,7 +1238,7 @@ export class DefenseDemoDirectorV89 {
 					if ( t > 8.5 ) this._once( 'act11:wardenSwing', () => { la?.selectWeapon?.( 'cutlass' ); la?._swing?.( false ); } );
 				}
 			} else {
-				app.settings.timeOfDay = 21.4;
+				app.settings.timeOfDay = 18.65;
 				this._once( 'act11:nightSquad', () => {
 					if ( app.localLights?.flashlight ) app.localLights.flashlight.on = true;
 					la?.selectWeapon?.( 'cutlass' );
@@ -1155,7 +1310,7 @@ export class DefenseDemoDirectorV89 {
 			}
 		} else if ( id === 13 ) {
 			// Act 13: Mine Shaft Lift + West Crystal Lake Emerald Serpent + Cave Raptor Lurker Ambush!
-			app.settings.timeOfDay = 20.8;
+			app.settings.timeOfDay = 15.6;
 			if ( t < 11 ) {
 				const ug = la?.undergroundV85;
 				this._once( 'act13:serpent', () => {
@@ -1238,8 +1393,8 @@ export class DefenseDemoDirectorV89 {
 				this._once( 'act14:sunrise', () => {
 					if ( realm?.active ) realm.detach();
 					la?.sheathe?.( true );
-					b.position.copy( WORLD.boatDock.position );
-					b.moored = true;
+					this._resetShipPose( WORLD.boatDock.position.x, WORLD.boatDock.position.z, WORLD.boatDock.heading, { moored: true, speed: 0 } );
+					if ( app.voyageM1?.damage ) { app.voyageM1.damage.sinking = false; app.voyageM1.damage.sunk = false; }
 				} );
 				const u = smooth( ( t - 27 ) / 7 );
 				app.settings.timeOfDay = lerp( 6.35, 7.15, u );
@@ -1272,11 +1427,14 @@ export class DefenseDemoDirectorV89 {
 		if ( nxtEl ) nxtEl.textContent = nextLine ? `下一句预告：${ nextLine[ 2 ] }` : '（最后一幕收尾致谢）';
 	}
 
-	afterSubmit() {
+	afterSubmit( dt ) {
 		if ( !this.recording || !this._compCtx || !this._compCanvas || this.paused ) return;
 		const src = this.app.engine?.canvas;
 		if ( !src || !src.width || !src.height ) return;
 
+		if ( dt > 0.001 && dt < 0.5 ) {
+			this._smoothFps = this._smoothFps ? lerp( this._smoothFps, 1 / dt, 0.08 ) : 1 / dt;
+		}
 		const ctx = this._compCtx;
 		const w = this._compCanvas.width;
 		const h = this._compCanvas.height;
@@ -1286,21 +1444,28 @@ export class DefenseDemoDirectorV89 {
 		const scale = w / 1280;
 
 		ctx.save();
-		ctx.fillStyle = 'rgba(6, 20, 30, 0.76)';
+		ctx.fillStyle = 'rgba(6, 20, 30, 0.78)';
 		ctx.strokeStyle = 'rgba(89, 227, 207, 0.65)';
 		ctx.lineWidth = 1.2 * scale;
-		const pillW = 300 * scale, pillH = 30 * scale, px = 20 * scale, py = 18 * scale;
+		const pillW = 315 * scale, pillH = 30 * scale, px = 20 * scale, py = 18 * scale;
 		ctx.beginPath();
 		ctx.roundRect( px, py, pillW, pillH, 15 * scale );
 		ctx.fill();
 		ctx.stroke();
 		ctx.fillStyle = '#7ef2df';
 		ctx.font = `600 ${ Math.round( 12.5 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
-		const fps = Math.round( this.app.fps || 60 );
+		const fps = clamp( Math.round( this._smoothFps || 60 ), 24, 240 );
 		ctx.fillText( `STORMWAKE · WebGPU 实时渲染 · ${ fps } FPS`, px + 14 * scale, py + 19.5 * scale );
 
-		const cardW = 580 * scale, cardH = 56 * scale, cx = 20 * scale, cy = h - cardH - 20 * scale;
-		ctx.fillStyle = 'rgba(5, 17, 27, 0.82)';
+		const titleFont = `700 ${ Math.round( 14.5 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
+		const subFont = `500 ${ Math.round( 11.2 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
+		ctx.font = titleFont;
+		const tw = ctx.measureText( act.title ).width;
+		ctx.font = subFont;
+		const sw = ctx.measureText( act.subtitle ).width;
+		const cardW = Math.min( w - 40 * scale, Math.max( 580 * scale, Math.max( tw, sw ) + 34 * scale ) );
+		const cardH = 56 * scale, cx = 20 * scale, cy = h - cardH - 20 * scale;
+		ctx.fillStyle = 'rgba(5, 17, 27, 0.84)';
 		ctx.beginPath();
 		ctx.roundRect( cx, cy, cardW, cardH, 10 * scale );
 		ctx.fill();
@@ -1310,11 +1475,11 @@ export class DefenseDemoDirectorV89 {
 		ctx.fillRect( cx, cy + 8 * scale, 4 * scale, cardH - 16 * scale );
 
 		ctx.fillStyle = '#ffffff';
-		ctx.font = `700 ${ Math.round( 14.5 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
+		ctx.font = titleFont;
 		ctx.fillText( act.title, cx + 14 * scale, cy + 24 * scale );
 
 		ctx.fillStyle = '#a8dcd4';
-		ctx.font = `500 ${ Math.round( 11.2 * scale ) }px "Microsoft YaHei", system-ui, sans-serif`;
+		ctx.font = subFont;
 		ctx.fillText( act.subtitle, cx + 14 * scale, cy + 44 * scale );
 		ctx.restore();
 	}

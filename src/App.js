@@ -726,6 +726,7 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		if ( this.crew ) this.crew.update( dt );
 		if ( this.oceanChart ) this.oceanChart.update( dt );
 		if ( this.boatRecovery ) this.boatRecovery.update( dt );
+		this.demoDirector?.afterControl?.( dt );
 		if(this.voyageM1){
 			const w=weatherAt(this.camera.position.x,this.camera.position.z,G.time.value);
 			const a=Math.min(1,Math.max(0,dt)*.8);
