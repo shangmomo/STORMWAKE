@@ -143,12 +143,26 @@ export class LandResidents {
 			const dest = p.path[ p.pathIndex ] || [ p.x, p.z ];
 			const dx = dest[ 0 ] - p.x, dz = dest[ 1 ] - p.z, len = Math.hypot( dx, dz );
 			let walking = false;
-			const oldX=p.x,oldZ=p.z;const turnTo=a=>{const r=p.model.group.rotation;const diff=Math.atan2(Math.sin(a-r.y),Math.cos(a-r.y));r.y+=Math.max(-3.5*dt,Math.min(3.5*dt,diff));};
-			if ( !p.conversing && len < .3 && p.pathIndex < p.path.length ) p.pathIndex ++;
+			const oldX=p.x,oldZ=p.z;
+			const turnTo=a=>{
+				const r=p.model.group.rotation;
+				const diff=Math.atan2(Math.sin(a-r.y),Math.cos(a-r.y));
+				const desiredRate=Math.max(-2.6,Math.min(2.6,diff*3.2));
+				p.yawRate=(p.yawRate||0)+Math.max(-8.5*dt,Math.min(8.5*dt,desiredRate-(p.yawRate||0)));
+				r.y=Math.atan2(Math.sin(r.y+p.yawRate*dt),Math.cos(r.y+p.yawRate*dt));
+				return Math.cos(Math.atan2(Math.sin(a-r.y),Math.cos(a-r.y)));
+			};
+			if ( !p.conversing && len < .34 && p.pathIndex < p.path.length ) p.pathIndex ++;
 			else if ( !p.conversing && d > .85 && len > .20 ) {
-				const step = Math.min( len, dt * ( raid ? 2 : 1.2 ) );
-				p.x += dx / len * step; p.z += dz / len * step; walking = true;
-				turnTo(Math.atan2(dx,dz));
+				const align = Math.max( 0.08, turnTo( Math.atan2( dx, dz ) ) );
+				const maxSpd = ( raid ? 2.0 : 1.22 ) * align;
+				p.curSpeed = ( p.curSpeed || 0 ) + Math.max( -3.8 * dt, Math.min( 2.6 * dt, maxSpd - ( p.curSpeed || 0 ) ) );
+				const step = Math.min( len, dt * p.curSpeed );
+				const ry = p.model.group.rotation.y;
+				p.x += Math.sin( ry ) * step; p.z += Math.cos( ry ) * step; walking = step > dt * .05;
+			} else {
+				p.curSpeed = Math.max( 0, ( p.curSpeed || 0 ) - 4.2 * dt );
+				if ( !p.conversing ) p.yawRate = ( p.yawRate || 0 ) * Math.exp( -dt * 8 );
 			}
 			if ( p.conversing ) turnTo(Math.atan2(player.position.x-p.x,player.position.z-p.z));
 			const y = this.navigator.groundAt( p.x, p.z, p.model.group.position.y );

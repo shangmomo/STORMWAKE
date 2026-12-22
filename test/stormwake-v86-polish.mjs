@@ -194,3 +194,28 @@ test( 'Underground CC0 GLB models parse cleanly with single skin and mapped acti
 	syncUndergroundRig( mockActor, 0.016, { dead: true } );
 	assert.deepEqual( played, [ 'Walk', 'Attack', 'Death' ] );
 } );
+
+import { canCreaturePerceive, stepInertialYaw, stepInertialVelocity } from '../src/land/CreatureKinematicsV88.js';
+test( 'V88: default heritage 3D Dutch ship enabled; creatures obey FOV cone, LOS occlusion, and smooth angular/linear inertia', () => {
+	const appSource = fs.readFileSync( path.resolve( 'src/App.js' ), 'utf8' );
+	assert.match( appSource, /legacyShip.*heritage/, 'App.js must default to heritage 22m 3D Dutch ship' );
+
+	const guard = { x: 0, z: 0, yaw: 0, yawRate: 0, vx: 0, vz: 0 };
+	// Forward gaze (+Z): visible at 14m when unblocked, invisible when blocked by wall/pillar
+	assert.equal( canCreaturePerceive( guard, { x: 0, z: 14 }, 20, { lineBlocked: false } ), true );
+	assert.equal( canCreaturePerceive( guard, { x: 0, z: 14 }, 20, { lineBlocked: true } ), false );
+	// Rear blindspot (-Z at 10m): unseen while sneaking behind back!
+	assert.equal( canCreaturePerceive( guard, { x: 0, z: -10 }, 20, { lineBlocked: false, targetSpeed: 1.2 } ), false );
+	// Close footstep hearing behind back (-Z at 2.5m): heard!
+	assert.equal( canCreaturePerceive( guard, { x: 0, z: -2.5 }, 20, { lineBlocked: false, targetSpeed: 2.0 } ), true );
+
+	// 180-degree rear target must turn smoothly over time (never snap in 1 frame!)
+	stepInertialYaw( guard, Math.PI, 1 / 60, { maxTurnRate: 2.6, angularAccel: 10.5 } );
+	assert.ok( Math.abs( guard.yaw ) < 0.01, `Yaw must accelerate smoothly from rest, got ${ guard.yaw }` );
+	for ( let i = 0; i < 90; i ++ ) stepInertialYaw( guard, Math.PI, 1 / 60, { maxTurnRate: 2.6, angularAccel: 10.5 } );
+	assert.ok( Math.abs( Math.abs( guard.yaw ) - Math.PI ) < 0.15, `Yaw must converge smoothly to PI, got ${ guard.yaw }` );
+
+	// Linear velocity accelerates smoothly without single-frame jump
+	const spd1 = stepInertialVelocity( guard, 0, 4.0, 1 / 60, { accel: 9.0, brake: 12.0 } );
+	assert.ok( spd1 > 0 && spd1 < 0.25, `Velocity must ramp smoothly without blinking, got ${ spd1 }` );
+} );

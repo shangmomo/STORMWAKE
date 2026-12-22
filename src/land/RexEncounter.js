@@ -64,7 +64,9 @@ export class RexEncounter{
   // Disable our own moving contact proxies while checking other obstacles.
   for(const {c} of this.cylinders)c.solid=false;
   if(!active||!near){this._syncColliders(near);this.rig.hold();return;}
-  const result=advanceRex(e,p,dt,{canMove:(x,z)=>{const h=this._terrain(x,z);if(Math.abs(h-this._terrain(e.x,e.z))>.3)return false;const q=new Vector3(x,h,z);this.app.colliders.resolveCapsule(q,1.25,3.2,.25);return distance(q,{x,z})<.12;}});
+  const pVel=this.app.player.velocity,tSpd=pVel?Math.hypot(pVel.x||0,pVel.z||0):1.5;
+  const lineBlocked=distance(p,e)<30?this._blocked({x:e.x,y:this._terrain(e.x,e.z)+2.4,z:e.z},{x:p.x,y:p.y+1.25,z:p.z}):true;
+  const result=advanceRex(e,p,dt,{lineBlocked,targetSpeed:tSpd,canMove:(x,z)=>{const h=this._terrain(x,z);if(Math.abs(h-this._terrain(e.x,e.z))>.3)return false;const q=new Vector3(x,h,z);this.app.colliders.resolveCapsule(q,1.25,3.2,.25);return distance(q,{x,z})<.12;}});
   const clip=this.clips[result.style]||this.clips.idle;
   if(e.state==='windup'&&this.lastSerial!==e.serial+1){
    this.lastSerial=e.serial+1;this.attackLayer=this.rig.play(this.clips.attack,{fade:.10,loop:false,speed:BITE_FRAME/Math.max(.1,e.timer),from:0});

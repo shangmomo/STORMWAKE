@@ -182,7 +182,7 @@ export class App {
 		await progress( 0.23, 'Growing the reef…' );
 		this.reef = new Reef( { scene, terrain: this.terrainData, shoreField: this.shoreField } );
 
-		this.boat = new BoatModel({shipClass:qs.has('heritageShip')?'heritage':'legacy'});
+		this.boat = new BoatModel({shipClass:(qs.has('legacyShip')||qs.has('bench'))?'legacy':'heritage'});
 		scene.add( this.boat.group );
 		if ( this.boat.shipScale ) {
 			try { await installHeritageArtistShip( this.boat ); this.boat.heritageDeck=new HeritageDeck(this.boat); this.boat.mastLookout=installMastLookout(this.boat); const cabin=new CaptainCabinInterior(this.boat); await cabin.load();this.boat.captainCabin=cabin;this.boat.heritageDeck.realInteriorEnabled=true; }

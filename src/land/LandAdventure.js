@@ -771,12 +771,17 @@ export class LandAdventure {
 			_tmp.set( e.x - p.x, 0, e.z - p.z ).normalize();
 			bright = _view.dot( _tmp ) > .72;
 		}
-		const result = advanceLandEnemy( e, p, dt, { active: interactive && d < 66 && (e.type!=='lurker'||Math.abs(p.y-this.app.terrainData.heightAt(e.x,e.z))<2.0), illuminated: bright } );
+		const pVel = this.app.player.velocity;
+		const targetSpeed = pVel ? Math.hypot( pVel.x || 0, pVel.z || 0 ) : 1.5;
+		const ey = this.app.terrainData.heightAt( e.x, e.z );
+		const lineBlocked = d < 38 ? strikeLineBlocked( this.app.colliders, { x: e.x, y: ey + 1.25, z: e.z }, { x: p.x, y: p.y + 1.25, z: p.z }, .18 ) : true;
+		const result = advanceLandEnemy( e, p, dt, { active: interactive && d < 66 && (e.type!=='lurker'||Math.abs(p.y-ey)<2.0), illuminated: bright, lineBlocked, targetSpeed } );
 		if ( e.type === 'corsair' && e.phase === 2 && !e.summonedGuards && interactive && d < 24 && !( this.app.crew?.connected || this.app.voyageM1?.net?.connected || this.servicesV77?.coop ) ) {
 			e.summonedGuards = true;
-			this._addEnemy( 'corsair-guard-a', 'skeleton', CORSAIR.arena.x - 4.2, CORSAIR.arena.z + 3.6, { corsairGuard: true } );
-			this._addEnemy( 'corsair-guard-b', 'skeleton', CORSAIR.arena.x + 4.2, CORSAIR.arena.z + 3.6, { corsairGuard: true } );
-			this._message( '⚠ 荒潮船长吹响海妖骨哨，两名潮蚀骸骨护卫拔刀参战！', 5 );
+			// Spawn guards out in the cave entrance corridor alcoves so they physically run into the arena (no pop-in blink!)
+			this._addEnemy( 'corsair-guard-a', 'skeleton', CORSAIR.arena.x - 10.2, CORSAIR.arena.z + 13.5, { corsairGuard: true, alert: 8, yaw: Math.PI } );
+			this._addEnemy( 'corsair-guard-b', 'skeleton', CORSAIR.arena.x + 10.2, CORSAIR.arena.z + 13.5, { corsairGuard: true, alert: 8, yaw: Math.PI } );
+			this._message( '⚠ 荒潮船长吹响海妖骨哨，两名潮蚀骸骨护卫正从洞口长廊冲来！', 5 );
 		}
 		if ( e.actor ) {
 			e.reactionRemaining = Math.max( 0, ( e.reactionRemaining || 0 ) - dt );
@@ -790,7 +795,23 @@ export class LandAdventure {
                 const speed=e.type==='bear'?1:clamp(duration*.55/Math.max(.08,e.timer),.35,3);
                 e.actor.rig.play(clip,{fade:.08,loop:false,speed});
                 e.reactionRemaining=duration/speed;
-            } else if ( e.reactionRemaining <= 0 ) {if(e.type==='bear'){const key=result.moving?(e.bearSpeed>2?'run':'walk'):'idle',clip=e.actor.actions[key],rate=key==='walk'?Math.max(.25,e.bearSpeed/1.24):key==='run'?Math.max(.25,e.bearSpeed/5.81):1;if(e.actor.rig.current!==clip)e.actor.rig.play(clip,{fade:.18,speed:rate});else{const layer=e.actor.rig.layers.find(l=>l.clip.name===clip&&l.target>0);if(layer)layer.speed=rate;}}else playLandRigAction(e.actor,result.moving?'run':'idle');}
+            } else if ( e.reactionRemaining <= 0 ) {
+				if ( e.type === 'bear' ) {
+					const key=result.moving?(e.bearSpeed>2?'run':'walk'):'idle',clip=e.actor.actions[key],rate=key==='walk'?Math.max(.25,e.bearSpeed/1.24):key==='run'?Math.max(.25,e.bearSpeed/5.81):1;
+					if(e.actor.rig.current!==clip)e.actor.rig.play(clip,{fade:.18,speed:rate});else{const layer=e.actor.rig.layers.find(l=>l.clip.name===clip&&l.target>0);if(layer)layer.speed=rate;}
+				} else {
+					const maxSpd = LAND_SPECIES[ e.type ]?.speed || 3.0;
+					const curSpd = result.speed ?? Math.hypot( e.vx || 0, e.vz || 0 );
+					const wantRun = result.moving && curSpd > maxSpd * .58;
+					const locoKey = !result.moving ? 'idle' : ( wantRun ? 'run' : 'walk' );
+					playLandRigAction( e.actor, locoKey, { fade: .22 } );
+					if ( result.moving && e.actor.rig?.layers ) {
+						const activeClip = e.actor.rig.current;
+						const layer = e.actor.rig.layers.find( l => l.clip?.name === activeClip && l.target > 0 );
+						if ( layer ) layer.speed = clamp( curSpd / Math.max( .45, wantRun ? maxSpd : maxSpd * .48 ), .48, 1.38 );
+					}
+				}
+			}
 			// Real ghost rig floats on its own axis; keep the collision capsule
 			// ground-relative so it still takes hits and cannot phase through walls.
 			if ( e.type === 'wraith' ) e.actor.rig.group.position.y = .18 + Math.sin( this.time * 2.35 + e.x ) * .16;

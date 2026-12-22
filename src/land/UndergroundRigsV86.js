@@ -362,6 +362,8 @@ export function triggerUndergroundHit( actor ) {
 
 export function syncUndergroundRig( actor, dt, {
 	moving = false,
+	speed = 0,
+	refSpeed = 2.0,
 	attacking = false,
 	heavy = false,
 	attackSerial = 0,
@@ -388,17 +390,24 @@ export function syncUndergroundRig( actor, dt, {
 		const clip = ( heavy && actor.actions.heavy ) || actor.actions.attack || actor.actions.idle;
 		if ( clip ) {
 			const dur = rig.clipDuration( clip ) || 0.8;
-			const speed = Math.max( 0.55, Math.min( 2.2, ( dur * 0.65 ) / Math.max( 0.15, windupDuration ) ) );
-			const layer = rig.play( clip, { fade: 0.08, loop: false, speed } );
+			const playRate = Math.max( 0.55, Math.min( 2.2, ( dur * 0.65 ) / Math.max( 0.15, windupDuration ) ) );
+			const layer = rig.play( clip, { fade: 0.08, loop: false, speed: playRate } );
 			if ( layer ) { layer.time = 0; layer.ended = false; }
-			actor._oneShotRemaining = dur / speed;
+			actor._oneShotRemaining = dur / playRate;
 		}
 	} else if ( actor._oneShotRemaining <= 0 ) {
+		const useRun = moving && speed > refSpeed * 0.68 && actor.actions.run;
 		const targetClip = moving
-			? ( actor.actions.walk || actor.actions.run || actor.actions.idle )
+			? ( useRun ? actor.actions.run : ( actor.actions.walk || actor.actions.run || actor.actions.idle ) )
 			: actor.actions.idle;
+		const strideRate = moving && speed > 0.02
+			? Math.max( 0.48, Math.min( 1.38, speed / Math.max( 0.35, useRun ? refSpeed : refSpeed * 0.55 ) ) )
+			: 1.0;
 		if ( targetClip && rig.current !== targetClip ) {
-			rig.play( targetClip, { fade: 0.2, loop: true } );
+			rig.play( targetClip, { fade: 0.22, loop: true, speed: strideRate } );
+		} else if ( targetClip ) {
+			const layer = rig.layers?.find( l => l.clip?.name === targetClip && l.target > 0 );
+			if ( layer ) layer.speed = strideRate;
 		}
 	}
 	rig.update( dt );

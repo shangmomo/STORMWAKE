@@ -160,10 +160,12 @@ export class CompanionActor {
 			const destination = this.navPath[ 0 ] || this.target;
 			const dx = destination.x - p.x, dz = destination.z - p.z, distance = Math.hypot( dx, dz );
 			if ( ! this.nav && distance > destination.stop ) {
-				const step = Math.min( distance - destination.stop, dt * 1.05 );
+				const targetSpd = Math.min( 1.15, Math.max( 0.25, ( distance - destination.stop ) * 1.4 ) );
+				this.curSpeed = ( this.curSpeed || 0 ) + Math.max( -3.6 * dt, Math.min( 2.8 * dt, targetSpd - ( this.curSpeed || 0 ) ) );
+				const step = Math.min( distance - destination.stop, dt * Math.max( 0.18, this.curSpeed ) );
 				const angle = Math.atan2( dx, dz );
 				let best = null, bestScore = Infinity;
-				for ( const offset of [ 0, 0.7, - 0.7, 1.35, - 1.35 ] ) {
+				for ( const offset of [ 0, 0.55, - 0.55, 1.15, - 1.15 ] ) {
 					const heading = angle + offset;
 					const next = new Vector3( p.x + Math.sin( heading ) * step, p.y, p.z + Math.cos( heading ) * step );
 					app.colliders.resolveCapsule( next, 0.28, 1.2, 0.4 );
@@ -172,20 +174,22 @@ export class CompanionActor {
 					if ( Number.isFinite( ground ) ) app.colliders.resolveCapsule( next, 0.28, 1.2, 0.4 );
 					ground = this._ground( next.x, next.z, p.y + 0.45 );
 					const travel = Math.hypot( next.x - p.x, next.z - p.z );
-					// Colliders can push an already-overlapping capsule clear by more
-					// than one frame's step when terrain height changes near a wall.
 					const maxDrop = this.goal === 'home' && home && Math.abs( p.y - home.floorY ) < 0.4 ? 0.3 : 0.6;
 					if ( ! Number.isFinite( ground ) || ground < - 0.05 || ground - p.y >= 0.45 || ground - p.y < - maxDrop || travel < step * 0.2 || travel > Math.max( 0.4, step * 2.5 ) ) continue;
-					const score = Math.hypot( destination.x - next.x, destination.z - next.z );
+					// Penalize sharp heading flips relative to current body yaw so movement follows a smooth arc
+					const yawDiff = Math.abs( Math.atan2( Math.sin( heading - this.group.rotation.y ), Math.cos( heading - this.group.rotation.y ) ) );
+					const score = Math.hypot( destination.x - next.x, destination.z - next.z ) + yawDiff * 0.18;
 					if ( score < bestScore ) { best = { next, ground, heading }; bestScore = score; }
 					if ( offset === 0 && score < distance - step * 0.4 ) break;
 				}
 				if ( best ) {
-					p.set( best.next.x, best.ground, best.next.z ); moving = true;
 					const delta = Math.atan2( Math.sin( best.heading - this.group.rotation.y ), Math.cos( best.heading - this.group.rotation.y ) );
-					this.group.rotation.y += delta * Math.min( 1, dt * 5 );
-				} else if ( this.goal === 'explore' && ! this.navPath.length ) this.target = null;
-			}
+					const wantRate = Math.max( -2.8, Math.min( 2.8, delta * 3.4 ) );
+					this.yawRate = ( this.yawRate || 0 ) + Math.max( -9.5 * dt, Math.min( 9.5 * dt, wantRate - ( this.yawRate || 0 ) ) );
+					this.group.rotation.y = Math.atan2( Math.sin( this.group.rotation.y + this.yawRate * dt ), Math.cos( this.group.rotation.y + this.yawRate * dt ) );
+					p.set( best.next.x, best.ground, best.next.z ); moving = true;
+				} else if ( this.goal === 'explore' && ! this.navPath.length ) { this.target = null; this.curSpeed = 0; }
+			} else { this.curSpeed = Math.max( 0, ( this.curSpeed || 0 ) - 3.8 * dt ); this.yawRate = ( this.yawRate || 0 ) * Math.exp( -dt * 8 ); }
 		} else { this.nav = null; this.navPath = []; this.navTarget = null; this.navTimer = 0; }
 		this.state.energy = Math.max( 0, Math.min( 100, this.state.energy + dt * ( moving ? - 0.025 : 0.045 ) ) );
 		if ( ! moving && this.goal === 'follow' && distanceToPlayer > 0.1 ) {

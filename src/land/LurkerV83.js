@@ -6,13 +6,16 @@ import {GeoKit,sphere,rod,torus,mat4} from '../world/boat/GeoKit.js';
 export const LURKER=Object.freeze({x:337.2,z:-615.7,hp:380,radius:1.29,height:1.6,reward:220,receipt:'land:v83:lurker',prerequisite:'land:v81:gallery-inspection'});
 const PATTERNS=Object.freeze({claw:{windup:1.05,recovery:1.8,range:3.15,arc:.85,damage:23},pulse:{windup:1.6,recovery:2.2,range:4.2,arc:Math.PI,damage:28},lunge:{windup:.82,recovery:1.65,range:3.7,arc:.42,damage:34}});
 export const lurkerEnabled=(wallet,online,pending)=>!online&&!!wallet?.rewardReceipts?.includes(LURKER.prerequisite)&&!wallet.rewardReceipts.includes(LURKER.receipt)&&!pending?.has(LURKER.receipt);
+import {canCreaturePerceive,stepInertialYaw} from './CreatureKinematicsV88.js';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-export function advanceLurker(e,p,dt,{active=true}={}){dt=Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:0));const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);e.vx=e.vz=0;const idle={strike:false,moving:false,distance:d};if(e.dead)return idle;
- if(!active||!Number.isFinite(d)||d>9){e.state='idle';e.timer=0;e.cooldown=.6;return idle;}
- e.cooldown=Math.max(0,(e.cooldown||0)-dt);if(e.state==='telegraph'){e.timer-=dt;if(e.timer>1e-8)return idle;const cfg=PATTERNS[e.attackStyle]||PATTERNS.claw;e.state='recover';e.timer=cfg.recovery;e.attackSerial++;return {...idle,strike:true,style:e.attackStyle,damage:cfg.damage,range:cfg.range};}
- if(['recover','stagger'].includes(e.state)){e.timer-=dt;if(e.timer<=0){e.state='idle';e.cooldown=.32;}return idle;}
- e.yaw+=Math.max(-dt*2.8,Math.min(dt*2.8,wrap(angle-e.yaw)));const phase=e.hp<e.maxHp*.5;const order=phase?['lunge','pulse','claw']:['claw','pulse'];const style=order[e.attackSerial%order.length],cfg=PATTERNS[style];
- if(d<=cfg.range+.7&&e.cooldown<=0&&Math.abs(wrap(angle-e.yaw))<.2){e.attackStyle=style;e.state='telegraph';e.timer=cfg.windup;e.windupTotal=cfg.windup;e.attackYaw=e.yaw;}
+export function advanceLurker(e,p,dt,{active=true,lineBlocked=false,targetSpeed=1.5}={}){dt=Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:0));const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);e.vx=e.vz=0;const idle={strike:false,moving:false,distance:d};if(e.dead)return idle;
+ if(!active||!Number.isFinite(d)||d>9){e.state='idle';e.timer=0;e.cooldown=.6;e.yawRate=(e.yawRate||0)*Math.exp(-dt*8);return idle;}
+ const perceived=canCreaturePerceive(e,p,9,{alerted:(e.alert||0)>0||e.hp<(e.maxHp||LURKER.hp),lineBlocked,targetSpeed,closeHearing:3.8});
+ if(perceived)e.alert=5.0;else{e.alert=Math.max(0,(e.alert||0)-dt);if(e.state!=='telegraph'&&e.state!=='recover'){e.state='idle';e.yawRate=(e.yawRate||0)*Math.exp(-dt*6);return idle;}}
+ e.cooldown=Math.max(0,(e.cooldown||0)-dt);if(e.state==='telegraph'){e.yawRate=0;e.timer-=dt;if(e.timer>1e-8)return idle;const cfg=PATTERNS[e.attackStyle]||PATTERNS.claw;e.state='recover';e.timer=cfg.recovery;e.attackSerial++;return {...idle,strike:true,style:e.attackStyle,damage:cfg.damage,range:cfg.range};}
+ if(['recover','stagger'].includes(e.state)){e.yawRate=0;e.timer-=dt;if(e.timer<=0){e.state='idle';e.cooldown=.32;}return idle;}
+ const {yawError}=stepInertialYaw(e,angle,dt,{maxTurnRate:2.6,angularAccel:9.5});const phase=e.hp<e.maxHp*.5;const order=phase?['lunge','pulse','claw']:['claw','pulse'];const style=order[e.attackSerial%order.length],cfg=PATTERNS[style];
+ if(d<=cfg.range+.7&&e.cooldown<=0&&Math.abs(yawError)<.2){e.attackStyle=style;e.state='telegraph';e.timer=cfg.windup;e.windupTotal=cfg.windup;e.attackYaw=e.yaw;}
  return idle;}
 export function lurkerFacing(e,p){const cfg=PATTERNS[e.attackStyle]||PATTERNS.claw;return Math.abs(wrap(Math.atan2(p.x-e.x,p.z-e.z)-e.attackYaw))<=cfg.arc+.06;}
 export function lurkerRange(style){return (PATTERNS[style]||PATTERNS.claw).range;}
