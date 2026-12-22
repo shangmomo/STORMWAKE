@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { Group, Vector3, Quaternion } from '../src/engine/index.js';
+import { parseGLB } from '../src/engine/loaders/GLTF.js';
+import { UNDERGROUND_SPECS, assignUndergroundActions, loadUndergroundActor, syncUndergroundRig } from '../src/land/UndergroundRigsV86.js';
 import { Input } from '../src/core/Input.js';
 import { Colliders } from '../src/world/Colliders.js';
 import { TerrainData } from '../src/world/TerrainData.js';
@@ -137,4 +141,48 @@ test( 'Stage 2-3: Space closes catch card; finished victory airlock unlocks even
 	const p = { mode: 'walk', position: lift.lower.clone(), getViewDir: v => v.set( 0, 0, -1 ) };
 	lift.register( dir, p, { app: {}, _message() {} } );
 	assert.match( dir.select().label, /已在本层/, 'docked lower lift shows already-here prompt instead of call' );
+	delete globalThis.document;
+	delete globalThis.window;
+} );
+
+test( 'Underground CC0 GLB models parse cleanly with single skin and mapped actions', async () => {
+	const dir = path.resolve( 'public/models/underground' );
+	const manifest = JSON.parse( fs.readFileSync( path.join( dir, 'manifest.json' ), 'utf8' ) );
+	assert.deepEqual( Object.keys( manifest.actors ).sort(), [ 'golem', 'lurker', 'scorpion', 'serpent', 'spider' ] );
+	for ( const [ kind, entry ] of Object.entries( manifest.actors ) ) {
+		assert.equal( entry.license, 'CC0', `${ kind } must be CC0` );
+		assert.ok( UNDERGROUND_SPECS[ kind ], `${ kind } spec registered` );
+		if ( entry.collection === 'underground' ) {
+			const buf = fs.readFileSync( path.join( dir, entry.file ) );
+			const ab = buf.buffer.slice( buf.byteOffset, buf.byteOffset + buf.byteLength );
+			const gltf = parseGLB( ab );
+			assert.equal( gltf.skins.length, 1, `${ entry.file } must have exactly 1 skin for SkinnedModel` );
+			const linked = gltf.nodes.filter( n => n.mesh !== undefined && n.skin === 0 );
+			assert.ok( linked.length >= 1, `${ entry.file } must link meshes to skin 0` );
+			const actions = assignUndergroundActions( gltf.animations.map( a => a.name ) );
+			assert.ok( actions.idle, `${ entry.file } missing idle clip` );
+			assert.ok( actions.attack, `${ entry.file } missing attack clip` );
+		} else {
+			const actions = assignUndergroundActions( entry.clips );
+			assert.ok( actions.idle && actions.attack && actions.death, `${ kind } missing expected actions` );
+		}
+	}
+	assert.equal( await loadUndergroundActor( 'spider' ), null, 'headless Node returns null cleanly' );
+	const played = [];
+	const mockActor = {
+		rig: {
+			current: null,
+			clipDuration: () => 0.8,
+			play( name ) { this.current = name; played.push( name ); return { time: 0, ended: false }; },
+			update() {},
+		},
+		actions: { idle: 'Idle', walk: 'Walk', attack: 'Attack', heavy: 'Jump', death: 'Death' },
+		_lastAttackSerial: -1,
+		_oneShotRemaining: 0,
+		_deadPlayed: false,
+	};
+	syncUndergroundRig( mockActor, 0.016, { moving: true } );
+	syncUndergroundRig( mockActor, 0.016, { attacking: true, attackSerial: 1 } );
+	syncUndergroundRig( mockActor, 0.016, { dead: true } );
+	assert.deepEqual( played, [ 'Walk', 'Attack', 'Death' ] );
 } );

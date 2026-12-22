@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "description": "STORMWAKE underground monster CC0 open-source rigged GLB assets",
+  "actors": {
+    "spider": {
+      "file": "spider.glb",
+      "collection": "underground",
+      "license": "CC0",
+      "attribution": "Quaternius, Easy Enemies Pack (Spider.glb), https://quaternius.com",
+      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/easy_enemies_pack/Spider.glb",
+      "roles": ["织影蜘蛛", "织影蛛后"],
+      "clips": [
+        "SpiderArmature|Spider_Attack",
+        "SpiderArmature|Spider_Death",
+        "SpiderArmature|Spider_Idle",
+        "SpiderArmature|Spider_Jump",
+        "SpiderArmature|Spider_Walk"
+      ]
+    },
+    "scorpion": {
+      "file": "scorpion.glb",
+      "collection": "underground",
+      "license": "CC0",
+      "attribution": "Quaternius, Platformer Game Pack (Crab.glb, crystal-tinted cave arthropod), https://quaternius.com",
+      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/platformer_game_pack/Crab.glb",
+      "roles": ["晶甲毒蝎", "晶甲蝎王"],
+      "clips": [
+        "MonsterArmature|Bite_Front",
+        "MonsterArmature|Bite_InPlace",
+        "MonsterArmature|Death",
+        "MonsterArmature|HitRecieve",
+        "MonsterArmature|Idle",
+        "MonsterArmature|Jump",
+        "MonsterArmature|Walk"
+      ]
+    },
+    "golem": {
+      "file": "warden.glb",
+      "collection": "land",
+      "license": "CC0",
+      "attribution": "Quaternius, Ultimate Monsters (shared bundled warden.glb, obsidian-amethyst tinted), https://quaternius.com/packs/ultimatemonsters.html",
+      "roles": ["失落石卫", "深渊岩王"],
+      "clips": [
+        "Death",
+        "Duck",
+        "HitReact",
+        "Idle",
+        "Jump",
+        "Punch",
+        "Run",
+        "Walk",
+        "Weapon"
+      ]
+    },
+    "serpent": {
+      "file": "serpent.glb",
+      "collection": "underground",
+      "license": "CC0",
+      "attribution": "Quaternius, Easy Enemies Pack (Snake_angry.glb), https://quaternius.com",
+      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/easy_enemies_pack/Snake_angry.glb",
+      "roles": ["晶岩巨蛇"],
+      "clips": [
+        "SnakeArmature|Snake_Attack",
+        "SnakeArmature|Snake_Idle",
+        "SnakeArmature|Snake_Jump",
+        "SnakeArmature|Snake_Walk"
+      ]
+    },
+    "lurker": {
+      "file": "lurker.glb",
+      "collection": "underground",
+      "license": "CC0",
+      "attribution": "Quaternius, Easy Enemies Pack (Frog.glb, cave-moss tinted), https://quaternius.com",
+      "source": "https://cdn.jsdelivr.net/gh/trebeljahr/quaternius-showcase@main/public/models/easy_enemies_pack/Frog.glb",
+      "roles": ["岩湖潜伏者"],
+      "clips": [
+        "FrogArmature|Frog_Attack",
+        "FrogArmature|Frog_Death",
+        "FrogArmature|Frog_Idle",
+        "FrogArmature|Frog_Jump"
+      ]
+    }
+  }
+}

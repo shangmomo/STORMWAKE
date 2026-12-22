@@ -3,6 +3,7 @@ import {UndergroundAdventureV85} from './UndergroundAdventureV85.js';
 import {LAKE_LOOKOUT} from './UndergroundHallV84.js';
 import {bossGuide,landObserver,landDistance,corsairAvailable} from './LandEncounterGuideV832.js';
 import {LURKER,lurkerEnabled,createLurkerModel,poseLurker,lurkerFacing} from './LurkerV83.js';
+import {loadUndergroundActor} from './UndergroundRigsV86.js';
 import {LandRewardOutbox} from './LandRewardOutboxV79.js';
 import {ExpeditionServicesV77} from './ExpeditionServicesV77.js';
 import {forgedDamage} from '../game/LandForge.js';
@@ -234,16 +235,16 @@ export class LandAdventure {
 		model.group.position.set( x, this.app.terrainData.heightAt( x, z ), z );
 		this.app.scene.add( model.group );
 		this.enemies.push( enemy );
-		if(type==='lurker'){enemy.bodyCollider=this.app.colliders.addCylinder(x,z,LURKER.radius,model.group.position.y,model.group.position.y+LURKER.height,{tag:'v83:lurker',solid:false});return enemy;}
+		if(type==='lurker'){enemy.bodyCollider=this.app.colliders.addCylinder(x,z,LURKER.radius,model.group.position.y,model.group.position.y+LURKER.height,{tag:'v83:lurker',solid:false});}
 		if ( typeof document !== 'undefined' ) {
-          enemy.assetAttempts=0;enemy.retryAsset=()=>{enemy.assetAttempts++;enemy.assetState='loading';return (type==='bear'?loadBearActor():loadLandRig(type)).then( actor => {
+          enemy.assetAttempts=0;enemy.retryAsset=()=>{enemy.assetAttempts++;enemy.assetState='loading';return (type==='bear'?loadBearActor():type==='lurker'?loadUndergroundActor('lurker',{targetHeight:LURKER.height,targetRadius:LURKER.radius,boss:true}):loadLandRig(type)).then( actor => {
 			if(enemy.dead)return;if(!actor)throw Error('No actor returned');
 			// Keep the procedural silhouette until the fully loaded animated body
 			// and ground-contact correction are ready (no invisible boss on load).
 			model.group.add( actor.rig.group );
 			enemy.actor = actor;
 			if(type==='bear'){enemy.bodyCollider=this.app.colliders.addCylinder(x,z,.82,model.group.position.y,model.group.position.y+2.1,{tag:'v73:bear-body',solid:false});}
-            if(type!=='bear'){enemy.footPlant = new LandFootPlant(actor.rig,{clearance:.018});
+            if(type!=='bear'&&type!=='lurker'){enemy.footPlant = new LandFootPlant(actor.rig,{clearance:.018});
 			enemy.footPlant.update(0,{root:model.group.position});}
 			model.body.visible = false;
 			// Keep the original pirate GLB; omit legacy uncalibrated coat/hat/weapon props.
